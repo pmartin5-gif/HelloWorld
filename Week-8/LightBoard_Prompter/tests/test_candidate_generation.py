@@ -135,10 +135,9 @@ class CandidateTests(unittest.TestCase):
         self.assertIn("33 ms", prompt)
         self.assertIn("Render a complete frame", prompt)
         self.assertIn("panel-wide brightness", prompt)
-        for prescription in ("ONE central", "saturated", "black space", "emotional tone",
-                             "Avoid tiny detail", "pronounced movement", "scale its red"):
-            self.assertNotIn(prescription, prompt)
-        self.assertLess(len(prompt), 1400)
+        brief = (root / "generationBrief.md").read_text().split("```text\n", 1)[1].split("```", 1)[0].strip()
+        self.assertLessEqual(len(brief.encode()), 4000)  # Shared Prompt Lab input limit.
+        self.assertEqual(prompt, brief.replace("{{creative_prompt}}", creative))
         self.assertNotIn("{{creative_prompt}}", prompt)
 
     def test_diagnostic_transport_preserves_source_without_raw_workflow_commands(self):
