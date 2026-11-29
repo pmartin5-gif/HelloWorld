@@ -124,15 +124,21 @@ class CandidateTests(unittest.TestCase):
                     generate.assert_not_called()
             self.assertEqual(output.read_text(), "preserved")
 
-    def test_current_brief_includes_brightness_and_exact_prompt(self):
+    def test_current_brief_keeps_runtime_contract_and_exact_prompt(self):
         root = Path(__file__).resolve().parents[1]
         prompt, creative = client.load_prompt(
             root / "generationBrief.md",
             root / "experiments/flash-lite/2026-11-09/overflowing-heart/creative-prompt.txt",
         )
         self.assertEqual(creative, "An overflowing heart that keeps giving")
-        self.assertIn("scale its red, green, and blue channels together", prompt)
-        self.assertIn("Do not change the panel-wide hardware brightness", prompt)
+        self.assertIn("void restState(unsigned long now)", prompt)
+        self.assertIn("33 ms", prompt)
+        self.assertIn("Render a complete frame", prompt)
+        self.assertIn("panel-wide brightness", prompt)
+        for prescription in ("ONE central", "saturated", "black space", "emotional tone",
+                             "Avoid tiny detail", "pronounced movement", "scale its red"):
+            self.assertNotIn(prescription, prompt)
+        self.assertLess(len(prompt), 1400)
         self.assertNotIn("{{creative_prompt}}", prompt)
 
     def test_diagnostic_transport_preserves_source_without_raw_workflow_commands(self):

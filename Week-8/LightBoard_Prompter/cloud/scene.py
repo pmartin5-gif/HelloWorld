@@ -76,12 +76,34 @@ def protected_hash(source):
     return digest((source[:start] + "\0" + source[end:]).encode())
 
 
-DRAWING_METHODS = set("fillScreen drawPixel drawLine drawFastHLine drawFastVLine drawRect fillRect drawRoundRect fillRoundRect drawCircle fillCircle drawTriangle fillTriangle drawBitmap color565 width height".split())
+# Rendering and coordinate/text state from the pinned Adafruit_GFX/PxMATRIX API.
+# These affect the frame, not the panel's refresh, brightness, wiring or buffers.
+# No checks below assess palette, composition, subject, motion or visual quality.
+DRAWING_METHODS = set("""
+fillScreen drawPixel drawLine drawFastHLine drawFastVLine drawRect fillRect
+drawRoundRect fillRoundRect drawCircle fillCircle drawCircleHelper fillCircleHelper
+drawEllipse fillEllipse drawTriangle fillTriangle drawRotatedRect fillRotatedRect rotatePoint
+drawBitmap drawXBitmap drawGrayscaleBitmap drawRGBBitmap drawChar
+setCursor getCursorX getCursorY setTextSize setTextColor setTextWrap getTextBounds
+setFont cp437 print println write setRotation getRotation
+startWrite endWrite writePixel writeFillRect writeFastVLine writeFastHLine writeLine
+color565 width height
+""".split())
 # Arduino.h includes stdlib.h; rand() is a numeric PRNG, like the already allowed random().
 # The pinned ESP32 core exposes esp_random() through Arduino.h and uses it in random().
 # Allow that numeric result only; ESP initialization/control APIs remain unsupported.
 # millis() only reads elapsed time; it does not delay or change the refresh timer.
-PURE_CALLS = set("if for while switch return sizeof alignof static_cast int float double bool char short long unsigned signed uint8_t uint16_t uint32_t int8_t int16_t int32_t min max abs constrain map random rand esp_random millis sin sinf cos cosf tan tanf atan2 atan2f sqrt sqrtf pow powf floor floorf ceil ceilf round roundf fabs fabsf fmod fmodf fmin fminf fmax fmaxf exp expf log logf".split())
+PURE_CALLS = set("""
+if for while switch return sizeof alignof static_cast int float double bool char short long unsigned signed
+uint8_t uint16_t uint32_t uint64_t int8_t int16_t int32_t int64_t size_t byte word
+min max abs labs llabs constrain map random rand esp_random millis micros
+sin sinf cos cosf tan tanf asin asinf acos acosf atan atanf atan2 atan2f
+sinh sinhf cosh coshf tanh tanhf sqrt sqrtf cbrt cbrtf hypot hypotf pow powf
+floor floorf ceil ceilf round roundf lround lroundf trunc truncf fabs fabsf
+fmod fmodf remainder remainderf fmin fminf fmax fmaxf copysign copysignf
+exp expf exp2 exp2f log logf log2 log2f log10 log10f
+isfinite isnan isinf signbit
+""".split())
 
 
 def validate_function(candidate):
@@ -101,7 +123,7 @@ def validate_function(candidate):
     body = masked[start:end]
     if "#" in body or "\\\n" in body or "\\\r" in body or "::" in body:
         raise ValueError("Directives, line splicing, and external namespaces are not allowed")
-    forbidden = r"\b(?:new|delete|malloc|calloc|realloc|free|extern|volatile|asm|__asm__|reinterpret_cast|const_cast|throw|try|catch|goto|displayTimer|timerMux|displayAccess|displayRefreshTask|lightboardFlashPaused|displayRefreshCount|lastFrame|FRAME_INTERVAL_MS|setup|loop|display_updater|Serial\w*|ESP|WiFi\w*|HTTPClient|FS|SPIFFS|LittleFS|SD|SPI|Wire|String|P_[A-Z0-9_]+)\b"
+    forbidden = r"\b(?:new|delete|malloc|calloc|realloc|free|extern|asm|__asm__|reinterpret_cast|const_cast|displayTimer|timerMux|displayAccess|displayRefreshTask|lightboardFlashPaused|displayRefreshCount|lastFrame|FRAME_INTERVAL_MS|setup|loop|display_updater|Serial\w*|ESP|WiFi\w*|HTTPClient|FS|SPIFFS|LittleFS|SD|SPI|Wire|String|P_[A-Z0-9_]+)\b"
     if re.search(forbidden, body):
         raise ValueError("Candidate uses unsupported hardware, external state, allocation, or control flow")
     if re.search(r"\([^()]*\*\s*\)", body):

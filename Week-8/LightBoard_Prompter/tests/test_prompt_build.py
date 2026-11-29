@@ -16,6 +16,21 @@ FUNCTION = "void restState(unsigned long now) { display.fillScreen(0); display.d
 
 
 class SceneTests(unittest.TestCase):
+    def test_rendering_techniques_are_not_limited_to_original_shape_list(self):
+        code = '''void restState(unsigned long now) {
+            static uint16_t image[4] = {0, 31, 63488, 65535};
+            display.fillScreen(0);
+            display.drawRGBBitmap(0, 0, image, 2, 2);
+            display.drawEllipse(16, 16, 8, 4, 31);
+            display.fillRotatedRect(16, 16, 6, 2, 45, 65535);
+            display.setCursor(0, 0); display.setTextSize(1);
+            display.setTextColor(65535); display.print("Hi");
+            uint64_t time = uint64_t(now);
+            float value = hypotf(sinf(time * 0.001f), cosf(time * 0.001f));
+            display.drawPixel(0, 31, display.color565(uint8_t(value * 255), 0, 0));
+        }'''
+        self.assertEqual(scene.validate_function(code), code)
+
     def test_saved_model_functions_remain_supported(self):
         root = Path(__file__).resolve().parents[1]
         cases = list((root / "experiments/model-verification/2026-11-06").glob("*/candidate.cpp"))
@@ -102,11 +117,12 @@ class SceneTests(unittest.TestCase):
             target = Path(directory) / 'generation.json'
             prompt = Path(directory) / 'prompt.txt'
             prompt.write_text('An overflowing heart that keeps giving\n')
-            scene.reuse_generation(record, target, prompt, root / 'generationBrief.md')
+            brief = root / 'experiments/flash-lite/2026-11-09/generationBrief.md'
+            scene.reuse_generation(record, target, prompt, brief)
             self.assertEqual(record.read_bytes(), target.read_bytes())
             self.assertEqual(json.loads(target.read_text())['run_id'], '42735010470')
             with self.assertRaises(FileExistsError):
-                scene.reuse_generation(record, target, prompt, root / 'generationBrief.md')
+                scene.reuse_generation(record, target, prompt, brief)
 
     def test_reuse_rejects_mismatched_prompt_or_brief(self):
         root = Path(__file__).resolve().parents[1]
