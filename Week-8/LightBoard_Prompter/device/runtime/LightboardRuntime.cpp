@@ -543,7 +543,7 @@ bool downloadAndInstall(const Candidate& candidate) {
 void healthCheck() {
   if (healthy || terminalHealthFailure || !expired(millis(), healthWindowStart, 30000)) return;
   Metrics m = snapshot();
-  bool passed = layoutValid() && m.frames >= 600 && m.maxGap <= 150 &&
+  bool passed = layoutValid() && renderingAlive(m.frames, m.maxGap, millis() - m.last) &&
       ESP.getFreeHeap() >= 40000 && uxTaskGetStackHighWaterMark(nullptr) >= 1024 &&
       lightboardRefreshStackFree() >= 512 && lightboardRefreshCycles() >= 10000;
   if (passed) {
@@ -553,6 +553,9 @@ void healthCheck() {
     else { terminalHealthFailure = true; Serial.println("LB_STOP: boot health confirmation failed; no automatic retry"); }
   } else if (pendingVerify && expired(millis(), healthWindowStart, 60000)) {
     terminalHealthFailure = true;
+    Serial.printf("LB_BOOT_HEALTH_METRICS {\"frames\":%u,\"max_gap_ms\":%u,\"last_frame_age_ms\":%u,\"heap_free\":%u,\"worker_stack_free\":%u,\"refresh_stack_free\":%u,\"refresh_cycles\":%u}\n",
+        m.frames, m.maxGap, millis() - m.last, ESP.getFreeHeap(),
+        (unsigned)uxTaskGetStackHighWaterMark(nullptr), lightboardRefreshStackFree(), lightboardRefreshCycles());
     Serial.println("LB_BOOT_HEALTH_FAILED: requesting rollback; USB recovery may be required");
     FlashGuard guard;
     if (esp_ota_mark_app_invalid_rollback_and_reboot() != ESP_OK)

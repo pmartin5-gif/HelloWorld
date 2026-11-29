@@ -12,6 +12,12 @@ static const char kDevice[] = "esp32-32x32";
 static const uint32_t kAppSlotBytes = 0x140000;
 static const size_t kMaxManifest = 8192;
 
+// Boot validation checks continued rendering, not a preferred animation frame rate.
+// At least one completed frame per second, without a one-second stall, is enough.
+inline bool renderingAlive(uint32_t frames, uint32_t maxGapMs, uint32_t lastFrameAgeMs) {
+  return frames >= 30 && maxGapMs <= 1000 && lastFrameAgeMs <= 1000;
+}
+
 inline bool feedRequestUrl(char* output, size_t capacity, uint32_t boot, uint32_t sequence) {
   int count = snprintf(output, capacity, "%s?lb=%08lx%08lx", kFeedUrl,
       (unsigned long)boot, (unsigned long)sequence);

@@ -58,6 +58,7 @@ jobs:
           python3 cloud/prompt_build.py --cli arduino-cli --data-dir .build/arduino-data
           --work .build/prompt-ota --generation-record .build/generated/generation.json
           --prompt-file .build/generated/creative-prompt.txt --automatic-updates
+          --brief .build/generated/brief.md
       - name: Publish runtime update
         if: ${{ inputs.publish }}
         env:

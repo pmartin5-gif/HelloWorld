@@ -30,12 +30,24 @@ def prepare():
     scene.validate_function(record['response_text'])
     prompt = record.get('creative_prompt', '')
     brief = (ota_build.PROJECT / 'generationBrief.md').read_bytes()
-    ota_build.require(isinstance(prompt, str) and 1 <= len(prompt) <= 2000 and prompt == prompt.strip() and
-                      record.get('brief_sha256') == scene.digest(brief), 'Saved prompt/standing brief mismatch')
+    ota_build.require(isinstance(prompt, str) and 1 <= len(prompt) <= 2000 and prompt == prompt.strip(),
+                      'Saved prompt/standing brief mismatch')
+    if record.get('brief_sha256') != scene.digest(brief):
+        # Prompt Lab freezes the text block without the Markdown documentation.
+        # Accept that exact wrapper only when the submitted message also matches.
+        document = brief.decode()
+        ota_build.require(document.count('```text\n') == 1, 'Invalid standing brief')
+        text = document.split('```text\n', 1)[1].split('```', 1)[0].strip()
+        brief = ('```text\n' + text + '\n```\n').encode()
+        ota_build.require(text.count('{{creative_prompt}}') == 1 and
+                          record.get('brief_sha256') == scene.digest(brief) and
+                          record.get('submitted_prompt') == text.replace('{{creative_prompt}}', prompt),
+                          'Saved prompt/standing brief mismatch')
     work = ota_build.PROJECT / '.build/generated'
     work.mkdir(parents=True, exist_ok=False)
     (work / 'generation.json').write_bytes(raw)
     (work / 'creative-prompt.txt').write_text(prompt)
+    (work / 'brief.md').write_bytes(brief)
     print(json.dumps({'savedResponseRunId': record['run_id'], 'responseSha256': record['response_sha256'],
                       'modelRequests': 0, 'published': False}))
 

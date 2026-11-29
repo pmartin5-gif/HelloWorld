@@ -4,6 +4,13 @@
 #include <string.h>
 int main() {
   using namespace lightboard;
+  // Measured unconstrained Hydrogen output: ~8.5 fps and 118 ms maximum gap.
+  assert(renderingAlive(250, 118, 100));
+  assert(renderingAlive(30, 1000, 1000));
+  assert(!renderingAlive(0, 0, 0));
+  assert(!renderingAlive(29, 1000, 1000));
+  assert(!renderingAlive(900, 1001, 10));
+  assert(!renderingAlive(900, 50, 1001)); // Many early frames do not excuse a stopped renderer.
   assert(allowedHttps(kFeedUrl));
   char fresh[192], otherFresh[192], tooSmall[8];
   assert(feedRequestUrl(fresh, sizeof(fresh), 12, 1));

@@ -21,16 +21,16 @@ ASSETS = delivery.ASSETS
 APP = "LightboardOTA.ino.bin"
 RECOVERY_SCOPE = "Application only; preserve matching bootloader/partitions and IDE recovery source"
 RECORD = ota_build.PROJECT / "experiments/flash-lite/2026-11-09/cloud-run-42735010470/generation.json"
-# Exact current automatic feed -> fresh-feed/reporting runtime. Bootstrap this runtime
+# Exact current automatic feed -> rendering-liveness runtime. Bootstrap this runtime
 # once through Arduino IDE; the old runtime correctly rejects a new foundation.
-PRIOR_FOUNDATION = "65386614eb48384defc7091f1cd5f12b5b6d11feb4f6c9f3186d87ad098a094e"
-TRANSITION_FOUNDATION = "fe520e315c9961ca5c534c3c0b0a1b13e812268c4b279fb52ef8b2d2e6277458"
-PRIOR_MANIFEST_SHA256 = "b3265b9dd3dce581428c7f82fcc893c825670f33dd30a85499403ab173b89976"
+PRIOR_FOUNDATION = "fe520e315c9961ca5c534c3c0b0a1b13e812268c4b279fb52ef8b2d2e6277458"
+TRANSITION_FOUNDATION = "55ca4166606e89f0a1bb9aad9140ca9f2feb54bc88e93792822fee9e2c0bb591"
+PRIOR_MANIFEST_SHA256 = "c20fdabc48daadab5ed729eaa84b661924c2d1730c47cf0d738dd2395bb371c5"
 
 
 def superseded_reference():
     return {"foundation_id": PRIOR_FOUNDATION,
-            "manifest_url": asset_url("lightboard-ota-45914964569-1", "manifest.json"),
+            "manifest_url": asset_url("lightboard-ota-46300467120-1", "manifest.json"),
             "manifest_sha256": PRIOR_MANIFEST_SHA256, "compatible_for_ota": False}
 
 
