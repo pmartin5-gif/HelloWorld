@@ -17,7 +17,8 @@ function ui() {
     classList: {toggle() {}}, addEventListener() {}, replaceChildren() {}, append() {}
   });
   const context = vm.createContext({window: {}, TextEncoder, console,
-    document: {getElementById: id => elements.get(id), querySelectorAll: () => []},
+    document: {getElementById: id => elements.get(id), querySelectorAll: () => [],
+      createElement: () => ({append() {}})},
     localStorage: {setItem: (k,v) => storage.set(k,v), getItem: k => storage.get(k)||null}, setInterval() {}});
   vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1], context);
   context.fixtureContract = contract;
@@ -63,4 +64,20 @@ test('initial contract loading preserves a previously saved draft', async () => 
   assert.equal(h.elements.get('prompt').value, 'My blue wave');
   assert.equal(h.elements.get('brief').value, 'Draw {{creative_prompt}}');
   assert.equal(JSON.parse(h.storage.get('lightboard-lab-draft')).title, 'Saved');
+});
+test('new experiments use standing instructions after viewing historical instructions', () => {
+  const h = ui();
+  h.run(`defaultBrief='Current technical requirements {{creative_prompt}}';
+    data.experiments=[{id:'old',title:'Earlier experiment',prompt:'Autumn',
+      status:'published',createdAt:'2026-11-29T19:00:00Z',
+      brief:'Earlier artistic directions {{creative_prompt}}',requestContract:fixtureContract,
+      sourceCommit:workflow.sourceCommit}];
+    selectExperiment(data.experiments[0]);`);
+  h.elements.get('new').onclick();
+  assert.equal(h.elements.get('brief').value, 'Current technical requirements {{creative_prompt}}');
+  assert.equal(h.elements.get('prompt').value, '');
+  assert.equal(h.elements.get('title').value, '');
+  assert.equal(h.run('data.experiments[0].brief'), 'Earlier artistic directions {{creative_prompt}}');
+  assert.equal(JSON.parse(h.storage.get('lightboard-lab-draft')).brief,
+    'Current technical requirements {{creative_prompt}}');
 });

@@ -256,7 +256,7 @@
     $('resume').onclick=async()=>{try{await rpc('resumeEmailFromLab');await refresh();}catch(e){status(e.message,true);}};
     $('continue').onclick=async()=>{try{await rpc('continueAfterRejectedBuild');await refresh();}catch(e){status(e.message,true);}};
     $('default').onclick=()=>{$('brief').value=defaultBrief;showRequest();};
-    $('new').onclick=()=>{selectedId=null;$('title').value='';$('prompt').value='';$('notes').value='';$('selectedInfo').textContent='Select a submitted experiment to record observations.';showRequest();showReview();renderHistory();};
+    $('new').onclick=()=>{selectedId=null;$('title').value='';$('prompt').value='';$('brief').value=defaultBrief;$('notes').value='';$('selectedInfo').textContent='Select a submitted experiment to record observations.';showRequest();showReview();renderHistory();};
     $('reviewResults').onclick=async()=>{const id=selectedId;if(!id)return;$('reviewResults').disabled=true;
       try{const result=await rpc('getLabReview',id);reviews.set(id,{...result,loadedAt:new Date().toISOString()});if(id===selectedId)showReview();}
       catch(e){if(id===selectedId)$('reviewResultsText').textContent=e.message;}finally{$('reviewResults').disabled=!selectedId;}};
