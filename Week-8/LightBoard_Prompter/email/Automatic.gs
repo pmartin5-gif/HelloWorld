@@ -271,6 +271,9 @@ function emailPilotTick() {
       }
       throw error;
     }
+    // A lab snapshot describes the exact generator/settings at its saved commit.
+    // A later source refresh must not silently change that experiment's request.
+    if (job.requestContract) lbaRequire_(job.sourceCommit === state.sourceCommit, 'REQUEST_CONTRACT');
     state.jobId = job.id; state.promptSha256 = job.promptSha256;
     if (job.generationBrief) {
       lbaRequire_(typeof job.generationBrief === 'string' && lbBytes(job.generationBrief) <= 4000 &&

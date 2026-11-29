@@ -30,13 +30,19 @@ class CandidateTests(unittest.TestCase):
         opener.open.assert_called_once()
         req = opener.open.call_args.args[0]
         body = json.loads(req.data)
-        self.assertTrue(req.full_url.endswith("/gemini-3.5-flash-lite:generateContent"))
+        self.assertTrue(req.full_url.endswith("/gemini-4-hydrogen:generateContent"))
         self.assertNotIn("private-test-key", req.full_url)
         self.assertNotIn("private-test-key", req.data.decode())
-        self.assertEqual(body["generationConfig"]["thinkingConfig"]["thinkingLevel"], "minimal")
+        self.assertEqual(body["generationConfig"]["thinkingConfig"]["thinkingLevel"], "high")
+        self.assertEqual(body["generationConfig"]["maxOutputTokens"], 65536)
+        self.assertEqual(result["model"], "gemini-4-hydrogen")
+        self.assertEqual(result["thinking_level"], "high")
         self.assertEqual(body["generationConfig"]["candidateCount"], 1)
         self.assertNotIn("tools", body)
-        self.assertEqual(opener.open.call_args.kwargs["timeout"], 120)
+        self.assertEqual(result['request'], client.request_spec('creative brief'))
+        self.assertEqual(body, result['request']['body'])
+        self.assertNotIn('private-test-key', json.dumps(result['request']))
+        self.assertEqual(opener.open.call_args.kwargs["timeout"], 600)
         self.assertFalse(result["compiled"])
         self.assertFalse(result["uploaded_to_board"])
 
@@ -46,6 +52,34 @@ class CandidateTests(unittest.TestCase):
         with patch.object(client.urllib.request, "build_opener", return_value=opener):
             with self.assertRaisesRegex(ValueError, "complete single candidate"):
                 client.generate("private-test-key", "brief")
+
+    def test_larger_complete_response_survives_client_and_scene_boundary(self):
+        from cloud import scene
+        source = 'void restState(unsigned long now) { /*' + 'x' * 70000 + '*/ display.fillScreen(0); }'
+        opener = MagicMock()
+        opener.open.return_value = self.response(source)
+        with patch.object(client.urllib.request, "build_opener", return_value=opener):
+            result = client.generate("private-test-key", "brief")
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory) / 'generation.json'
+            record.write_text(json.dumps(result))
+            self.assertEqual(scene.load_generation(record)[1], source)
+            result['model'] = 'unreviewed-model'
+            record.write_text(json.dumps(result))
+            with self.assertRaisesRegex(ValueError, 'unexpected model'):
+                scene.load_generation(record)
+        opener.open.assert_called_once()
+
+    def test_candidate_byte_bound_remains_enforced(self):
+        from cloud import scene
+        source = 'x' * (client.MAX_CANDIDATE_BYTES + 1)
+        opener = MagicMock()
+        opener.open.return_value = self.response(source)
+        with patch.object(client.urllib.request, "build_opener", return_value=opener):
+            with self.assertRaisesRegex(ValueError, 'oversized candidate'):
+                client.generate('private-test-key', 'brief')
+        with self.assertRaisesRegex(ValueError, 'oversized candidate'):
+            scene.validate_function(source)
 
     def test_response_containing_actual_key_is_rejected(self):
         opener = MagicMock()

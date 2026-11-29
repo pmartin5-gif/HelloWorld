@@ -12,6 +12,7 @@ const inboxSource = readFileSync(join(__dirname, '../email/Inbox.gs'), 'utf8');
 const senderPolicySource = inboxSource.slice(inboxSource.indexOf('function lbSenderAllowed_('),
   inboxSource.indexOf('function lbHeader('));
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
+const contractText = readFileSync(join(__dirname, '../cloud/gemini-request.json'), 'utf8');
 const commit = 'a'.repeat(40), repository = 'pmartin5-gif/HelloWorld';
 const foundation = JSON.parse(readFileSync(join(__dirname, '../device/foundation-lock.json'))).foundation_id;
 
@@ -43,7 +44,9 @@ function harness() {
     ScriptApp: {getProjectTriggers: () => timers, deleteTrigger: t => {timers = timers.filter(x => x !== t);},
       newTrigger: name => ({timeBased() {return this;}, everyMinutes() {return this;},
         create() {timers.push({getHandlerFunction: () => name});}})},
-    Utilities: {getUuid: () => (++uuid).toString(16).padStart(32, '0')},
+    Utilities: {getUuid: () => (++uuid).toString(16).padStart(32, '0'),
+      base64Decode: text => Buffer.from(text, 'base64'),
+      newBlob: bytes => ({getDataAsString: () => bytes.toString('utf8')})},
     Gmail: {Users: {getProfile: () => ({emailAddress: 'bot@example.test'})}},
     lbReport: x => x, lbHash: hash, lbAddress: x => x, lbConfig: () => JSON.parse(data.LB_ACTIVE_CONFIG),
     lbBytes: x => Buffer.byteLength(x), lbPrompt: x => x,
@@ -59,6 +62,8 @@ function harness() {
     lbghStepLog_: () => report(),
     lbghGet_(snapshot, path) {
       if (path === '/commits/main') return {sha: commit};
+      if (path.startsWith('/contents/') && path.includes('/gemini-request.json?ref='))
+        return {encoding: 'base64', content: Buffer.from(contractText).toString('base64')};
       if (path.includes('/jobs?')) return {total_count: 1, jobs: [{id: 200, run_id: run().id,
         name: 'email-to-panel', conclusion, steps: conclusion === 'failure' ? [
           {name: 'Validate animation code boundary', conclusion: 'failure'},
@@ -172,6 +177,7 @@ test('continuous scheduler accepts an intake receipt from an unlisted sender in 
 });
 
 const labInput = {requestId: '1'.repeat(32), title: 'Blue, slow', prompt: 'An ocean wave',
+  requestContractSha256: hash(contractText),
   brief: 'Return one restState function. Use blue. Creative prompt: {{creative_prompt}}'};
 
 test('lab submit saves one immutable experiment; lost browser reply never sends or creates a second one', () => {
@@ -213,6 +219,40 @@ test('lab preserves exact request/version history and keeps observations separat
     assert.equal(c.submitLabExperiment({...labInput, requestId: '3'.repeat(32), brief}).reason, 'LB_AUTO_BRIEF');
   }
   assert.equal(h.posts, 0);
+});
+
+test('request snapshot is immutable, source-bound, and stale previews cannot be submitted', () => {
+  const h = harness(), c = h.context; c.startContinuousEmail(); h.advance(1);
+  const definition = c.getPromptLabWorkflow();
+  assert.equal(definition.sha256, hash(contractText));
+  assert.equal(c.submitLabExperiment({...labInput, requestContractSha256: '0'.repeat(64)}).reason,
+    'LB_AUTO_REQUEST_CONTRACT');
+  assert.equal(Object.keys(h.data).filter(k => k.startsWith('LB_LAB_RECEIPT_')).length, 0);
+  const e = c.submitLabExperiment(labInput).experiment;
+  assert.equal(e.sourceCommit, commit);
+  assert.deepEqual(JSON.parse(JSON.stringify(e.requestContract)), JSON.parse(contractText));
+  const state = h.state(); state.sourceCommit = 'b'.repeat(40); h.data.LB_EMAIL_PILOT = JSON.stringify(state);
+  assert.equal(c.emailPilotTick().reason, 'LB_AUTO_REQUEST_CONTRACT');
+  assert.equal(h.posts, 0);
+  assert.equal(c.getPromptLab(false).experiments[0].sourceCommit, commit);
+});
+
+test('review exposes exact skipped/failure results and refuses another run or source', () => {
+  const h = harness(), c = h.context; c.startContinuousEmail(); h.advance(1);
+  const e = c.submitLabExperiment(labInput).experiment;
+  assert.equal(c.getLabReview(e.id).steps.length, 0);
+  c.emailPilotTick(); c.emailPilotTick(); h.finish('failure');
+  const result = c.getLabReview(e.id);
+  assert.equal(result.steps[0].conclusion, 'failure');
+  assert.equal(result.steps[1].conclusion, 'skipped');
+  const get = c.lbghGet_;
+  c.lbghGet_ = (snapshot, path) => {
+    const response = get(snapshot, path);
+    if (path === '/actions/runs/101') response.head_sha = 'b'.repeat(40);
+    return response;
+  };
+  assert.equal(c.getLabReview(e.id).reason, 'LB_AUTO_REVIEW');
+  assert.equal(h.posts, 1);
 });
 
 test('explicit continuation archives a pre-publication code rejection and never regenerates that email', () => {

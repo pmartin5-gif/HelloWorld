@@ -27,9 +27,52 @@ function lblSummary_(record, snapshot, state) {
     runUrl: done ? 'https://github.com/' + LBGH.repository + '/actions/runs/' + done.result.runId :
       rejected ? rejected.runUrl : active && state.runId ? 'https://github.com/' + LBGH.repository + '/actions/runs/' + state.runId : null,
     version: done ? done.result.version : null,
+    requestContract: job.requestContract || null, requestContractSha256: job.requestContractSha256 || null,
+    sourceCommit: job.sourceCommit || (done && done.result.commitSha) || (rejected && rejected.commitSha) ||
+      (active && state.sourceCommit) || null,
+    runId: done ? done.result.runId : rejected ? rejected.runId : active ? state.runId || null : null,
     note: snapshot[LBLAB.notePrefix + job.id] ? JSON.parse(snapshot[LBLAB.notePrefix + job.id]).note : '',
     installedAt: delivery ? delivery.installedAt : null,
     deviceConfirmed: !!(delivery && delivery.deviceConfirmed)};
+}
+function lblContract_(snapshot, commit) {
+  lbaRequire_(/^[a-f0-9]{40}$/.test(commit || ''), 'REQUEST_CONTRACT');
+  const file = lbghGet_(snapshot, '/contents/Week-8/LightBoard_Prompter/cloud/gemini-request.json?ref=' + commit);
+  lbaRequire_(file.encoding === 'base64' && typeof file.content === 'string', 'REQUEST_CONTRACT');
+  const text = Utilities.newBlob(Utilities.base64Decode(file.content.replace(/\s/g, ''))).getDataAsString('UTF-8');
+  const contract = JSON.parse(text);
+  lbaRequire_(contract.method === 'POST' && contract.url ===
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent' &&
+    contract.body.contents[0].parts[0].text === '{{submitted_prompt}}' &&
+    JSON.stringify(contract.headers) === JSON.stringify({'Content-Type': 'application/json'}), 'REQUEST_CONTRACT');
+  return {contract, sha256: lbHash(text), sourceCommit: commit};
+}
+function getPromptLabWorkflow() {
+  return lbaLocked_((store, snapshot) => {
+    lblOwner_(store);
+    const state = lbaState_(snapshot);
+    return lblContract_(snapshot, state && state.sourceCommit);
+  });
+}
+function getLabReview(id) {
+  return lbaLocked_((store, snapshot) => {
+    lblOwner_(store);
+    lbaRequire_(typeof id === 'string' && !!snapshot[LBLAB.prefix + id], 'EXPERIMENT');
+    const view = lblSummary_(JSON.parse(snapshot[LBLAB.prefix + id]), snapshot, lbaState_(snapshot));
+    if (!view.runId) return {steps: [], status: 'No workflow run recorded yet.'};
+    lbaRequire_(/^[1-9][0-9]{0,19}$/.test(String(view.runId)), 'REVIEW');
+    const run = lbghGet_(snapshot, '/actions/runs/' + view.runId);
+    lbaRequire_(String(run.id) === String(view.runId) && run.head_sha === view.sourceCommit &&
+      run.run_attempt === 1 && run.head_branch === 'main' && run.event === 'workflow_dispatch' &&
+      run.repository.full_name === LBGH.repository && run.repository.private === false &&
+      [LBAUTO.workflowPath, LBAUTO.workflowPath + '@main', LBAUTO.workflowPath + '@refs/heads/main'].includes(run.path) &&
+      run.display_title.startsWith('Lightboard email ' + id + ' '), 'REVIEW');
+    const jobs = lbghGet_(snapshot, '/actions/runs/' + view.runId + '/attempts/1/jobs?per_page=100');
+    lbaRequire_(jobs.total_count === 1 && jobs.jobs.length === 1 &&
+      String(jobs.jobs[0].run_id) === String(view.runId) && jobs.jobs[0].name === 'email-to-panel', 'REVIEW');
+    return {status: run.status, conclusion: run.conclusion, sourceCommit: run.head_sha,
+      steps: (jobs.jobs[0].steps || []).map(s => ({name: s.name, status: s.status, conclusion: s.conclusion || null}))};
+  });
 }
 function lblBrief_(snapshot, commit) {
   const file = lbghGet_(snapshot, '/contents/Week-8/LightBoard_Prompter/generationBrief.md?ref=' + commit);
@@ -82,8 +125,11 @@ function submitLabExperiment(input) {
     lbaRequire_(!lblRows_(snapshot).some(r => !lblFinished_(snapshot, r.job.id)), 'EXPERIMENT_PENDING');
     lbghCheckSource_(snapshot, state.sourceCommit, state.workflowId, LBAUTO);
     lbghCheckFile_(snapshot, LBAUTO.workflowPath, state.sourceCommit, LBAUTO.workflowSha256);
+    const request = lblContract_(snapshot, state.sourceCommit);
+    lbaRequire_(input.requestContractSha256 === request.sha256, 'REQUEST_CONTRACT');
     const record = {schemaVersion: 1, outcome: 'received', job: {id, origin: 'prompt_lab', title,
       sender: config.account, prompt, promptSha256: lbHash(prompt), generationBrief: brief, briefSha256,
+      requestContract: request.contract, requestContractSha256: request.sha256, sourceCommit: state.sourceCommit,
       receivedAt: new Date(Date.now()).toISOString()}};
     lbaRequire_(lbBytes(JSON.stringify(record)) <= 8000, 'EXPERIMENT_TOO_LARGE');
     lbSet(store, snapshot, LBLAB.settings, {schemaVersion: 1, active: true});

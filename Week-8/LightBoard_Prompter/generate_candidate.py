@@ -13,8 +13,10 @@ import time
 import urllib.error
 import urllib.request
 
-MODEL = "gemini-3.5-flash-lite"
-MAX_RESPONSE_BYTES = 1024 * 1024
+MODEL = "gemini-4-hydrogen"
+MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+MAX_CANDIDATE_BYTES = 1024 * 1024
+REQUEST_TIMEOUT_SECONDS = 600
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -45,24 +47,26 @@ def load_prompt(brief_path, prompt_path):
     return brief.replace("{{creative_prompt}}", prompt), prompt
 
 
+def request_spec(prompt):
+    """The lab reads this same contract at its pinned source commit; no secrets."""
+    spec = json.loads((Path(__file__).parent / "cloud/gemini-request.json").read_text())
+    if (spec["method"] != "POST" or
+            spec["url"] != f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent" or
+            spec["headers"] != {"Content-Type": "application/json"}):
+        raise ValueError("Unexpected Gemini request contract; no request sent")
+    spec["body"]["contents"][0]["parts"][0]["text"] = prompt
+    return spec
+
+
 def generate(key, prompt):
-    payload = {
-        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-        "generationConfig": {
-            "candidateCount": 1,
-            "maxOutputTokens": 8192,
-            "thinkingConfig": {"thinkingLevel": "minimal"},
-        },
-    }
+    spec = request_spec(prompt)
     request = urllib.request.Request(
-        f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent",
-        data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json", "x-goog-api-key": key},
-        method="POST",
+        spec["url"], data=json.dumps(spec["body"]).encode(),
+        headers={**spec["headers"], "x-goog-api-key": key}, method=spec["method"],
     )
     started = time.monotonic()
     try:
-        with urllib.request.build_opener(NoRedirect).open(request, timeout=120) as response:
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
             raw = response.read(MAX_RESPONSE_BYTES + 1)
         if len(raw) > MAX_RESPONSE_BYTES:
             raise ValueError("API response exceeded the review limit")
@@ -85,12 +89,12 @@ def generate(key, prompt):
         raise ValueError("No complete single candidate; do not compile truncated or blocked output")
     parts = candidates[0].get("content", {}).get("parts", [])
     text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
-    if not text.strip() or len(text.encode()) > 65536:
+    if not text.strip() or len(text.encode()) > MAX_CANDIDATE_BYTES:
         raise ValueError("Missing or oversized candidate text")
     return {
         "model": MODEL,
         "model_version": data.get("modelVersion"),
-        "thinking_level": "minimal",
+        "thinking_level": spec["body"]["generationConfig"]["thinkingConfig"]["thinkingLevel"],
         "generation_seconds": round(time.monotonic() - started, 3),
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "finish_reason": "STOP",
@@ -102,6 +106,7 @@ def generate(key, prompt):
         "fallback": False,
         "compiled": False,
         "uploaded_to_board": False,
+        "request": spec,
     }
 
 

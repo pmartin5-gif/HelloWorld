@@ -23,7 +23,7 @@ def prepare():
     ota_build.require(0 < len(encoded) <= 60000, 'Missing or oversized saved response')
     raw = base64.b64decode(encoded, validate=True)
     record = json.loads(raw)
-    ota_build.require(record.get('model') == 'gemini-3.5-flash-lite' and record.get('finish_reason') == 'STOP' and
+    ota_build.require(record.get('model') in scene.GENERATION_MODELS and record.get('finish_reason') == 'STOP' and
                       record.get('response_sha256') == scene.digest(record.get('response_text', '').encode()) and
                       re.fullmatch(r'[1-9][0-9]*', record.get('run_id', '')) and
                       record['run_id'] != os.environ.get('GITHUB_RUN_ID'), 'Invalid saved generation')

@@ -4,6 +4,10 @@ import json
 from pathlib import Path
 import re
 
+# Keep historical saved responses rebuildable; new requests use Hydrogen only.
+GENERATION_MODELS = frozenset({"gemini-3.5-flash-lite", "gemini-4-hydrogen"})
+MAX_CANDIDATE_BYTES = 1024 * 1024
+
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
@@ -81,7 +85,7 @@ PURE_CALLS = set("if for while switch return sizeof alignof static_cast int floa
 
 
 def validate_function(candidate):
-    if not isinstance(candidate, str) or len(candidate.encode()) > 65536:
+    if not isinstance(candidate, str) or len(candidate.encode()) > MAX_CANDIDATE_BYTES:
         raise ValueError("Missing or oversized candidate")
     candidate = candidate.strip()
     if "\\\n" in candidate or "\\\r" in candidate:
@@ -129,7 +133,7 @@ def compose(source, candidate, expected_protected_hash):
 
 def load_generation(path):
     record = json.loads(Path(path).read_text())
-    if record.get("model") != "gemini-3.5-flash-lite" or record.get("finish_reason") != "STOP":
+    if record.get("model") not in GENERATION_MODELS or record.get("finish_reason") != "STOP":
         raise ValueError("Generation record has an unexpected model or incomplete response")
     text = record.get("response_text")
     if not isinstance(text, str) or digest(text.encode()) != record.get("response_sha256"):
