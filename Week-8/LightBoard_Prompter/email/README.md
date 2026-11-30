@@ -1,5 +1,7 @@
 # Lightboard inbox prototype
 
+**Resuming in a new context?** Read the current handoff at [RESUME.md](../RESUME.md) first. It records the November 29 working email service, selected standard prompt, model settings and latest verified installation. Setup/prototype checkpoints below are historical where they conflict with that handoff.
+
 ## Current live intake: Lightboard subject, any sender, no marker
 
 Activated November26 at5:14:26PM: any valid sender may email ixdbot.beepboop@gmail.com with subject Lightboard and a plain-text creative body. No %%% or Gmail label required. Continuous processing stays active with original cutoff/history, one build at a time and6min delivery interval. No new scope/token/cloud/firmware change. Body/cutoff/dedup and Spam/Trash/Draft exclusions remain; terminal markers optional for compatibility. 23 focused intake/scheduler checks passed. See [current usage](automatic-pilot.md). Older allowlist/marker instructions below describe restricted mode/history.

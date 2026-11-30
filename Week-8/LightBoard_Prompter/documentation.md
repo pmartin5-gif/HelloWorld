@@ -2891,8 +2891,65 @@ Saved full publication marker and manual hardware evidence under ignored email-i
 
 **Restored operation:** startContinuousEmail7:30:20–7:30:24 returnedwaiting_for_new_email/automaticEmailProcessingtrue/continuous/noreservedjob/deliveryinstalled/deviceConfirmedtrue. Sourcepin5076, original21:37:15.039Zcutoff/history preserved, nextBuildAfter00:33:45.314Z/sixminspacing. PrivatepageVersion3 verified. No additional key entry, model request, fullsuite or artwork check. Evidence in ignored reporting-20261126 folder; RESUME condensed around completed state and preserved prompt/style-versus-functionality review agenda. Evidence-only notes stay local to avoid changing live source pin unexpectedly.
 
+## 140. Diagnose latest email compilation error and resume intake
+
+> “we've hit an error on the last email. can you troubleshoot?”
+
+**Intent:** Identify the failed email's actual cause using saved evidence and restore normal processing without an unnecessary model request.
+
+**Changes made:** Read GitHub run45918275812/job140242633007 on source5076e7b. Generation and boundary validation passed; candidate compilation failed, with publication and result recording skipped. Recovered the complete checksum-bound response from existing logs into ignored local evidence. Reproduced the failure using pinned Arduino CLI1.5.1/core2.0.17: stray `宁:` on restState line3 is rejected as stray UTF-8 bytes and expected expression before colon. Removed only that unused token in a separate diagnostic source; pinned full firmware build passed, application1,031,408bytes/headroom279,312. Preserved original response unchanged. Corrected artifact is unpublished and is not represented as an unchanged model response.
+
+**Observed result:** Maintained private page showed the held failed job and preceding Installed/healthyboot7:36:46PM/report7:36:50PM. Clicked Continue after rejected build once. Page returned Ready / Email processing and removed rejected-job controls/link. Normal incoming emails can proceed; this failed email was archived rather than retried. No new Gemini request, outbound email, source push, firmware publication, board upload, credential inspection or serial interaction. Original and corrected local evidence are in `.build/email-auto-pilot/`; RESUME records state. Better compiler diagnostic visibility and preventive instruction changes were not implemented in this troubleshooting turn.
+
+## 141. Publish corrected last-email animation and confirm installation
+
+> “can you run that last email again with the correction so that it produces the image?”
+
+**Intent:** Deliver the corrected saved animation to the real board, without generating a different response.
+
+**Changes made:** Preserved original failed generation. Created an explicitly identified user-authorized corrected record with only `宁:` removed; retained original response hash and exact edit in manual_correction metadata. Corrected response SHA580016aab88eca16587f022c4f8a1849e36b82a356ecc8ccdb2265bfb5c3d88f. Verified its function exactly matches the already compiled local correction. Temporarily stopped idle email processing at7:49:35PM, preserving cutoff/history. Used existing saved-animation runtime workflow with source5076e7b and publishtrue once: run45919163436/job140245503244/originalattempt1. All steps passed, zero new Gemini requests. Published00:52:26Z/version7f4ef5d71ff055b3e95bfc45/foundationfe520/application1,031,392bytes/SHA770c9ea8736027e3c2b29eb40c851d56338f4a1a6a221f1a70127f88b14369b1. Feed and workflow response SHA/source/version match exact corrected record; cloud binary differs from Mac binary, as expected for separate build environments.
+
+**Observed result:** trackRuntimeUpdatePublication bound successful run/feed7:52:54–7:52:59. Private page then showed Installed / healthyboot7:53:43PM / report7:53:47PM, matching the tracked corrected image through authenticated reporting. startContinuousEmail7:54:53–7:54:56 returned waiting_for_new_email/activecontinuous/noreservedjob/lastPublishedcorrectedrun/deliveryinstalled/deviceConfirmedtrue. Cutoff21:37:15.039Z, sourcepin5076/history/sixmininterval retained; nextBuildAfter00:58:56.220Z. Original failed receipt/rejection preserved. No new model request, USB/serial command, source push, workflow change, brief change or credential access. Evidence saved under ignored `.build/email-auto-pilot/run-45919163436-*` and corrected-record files. Physical appearance/aesthetic assessment was not separately reported by the user.
+
+## 142. Diagnose fire-prompt compilation failure and resume intake
+
+> “we ran into an error on the last prompt. can you troubleshoot?”
+
+**Intent:** Diagnose the latest actual Lightboard failure, verify a minimal local correction, and restore normal email processing without an unnecessary generation.
+
+**Changes made:** Identified latest run45936791174/job140301737170 from the open GitHub page. Connector logs confirm generation and boundary validation succeeded, candidate compilation failed, and publication/result recording were skipped. Recovered original saved response from checksum-bound log data; verified response SHAaf13ace7b7f74e721c9b95860c7100864a12e9449d3351084f29b065291fdf18, prompt hash and standing brief. Ember speed on function line119 contains `0.05.0f`. Pinned CLI1.5.1/core2.0.17 reproduces “too many decimal points in number.” A separate diagnostic source replacing only that literal with `0.05f` compiles successfully: application1,033,936bytes/headroom276,784. Preserved original response unchanged.
+
+**Observed result:** Maintained private page showed exact held run and previous Installed/healthyboot10:48:20PM/report10:58:27PM. Clicked Continue after rejected build once and verified Ready / Email processing, with held-job controls/link removed. Failed fire email is archived rather than retried. Local correction is unpublished; no new Gemini request, firmware publication, USB/serial operation, source push, workflow/brief/runtime change or credential inspection. Saved evidence under ignored `.build/email-auto-pilot/run-45936791174-*`, `.log` and original/corrected compile folders. Physical artwork was not assessed.
+
+## 143. Rerun corrected fire request and confirm installation
+
+> “could you rerun the workflow for that last request?”
+
+**Intent:** Deliver the corrected saved fire animation to the actual Lightboard without generating another response.
+
+**Changes made:** Preserved original run45936791174 record and created separately identified user-authorized corrected generation with exact one-literal edit `0.05.0f` to `0.05f`, original response hash and authorization metadata. Corrected response SHA76cdd94b10c8db36774fd449ce3ce46495268209866146a20d6909ee89691797 matches successful local diagnostic source. Temporarily paused idle intake11:01:49–11:01:51PM and dispatched existing saved-animation runtime workflow once, publishtrue/source5076e7b/originalattempt1: run45937610175/job140304333315. All steps passed, zero new Gemini requests. Published04:04:05Z/versionfd24a0e7b81e0120162d9aaf/foundationfe520/application1,033,872bytes/SHA49f672ff6c9ef43aa0268b7259a16331fee0358826b7f9a0088ce0f176096597. Feed response hash, source and version match corrected record/local compiled source; separate Linux/Mac binary hashes differ.
+
+**Observed result:** trackRuntimeUpdatePublication11:04:29–11:04:31PM bound exact successful run/feed. Maintained private page showed Installed / healthyboot11:05:15PM/report11:05:19PM, about70seconds after publication. startContinuousEmail11:06:42–11:06:45PM restored activecontinuous/waiting_for_new_email/noreservedjob/exactcorrectedlastPublished/deliveryinstalled/deviceConfirmedtrue. Original cutoff/history/sourcepin/sixmininterval retained; nextBuildAfter04:10:31.217Z. Original failed receipt/rejection preserved. No new model request, USB/serial command, source push, workflow/brief/runtime change or credential access. Saved logs/feed/result/delivery evidence under `.build/email-auto-pilot/run-45937610175-*` and corrected-record files. Physical artwork aesthetics were not separately assessed.
+
+## 144. Resolve stale publication display and verify email readiness
+
+> “on the last run it seems to have gotten hung during the public firmware for automatic installation step. … can you take a look and fix the issue, restoring status to accept new emails?”
+
+**Intent:** Diagnose the apparent publication hang and verify normal email processing.
+
+**Changes made:** Read actual job140306847674 logs and steps for run45938411127. All steps succeeded; publication completed11:12:19PM after10seconds and the receipt followed immediately. The existing GitHub tab still displayed a running publication with an increasing elapsed timer. Reloaded it and verified the successful job and completed steps. Compared publication receipt with live feed: exact version04bc47aafd236852ddb5bd8e/application1,031,648bytes/SHA6bc1ff02dcf50a5f6b2d862120f4c5aecc4ffba4c14f285b898084cd58508d02/foundationfe520/source5076e7b. Saved log/result/feed in ignored `.build/email-auto-pilot/run-45938411127-*`.
+
+**Observed result:** Private page shows Installed / healthy boot11:13:11PM/report11:13:15PM. Read-only inspectEmailProcessing11:16:57PM confirms automatic processing active, continuous mode, no held job, exact last published version, and authenticated installation. Statusdelivery_interval reflects the existing six-minute spacing through11:18:43.353PM; intake remains active. No publication or scheduler defect found, and no build retry, additional model request, code change, firmware upload, source push or state reset was needed.
+
 ## Recording approach for the remainder of this conversation
 
 For subsequent work, append entries identifying what the user wanted, any interpretation needed, the changes actually made, and their observed results. Record requested or proposed work as such until implemented. Include material corrections, limitations, and outstanding decisions when relevant. Keep this record focused on the conversation and its outcomes; do not convert temporary experiments into standing instructions.
 
 Use this same layout for subsequent entries: a quoted prompt, intent, changes made, and result. Add interpretation or verification when useful. Keep lists flat and use ordinary Markdown headings and paragraphs.
+
+
+### November 27, 2026 — corrected horses email delivered and automatic processing restored
+
+Original email run46066137482 failed compilation because Gemini declared two colors as undefined `uint16_param_t`. The exact response and hash were retained. Pinned local compilation reproduced the failure; replacing only those two declarations with `uint16_t` compiled successfully. The separately identified, user-authorized correction was submitted once through saved-response run46074828730, with no additional Gemini request. Cloud generation binding, compilation, publication and readbacks passed. Published version `ota-pilot-ad0ee8691c2dbdd487446133`, application1,031,216bytes/SHA7ccdb6f2542f8c25f84578958534aeef7625c65efc4ef84bc2187262982bb05f.
+
+The saved Apps Script project was missing DeviceReports.gs. Restored its existing canonical source, retained configuration, and updated the owner-only existing web app toVersion5. Actual authenticated healthy installation appeared at5:12:55PM, received5:12:58PM. Continuous email processing was restored at5:14:17PM with no reserved job, the original cutoff/history and six-minute spacing preserved. No USB/serial, new model call, outbound email, source push, standing-brief change or full regression run. Exact evidence remains under ignored .build/email-auto-pilot.
