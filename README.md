@@ -16,6 +16,7 @@ Creative coding coursework and experiments by Peter Martin: terminal stories, ge
 | [Week 5 — Flock Poem](Week_5-Flock_Poem/README.md) | Bird flocking and interactive letters that fly away and return |
 | [Week 6 — Clock Experiments](Week_6-Clock%20Experiments/README.md) | Clocks revealed through pixels, flocks, falling ash, and rain |
 | [Week 7 — Triangle Hero](Week_7-Triangle_Hero/README.md) | A one-button rhythm game and song-chart editor |
+| [Week 8 — J & P Collab Design System](Week_8-j-and-p-collab_Design-System/README.md) | A shared design system and projects made with June |
 | [LightBoard Prompter](LightBoard_Prompter/README.md) | Email prompts turned into animations for a physical ESP32 LED panel |
 | [Final — Data Transparency](Final_data-transparency/README.md) | A browser experience that makes data collection and inference visible |
 
