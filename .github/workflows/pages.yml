@@ -6,6 +6,8 @@ on:
     paths:
       - 'Week_6-Clock Experiments/Experiments/Experiment-03/**'
       - 'Week_6-Clock Experiments/Experiments/Experiment-06-Flock-Clock/**'
+      - 'Final_data-transparency/index.html'
+      - 'Final_data-transparency/data/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -48,6 +50,11 @@ jobs:
           for file in index.html style.css clock.js; do
             cp "Week_6-Clock Experiments/Experiments/Experiment-06-Flock-Clock/$file" "_site/experiment-06/$file"
           done
+          # Final project: the page plus the data files it fetches at runtime.
+          rm -rf _site/data-transparency
+          mkdir -p _site/data-transparency/data
+          cp Final_data-transparency/index.html _site/data-transparency/
+          cp Final_data-transparency/data/*.json _site/data-transparency/data/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:
