@@ -1,0 +1,1537 @@
+{
+  "date": "2026-11-26",
+  "status": "first emailed Gemini scene automatically installed, healthy and physically confirmed",
+  "local_compile": {
+    "built_at_utc": "2026-11-20T00:18:14.039754+00:00",
+    "foundation_id": "737b7d0e5f8d6a21c65c5f9e3aee6a126f46e732b79a61aff2b0713e47419309",
+    "firmware_version": "ota-pilot-b381c408b6db4e91ba307920",
+    "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+    "ota_protected_sha256": "48b4f4c52aa0abf520e16e292fc0fee71ae3b46de12670eea5a5b03d2e694791",
+    "baseline_source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+    "core": "esp32:esp32@2.0.17",
+    "arduino_cli": "1.5.1",
+    "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+    "binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1010240,
+        "sha256": "133d142a41e75784c2980cb8234d35bc5272cd0688d9648b61d5cfc2a1eca10d"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    },
+    "application_slot_bytes": 1310720,
+    "application_headroom_bytes": 300480,
+    "model_requests": 0,
+    "uploaded_to_board": false,
+    "automatic_updates": false,
+    "physical_flash_partitions_heap_timing_tls_and_recovery_verified": false,
+    "static_dram_bytes_reported": 47352
+  },
+  "offline_tests_passed": 88,
+  "saved_api_key_absent": true,
+  "staged_ide_sketch": ".build/ota-https-large-header-2026-11-23/LightboardOTA/LightboardOTA.ino",
+  "live_recovery_source_unchanged": true,
+  "usb_adapter_rediscovered": "/dev/cu.usbserial-0001",
+  "installation_started": true,
+  "installed_to_board": true,
+  "fresh_ide_flash_reset_verified": true,
+  "wifi_network_for_test": "Hello World",
+  "wifi_credentials_provisioned": true,
+  "actual_flash_and_partitions_verified": true,
+  "runtime_heap_frame_timing_verified": true,
+  "device_https_feed_verified": true,
+  "physical_animation_confirmed": true,
+  "ota_publication_pipeline_adapted": true,
+  "ota_delivery_two_scenes_verified": true,
+  "usb_and_ota_recovery_verified": false,
+  "automatic_updates": true,
+  "new_model_requests": 0,
+  "billing_changes": false,
+  "elf_symbols_verified": [
+    "verifyRollbackLater (strong override)",
+    "esp_crt_bundle_attach"
+  ],
+  "notes": "Physical v3 animation confirmed. Boot and heap/frame checks passed offline and during unsuccessful association. Connected Wi-Fi/TLS memory and OTA delivery/recovery remain pending. IDE image archived separately from CLI build.",
+  "staged_sketch_opened_in_ide": true,
+  "code_review": "Baseline animation/setup preserved; URL/foundation/size/TLS checks and deferred boot confirmation reviewed. Native policy tests and real pinned compile passed.",
+  "ide_loading_issue": "Resolved by user force quit/reopen; verified v3 visible workspace loaded",
+  "visible_staging_matches_compiled_source": true,
+  "ide_recovered_from_editor_timeout": true,
+  "ide_target": {
+    "board": "ESP32 Dev Module",
+    "port": "/dev/cu.usbserial-0001",
+    "cpu_mhz": 240,
+    "flash_mhz": 80,
+    "flash_mode": "QIO",
+    "flash_mb": 4,
+    "partitions": "default",
+    "psram": false,
+    "erase_all_flash": false,
+    "upload_baud": 921600
+  },
+  "runtime_boot_status": "LB_BOOT_HEALTH_PASSED; queued heart app1 SDK2 VALID, Wi-Fi connected and healthtrue",
+  "recovery_started": true,
+  "recovery_verified": true,
+  "failed_hardware_evidence": ".build/ota-pilot-2026-11-18-v2/failed-hardware-test",
+  "provisional_fault_hypothesis": "Display refresh/SPI blocking while scheduler is suspended during network/NVS startup; exact caller unresolved",
+  "pilot_was_installed": true,
+  "running_firmware": {
+    "version": "ota-pilot-f502bdd7ce31e531e7b2a28f",
+    "foundation": "a529d5f9a72ca4858e0ab09ae66ec5eaecff656fdeb6d6a4f040e40633959ec1",
+    "application_bytes": 1017808,
+    "application_sha256": "ebf3c937595c0c0e5417d7e979b3308d8f6ebce9a6ade93bffb85b3072e4d7df",
+    "application_hash_evidence": "published metadata, candidate binding and firmware-enforced download verification; not independent partition extraction",
+    "slot": "app1",
+    "offset": 1376256,
+    "ota_state": 2,
+    "health_ok": true,
+    "wifi_status": 3,
+    "automatic_updates": true,
+    "user_physical_confirmation": "it changed"
+  },
+  "recovery_application_bytes": 290944,
+  "recovery_application_sha256": "95827a8df388874eccf0594faaf98ce36b65869c2255e0ba5d602b20fc6085a8",
+  "recovery_evidence": ".build/ota-pilot-2026-11-18-v2/recovery-evidence",
+  "physical_recovery_visual_confirmation": "confirmed by user: The animation on the board looks great.",
+  "unexpected_core_update": {
+    "observed_version": "3.3.13",
+    "restored_version": "2.0.17",
+    "route": "official Arduino CLI core install using already cached archives",
+    "restoration_exit_code": 0
+  },
+  "candidate_status": "v3 retained on board; offline boot/heap/frame/refresh health verified; Wi-Fi/TLS/OTA tests pending",
+  "needs_private_provisioning": false,
+  "failed_pilot_compile": {
+    "built_at_utc": "2026-11-18T22:19:47.203259+00:00",
+    "foundation_id": "68f3ecf7dab0df8bba8bb3bc24dd23b574e02426ceb06e3cff68f70817ebbf76",
+    "firmware_version": "ota-pilot-4f78b7b2cd2500babe719e13",
+    "source_sha256": "597b417b206387f8dee84bae63818c717059bad2d5dcbcce2a6bb7688bd17a3e",
+    "ota_protected_sha256": "98a3839bdcef5af1e4dccd10e1d1b10fc97967bac8a024bd4b9d7b3839235eb9",
+    "baseline_source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+    "core": "esp32:esp32@2.0.17",
+    "arduino_cli": "1.5.1",
+    "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+    "binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1007312,
+        "sha256": "2daa01380c4238ec500e9927cc4da3e04ae614813000a1b87f65e63391b0e92c"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    },
+    "application_slot_bytes": 1310720,
+    "application_headroom_bytes": 303408,
+    "model_requests": 0,
+    "uploaded_to_board": false,
+    "automatic_updates": false,
+    "physical_flash_partitions_heap_timing_tls_and_recovery_verified": false,
+    "static_dram_bytes_reported": 47320
+  },
+  "failed_staged_ide_sketch": "/Users/pmartin5/Documents/GitHub/HelloWorld/Week-8/LightBoard_Prompter/.build/ota-pilot-2026-11-18-v2/LightboardOTA/LightboardOTA.ino",
+  "failed_pilot_flash_reset_verified": true,
+  "retry_waiting_for": null,
+  "fault_diagnosis": "Initial pilot retained SPI display calls in timer ISR. The pinned HAL uses blocking semaphore locks; this is a plausible cause of the scheduler assertion. The truncated backtrace does not prove the exact caller.",
+  "core_restored_and_libraries_match_pins": true,
+  "no_wifi_credentials_entered": false,
+  "failed_staged_sketch_opened_in_ide": true,
+  "failed_visible_ide_staging_path": "/Users/pmartin5/Documents/Arduino/LightboardOTA/LightboardOTA.ino",
+  "failed_pilot_ide_upload_button_clicks": 1,
+  "recovery_ide_upload_button_clicks": 1,
+  "revised_pilot_ide_upload_button_clicks": 1,
+  "baseline_physical_animation_confirmed": true,
+  "ide_main_process_error": "Object has been destroyed",
+  "ide_force_quit_confirmed_by_user": true,
+  "visible_revised_ide_staging_path": "/Users/pmartin5/Documents/Arduino/LightboardOTA_https_large_20261123/LightboardOTA/LightboardOTA.ino",
+  "visible_revised_staging_matches_compiled_source": true,
+  "ide_reopened_confirmed_by_user": true,
+  "ide_built_binaries": {
+    "LightboardOTA.ino.bin": {
+      "bytes": 1011248,
+      "sha256": "373a5b903fab619b588ee49dfe1bbf6b3780953fb76e6db5be4695477ff7375b"
+    },
+    "LightboardOTA.ino.bootloader.bin": {
+      "bytes": 18992,
+      "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+    },
+    "LightboardOTA.ino.partitions.bin": {
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    }
+  },
+  "hardware_evidence": ".build/ota-https-large-header-2026-11-23/hardware-evidence",
+  "offline_initial_boot_verified": true,
+  "offline_check_refusal_observed": "LB_STOP: Wi-Fi is not connected",
+  "latest_observed_status": {
+    "version": "ota-pilot-f2e92e43697828ea9cf37401",
+    "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+    "flash_bytes": 4194304,
+    "layout_ok": true,
+    "running": "app0",
+    "running_offset": 65536,
+    "slot_bytes": 1310720,
+    "target": "app1",
+    "ota_state": 2,
+    "credentials_set": true,
+    "wifi_status": 3,
+    "rssi": -59,
+    "heap_free": 219244,
+    "heap_min": 214184,
+    "heap_largest": 110580,
+    "worker_stack_free": 22240,
+    "refresh_stack_free": 3436,
+    "refresh_cycles": 2123739,
+    "frames": 63711,
+    "max_frame_gap_ms": 49,
+    "health_ok": true
+  },
+  "physical_animation_confirmation": "User: the stones are back and displaying normally",
+  "wifi_connection_verified": true,
+  "wifi_status_observed": 3,
+  "wifi_status_meaning": "WL_CONNECTED",
+  "network_name_pending_user_response": false,
+  "credential_handling": "User entered credentials privately in IDE. Firmware reported LB_CREDENTIALS_STORED_PRIVATELY. No credential value was read or recorded by the agent.",
+  "after_provisioning_observed_status": {
+    "credentials_set": true,
+    "wifi_status": 1,
+    "heap_free": 220604,
+    "heap_min": 220032,
+    "heap_largest": 110580,
+    "worker_stack_free": 22196,
+    "refresh_stack_free": 3436,
+    "refresh_cycles": 319774,
+    "frames": 9590,
+    "max_frame_gap_ms": 70,
+    "health_ok": true
+  },
+  "wifi_retry_result": "One explicit reconnect attempt; LB_WIFI_ASSOCIATION_NOT_CONFIRMED and wifi_status 1 again",
+  "session_paused_by_user": false,
+  "pause_date": "2026-11-23",
+  "assistant_background_continuation_scheduled": false,
+  "resume_next_action": "User can send new email after continuous cutoff. No firmware upload. Observe next normal-use email if user sends one; do not repeat known first scene/model requests for testing.",
+  "offline_observed_status": {
+    "version": "ota-pilot-de9996a65a5fa1a5c80b0219",
+    "foundation": "3f6b7d269af316c8006155fdb9deb6711f4a0b18f2bf1294613c8784bb81343b",
+    "flash_bytes": 4194304,
+    "layout_ok": true,
+    "running": "app0",
+    "running_offset": 65536,
+    "slot_bytes": 1310720,
+    "target": "app1",
+    "ota_state": -1,
+    "credentials_set": false,
+    "wifi_status": 6,
+    "heap_free": 220692,
+    "heap_min": 220120,
+    "heap_largest": 110580,
+    "worker_stack_free": 22196,
+    "refresh_stack_free": 3452,
+    "refresh_cycles": 66881,
+    "frames": 2005,
+    "max_frame_gap_ms": 60,
+    "health_ok": true
+  },
+  "resumed_date": "2026-11-26",
+  "network_testing_constraint": "User now authorizes alternate 2.4GHz network Hello World; supersedes previous MFA-IxD-only constraint",
+  "mac_target_network_observation": "System Settings: MFA IxD connected, signal 3 of 3. Band/security not exposed by available read-only tools.",
+  "mac_radio_query": "system_profiler reports interface inactive; CoreWLAN returns interface_unavailable; does not contradict observed UI connection.",
+  "diagnostic_candidate": {
+    "revision": "v5",
+    "compile": {
+      "built_at_utc": "2026-11-20T00:18:14.039754+00:00",
+      "foundation_id": "737b7d0e5f8d6a21c65c5f9e3aee6a126f46e732b79a61aff2b0713e47419309",
+      "firmware_version": "ota-pilot-b381c408b6db4e91ba307920",
+      "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+      "ota_protected_sha256": "48b4f4c52aa0abf520e16e292fc0fee71ae3b46de12670eea5a5b03d2e694791",
+      "baseline_source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+      "core": "esp32:esp32@2.0.17",
+      "arduino_cli": "1.5.1",
+      "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+      "binaries": {
+        "LightboardOTA.ino.bin": {
+          "bytes": 1010240,
+          "sha256": "133d142a41e75784c2980cb8234d35bc5272cd0688d9648b61d5cfc2a1eca10d"
+        },
+        "LightboardOTA.ino.bootloader.bin": {
+          "bytes": 18992,
+          "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+        },
+        "LightboardOTA.ino.partitions.bin": {
+          "bytes": 3072,
+          "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+        }
+      },
+      "application_slot_bytes": 1310720,
+      "application_headroom_bytes": 300480,
+      "model_requests": 0,
+      "uploaded_to_board": false,
+      "automatic_updates": false,
+      "physical_flash_partitions_heap_timing_tls_and_recovery_verified": false,
+      "static_dram_bytes_reported": 47352
+    },
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_pilot_v5/LightboardOTA/LightboardOTA.ino",
+    "status": "Flash/hash/reset, v5 runtime, retained credentials, boot health, connected Wi-Fi and expected-name equality verified",
+    "purpose": "Verify exact saved-name equality and general 2.4GHz scan visibility; user confirms Hello World is 2.4GHz",
+    "ide_upload_button_clicks": 2,
+    "full_profile_and_pinned_core_verified": true,
+    "first_attempt": "Rejected before flashing: hidden ZigbeeMode persisted/reappeared despite first board-data refresh",
+    "remediation": "Reloaded again, waited for Start Debugging/2.0.17 metadata, explicitly reselected ESP32 Dev Module and USB; second IDE compile started",
+    "ide_built_binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1010240,
+        "sha256": "7158e57c7cbe547395248c40fd84eb5f5ca2162d41b529000e6427ecf21bccd8"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    }
+  },
+  "november_19_v3_observed_status": {
+    "wifi_status": 1,
+    "credentials_set": true,
+    "heap_free": 220592,
+    "heap_min": 218200,
+    "heap_largest": 110580,
+    "worker_stack_free": 22848,
+    "refresh_stack_free": 3452,
+    "refresh_cycles": 71878,
+    "frames": 2157,
+    "max_frame_gap_ms": 34,
+    "health_ok": true
+  },
+  "previous_v3_compile": {
+    "built_at_utc": "2026-11-18T22:34:17.839391+00:00",
+    "foundation_id": "3f6b7d269af316c8006155fdb9deb6711f4a0b18f2bf1294613c8784bb81343b",
+    "firmware_version": "ota-pilot-de9996a65a5fa1a5c80b0219",
+    "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+    "ota_protected_sha256": "48b4f4c52aa0abf520e16e292fc0fee71ae3b46de12670eea5a5b03d2e694791",
+    "baseline_source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+    "core": "esp32:esp32@2.0.17",
+    "arduino_cli": "1.5.1",
+    "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+    "binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1007728,
+        "sha256": "40d55837d766a69b411c9b864e250fd5ba0326992f0629fa2b567a1ea59e056f"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    },
+    "application_slot_bytes": 1310720,
+    "application_headroom_bytes": 302992,
+    "model_requests": 0,
+    "uploaded_to_board": false,
+    "automatic_updates": false,
+    "physical_flash_partitions_heap_timing_tls_and_recovery_verified": false,
+    "static_dram_bytes_reported": 47336
+  },
+  "previous_v3_ide_binaries": {
+    "LightboardOTA.ino.bin": {
+      "bytes": 1007728,
+      "sha256": "1cc8f7c6e339e43ddabec50361fae55e2df9b608ffe10446aa44c7828200b6db"
+    },
+    "LightboardOTA.ino.bootloader.bin": {
+      "bytes": 18992,
+      "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+    },
+    "LightboardOTA.ino.partitions.bin": {
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    }
+  },
+  "previous_v3_hardware_evidence": ".build/ota-pilot-2026-11-18-v3/hardware-evidence",
+  "physical_v3_animation_confirmed": true,
+  "wifi_scan_diagnostic": {
+    "scan_result": 0,
+    "target_matches": 0,
+    "prior_disconnect_reason": 39,
+    "reason_meaning": "WIFI_REASON_TIMEOUT in pinned core",
+    "heap_free": 220432
+  },
+  "pending_user_fields": [],
+  "mac_target_network_radio_report": {
+    "source": "user Option-click Wi-Fi observation",
+    "network": "MFA IxD",
+    "channel": 60,
+    "dfs": true,
+    "band_ghz": 5,
+    "width_mhz": 40,
+    "security": "WPA2 Personal"
+  },
+  "usb_connection_last_report": "User confirmed plugged back in; helper rediscovered /dev/cu.usbserial-0001; fresh v4 status read",
+  "next_network": "martin apple",
+  "next_network_band_reported_by_user": "2.4 GHz available",
+  "target_wifi_credentials_provisioned": true,
+  "existing_wifi_credentials_present": true,
+  "existing_provisioned_network_reported_by_user": "Hello World",
+  "ide_restarted_by_user": true,
+  "ide_serial_monitor_restored": true,
+  "private_provisioning_ready": false,
+  "mac_same_wifi_required_for_usb_provisioning_and_public_https": false,
+  "mac_hello_world_visibility": "System Settings currently shows Hello World 5GHz; no exact Hello World entry observed",
+  "user_network_band_clarification": "Hello World is 2.4GHz; Hello World 5GHz is separate 5GHz. Do not conflate the SSIDs.",
+  "previous_v4_compile": {
+    "built_at_utc": "2026-11-19T21:51:48.504655+00:00",
+    "foundation_id": "12db4d261df544b5856f0fe15569c8d3eedadf808b5f4acb2c96aa03d4055631",
+    "firmware_version": "ota-pilot-d466c92dabab64d7e42f41f6",
+    "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+    "ota_protected_sha256": "48b4f4c52aa0abf520e16e292fc0fee71ae3b46de12670eea5a5b03d2e694791",
+    "baseline_source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+    "core": "esp32:esp32@2.0.17",
+    "arduino_cli": "1.5.1",
+    "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+    "binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1009776,
+        "sha256": "ed4276b662d07a4c052698bbfdfb8e96448a685f7d82fd8c868db9550635eaf4"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    },
+    "application_slot_bytes": 1310720,
+    "application_headroom_bytes": 300944,
+    "model_requests": 0,
+    "uploaded_to_board": false,
+    "automatic_updates": false,
+    "physical_flash_partitions_heap_timing_tls_and_recovery_verified": false,
+    "static_dram_bytes_reported": 47352
+  },
+  "previous_v4_ide_binaries": {
+    "LightboardOTA.ino.bin": {
+      "bytes": 1009776,
+      "sha256": "fb3e631c167f6459df395c7bb17b0586f70653d0dc80e29510e92a2d21d8fdf7"
+    },
+    "LightboardOTA.ino.bootloader.bin": {
+      "bytes": 18992,
+      "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+    },
+    "LightboardOTA.ino.partitions.bin": {
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    }
+  },
+  "previous_v4_hardware_evidence": ".build/ota-pilot-2026-11-19-v4/hardware-evidence",
+  "physical_v4_animation_confirmed": true,
+  "configured_network_name_matches_hello_world": true,
+  "https_attempts": [
+    {
+      "attempt": 1,
+      "observed": [
+        "E (67535) TRANSPORT_BASE: Failed to open a new connection",
+        "LB_STOP: verified HTTPS feed unavailable (Wi-Fi/clock/certificate/status)",
+        "LB_STOP: incomplete or invalid feed"
+      ],
+      "result": "Connection could not open; exact DNS/TLS/network cause not established"
+    },
+    {
+      "attempt": 2,
+      "result": "Failed to open new connection",
+      "observed": [
+        "E (171987) TRANSPORT_BASE: Failed to open a new connection",
+        "LB_STOP: verified HTTPS feed unavailable (Wi-Fi/clock/certificate/status)",
+        "LB_STOP: incomplete or invalid feed"
+      ]
+    },
+    {
+      "attempt": 3,
+      "conditions": "after move, RSSI -62dBm initially",
+      "result": "verified feed reachable; delivery-test OTA explicitly disabled"
+    },
+    {
+      "attempt": 4,
+      "conditions": "after manual offline/reconnect cycle",
+      "result": "verified feed reachable; delivery-test OTA explicitly disabled"
+    }
+  ],
+  "public_feed_rechecked": {
+    "date": "2026-11-23",
+    "build_run_id": "45313009678",
+    "schema_version": 2,
+    "foundation_id": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+    "ota_enabled": true,
+    "automatic_updates": false,
+    "current": {
+      "bytes": 1011840,
+      "release_tag": "lightboard-ota-45313009678-1",
+      "sha256": "205081b86ce24673b1222e104f7dc156213bb920e2775ad01f5717ea48225807",
+      "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+      "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45313009678-1/firmware.bin",
+      "version": "ota-pilot-f2e92e43697828ea9cf37401"
+    },
+    "previous": {
+      "bytes": 1012016,
+      "release_tag": "lightboard-ota-45312083895-1",
+      "sha256": "5a936c6cdace5fd09e62a9986d8f57c1d56cae415535090e70db78c627475fe6",
+      "source_sha256": "1781c37da34807016f2d4d91e7badc5d75819d94a7c387566a40f451e886e442",
+      "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45312083895-1/firmware.bin",
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977"
+    },
+    "device_download_verified": true,
+    "installed_version_verified": true
+  },
+  "pause_reason": null,
+  "signal_after_move": {
+    "rssi_dbm": -62,
+    "previous_rssi_dbm": -81,
+    "improvement_db": 19
+  },
+  "verified_https_feed_result": "LB_FEED_REACHABLE: published delivery-test feed; OTA explicitly disabled",
+  "successful_https_status": {
+    "wifi_status": 3,
+    "rssi": -66,
+    "heap_free": 218236,
+    "heap_min": 143512,
+    "heap_largest": 110580,
+    "worker_stack_free": 14304,
+    "refresh_stack_free": 3436,
+    "refresh_cycles": 111052,
+    "frames": 3364,
+    "max_frame_gap_ms": 48,
+    "health_ok": true
+  },
+  "offline_cycle": {
+    "command_result": "LB_WIFI_OFFLINE: stored credentials retained",
+    "first_status": {
+      "wifi_status": 6,
+      "credentials_set": true,
+      "heap_free": 218876,
+      "heap_min": 143512,
+      "worker_stack_free": 14304,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 139608,
+      "frames": 4229,
+      "max_frame_gap_ms": 49,
+      "health_ok": true
+    },
+    "result": "passed; offline frames/refresh advance; manual reconnect and verified HTTPS succeeded",
+    "second_status": {
+      "wifi_status": 6,
+      "credentials_set": true,
+      "heap_free": 218876,
+      "heap_min": 143512,
+      "worker_stack_free": 14304,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 170851,
+      "frames": 5175,
+      "max_frame_gap_ms": 49,
+      "health_ok": true
+    },
+    "frames_advanced": 946,
+    "refresh_cycles_advanced": 31243,
+    "reconnected_marker": "LB_WIFI_CONNECTED: use status/check for diagnostics",
+    "https_marker": "LB_FEED_REACHABLE: published delivery-test feed; OTA explicitly disabled"
+  },
+  "https_after_reconnect_verified": true,
+  "wifi_reconnect_verified": true,
+  "offline_network_animation_verified": true,
+  "wifi_tls_foundation_hardware_smoke_verified": true,
+  "ota_publication_cloud_verified": true,
+  "ota_publication_local_verification": "cloud/ota-publication-verification.json",
+  "prepared_source_commit": "1fa76104942ae4e2a5e64480c561e306ada6d29f",
+  "source_push_confirmed": true,
+  "november_19_verified_pilot_state": {
+    "version": "ota-pilot-b381c408b6db4e91ba307920",
+    "foundation": "737b7d0e5f8d6a21c65c5f9e3aee6a126f46e732b79a61aff2b0713e47419309",
+    "flash_bytes": 4194304,
+    "layout_ok": true,
+    "running": "app0",
+    "running_offset": 65536,
+    "slot_bytes": 1310720,
+    "target": "app1",
+    "ota_state": -1,
+    "credentials_set": true,
+    "wifi_status": 3,
+    "heap_free": 218184,
+    "heap_min": 143512,
+    "heap_largest": 110580,
+    "worker_stack_free": 14304,
+    "refresh_stack_free": 3436,
+    "refresh_cycles": 236091,
+    "frames": 7151,
+    "max_frame_gap_ms": 55,
+    "health_ok": true,
+    "rssi": -64
+  },
+  "remote_main_observed": "051a334077f4d1db1a5c09cb0115ff6bfccdc802",
+  "latest_helper_upload": {
+    "history": "20261119-201416-347117",
+    "source_sha256": "e7bd758ee4cfbd2a98ababd08a5b7f23b36e8e06ea4e248bf1322d6ab78eecf7",
+    "non_ota_foundation": true
+  },
+  "current_development_candidate": {
+    "version": "ota-pilot-20db910531d2722f73d15821",
+    "foundation_id": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+    "source_preserved_exact": true,
+    "work": ".build/ota-https-large-header-2026-11-23",
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_https_large_20261123/LightboardOTA/LightboardOTA.ino",
+    "uploaded": true,
+    "ide_upload_clicks": 1,
+    "application_slot_headroom_bytes": 299472,
+    "generated_function_exact": true
+  },
+  "source_preserved_animation_exact": true,
+  "controlled_ota_run": {
+    "id": 45307022021,
+    "job_id": 138153240903,
+    "head_sha": "99b6d37b2ad13e6b261733b7d1f3237372861443",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/actions/runs/45307022021"
+  },
+  "ota_attempts": [
+    {
+      "attempt": 1,
+      "version": "ota-pilot-afcce896518c69ba1cadd521",
+      "bytes": 1010416,
+      "sha256": "f57bf4cb0297ba9e433e63847ecb5faf89cc85d95cf8d031606ede66b00a57bb",
+      "feed_check": "LB_UPDATE_AVAILABLE; exact cloud metadata matched",
+      "armed": true,
+      "install_result": "LB_STOP: update rejected or failed; boot selection not intentionally changed",
+      "signal_before_dbm": -85,
+      "signal_after_dbm": -83,
+      "after_version": "ota-pilot-89b604df9ec0048cd0ea9b1f",
+      "after_running": "app0",
+      "health_ok": true,
+      "heap_free": 218236,
+      "heap_min": 146944,
+      "worker_stack_free": 11120,
+      "refresh_stack_free": 3436,
+      "max_frame_gap_ms": 46,
+      "physical_scene_confirmed_after_failure": true,
+      "cause": "Unresolved; generic installed runtime error does not isolate network, image, write or verification stage"
+    },
+    {
+      "attempt": 2,
+      "trigger": "User moved board; fresh boot/health/credentials retained; signal improved to -69 dBm",
+      "feed_check": "LB_UPDATE_AVAILABLE; same version/size/SHA",
+      "armed": true,
+      "install_result": "LB_STOP: update rejected or failed; boot selection not intentionally changed",
+      "after_version": "ota-pilot-89b604df9ec0048cd0ea9b1f",
+      "after_running": "app0",
+      "health_ok": true,
+      "signal_after_dbm": -73,
+      "max_frame_gap_ms": 60,
+      "heap_min": 141352
+    }
+  ],
+  "latest_signal_after_second_move_dbm": -68,
+  "diagnostic_experiment": {
+    "experiment_only": true,
+    "production_runtime_unchanged": true,
+    "foundation_id": "4cd96274fc7ca5ba398ea69c702ebd37718b431db4daa7aac6de14ee967df62e",
+    "version": "ota-pilot-da2f13a609c8c04bc962f546",
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_https_diag_20261123/LightboardOTA/LightboardOTA.ino",
+    "animation_exact": true,
+    "probe_has_no_flash_calls": true,
+    "not_compatible_with_live_feed": true,
+    "uploaded": true,
+    "ide_upload_clicks": 1,
+    "actual_ide_app_bytes": 1010608,
+    "actual_ide_app_sha256": "7de4d411bedf17f1ace0bfcc082c8af143dfce95c5c30c5017c13a2666fbc3e1",
+    "boot_health_passed": true,
+    "credentials_retained": true,
+    "wifi_connected": true,
+    "rssi_dbm": -67,
+    "probe_result": {
+      "hop0": {
+        "open_result": 0,
+        "status": 302,
+        "length": 0,
+        "chunked": true,
+        "headers_rejected": false,
+        "redirect_bytes": 758
+      },
+      "hop1": {
+        "open_result": 0,
+        "status": 618,
+        "length": 1315,
+        "chunked": false,
+        "headers_rejected": false,
+        "redirect_bytes": 0
+      },
+      "no_flash_operation": true
+    }
+  },
+  "fresh_request_experiment": {
+    "experiment_only": true,
+    "read_only_probe": true,
+    "production_files_changed": false,
+    "version": "ota-pilot-ca0c1e5e36c5186f6860f214",
+    "foundation_id": "73a155b4b0d262b9255c9d661da60008bbd716aa0dc9fc03c3b7398714c81471",
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_https_fresh_20261123/LightboardOTA/LightboardOTA.ino",
+    "uploaded": true,
+    "purpose": "Test fresh allowlisted release redirect with no-cache headers; retain TLS/hostname/URL checks",
+    "ide_upload_clicks": 1,
+    "actual_ide_app_bytes": 1011088,
+    "actual_ide_app_sha256": "454a5cc58a56cf40a2f1fc56de8b2654d2ea828246f7222adbbb0448f859dcc6",
+    "credentials_retained": true,
+    "wifi_connected": true,
+    "rssi_dbm": -75,
+    "boot_health_passed": true,
+    "probe_result": {
+      "hop0_status": 302,
+      "redirect_bytes": 758,
+      "hop1_status": 618,
+      "error_body_bytes": 1327,
+      "jwt_expired_marker": false,
+      "no_flash_operation": true
+    }
+  },
+  "large_header_experiment": {
+    "experiment_only": true,
+    "read_only_probe": true,
+    "production_files_changed": false,
+    "version": "ota-pilot-20db910531d2722f73d15821",
+    "foundation_id": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_https_large_20261123/LightboardOTA/LightboardOTA.ino",
+    "uploaded": true,
+    "purpose": "Change RX buffer 1024 to 4096; measure redirect length and full application size/SHA without flash",
+    "no_cache_or_nonce_change": true,
+    "ide_upload_clicks": 1,
+    "actual_ide_app_bytes": 1011248,
+    "actual_ide_app_sha256": "373a5b903fab619b588ee49dfe1bbf6b3780953fb76e6db5be4695477ff7375b",
+    "credentials_retained": true,
+    "wifi_connected": true,
+    "rssi_dbm": -70,
+    "boot_health_passed": true,
+    "physical_animation_confirmed": true,
+    "adopted_as_sealed_production_foundation": true,
+    "probe_result": {
+      "redirect_bytes": 907,
+      "release_status": 200,
+      "bytes": 1010416,
+      "complete": true,
+      "image_magic": true,
+      "sha256": "f57bf4cb0297ba9e433e63847ecb5faf89cc85d95cf8d031606ede66b00a57bb",
+      "matches_published_firmware": true,
+      "no_flash_operation": true
+    },
+    "after_probe_status": {
+      "version": "ota-pilot-20db910531d2722f73d15821",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": -1,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -71,
+      "heap_free": 218140,
+      "heap_min": 144360,
+      "heap_largest": 110580,
+      "worker_stack_free": 11072,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 68818,
+      "frames": 2063,
+      "max_frame_gap_ms": 68,
+      "health_ok": true
+    }
+  },
+  "corrected_source_push_confirmed": true,
+  "corrected_foundation_cloud_published": true,
+  "previous_vessel_candidate": {
+    "version": "ota-pilot-89b604df9ec0048cd0ea9b1f",
+    "foundation_id": "737b7d0e5f8d6a21c65c5f9e3aee6a126f46e732b79a61aff2b0713e47419309",
+    "source_preserved_exact": true,
+    "work": ".build/ota-vessel-resume-2026-11-23",
+    "visible_sketch": "/Users/pmartin5/Documents/Arduino/LightboardOTA_vessel_20261123/LightboardOTA/LightboardOTA.ino",
+    "uploaded": true,
+    "ide_upload_clicks": 1,
+    "application_slot_headroom_bytes": 301088,
+    "generated_function_exact": true
+  },
+  "connector_source_write_result": "HTTP403 Resource not accessible by integration; no remote change",
+  "corrected_source_commit": "051a334077f4d1db1a5c09cb0115ff6bfccdc802",
+  "corrected_ota_run": {
+    "id": 45312083895,
+    "job_id": 138170029679,
+    "head_sha": "051a334077f4d1db1a5c09cb0115ff6bfccdc802",
+    "status": "completed",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/actions/runs/45312083895",
+    "conclusion": "success"
+  },
+  "corrected_ota_attempt": {
+    "feed_check": "LB_UPDATE_AVAILABLE; exact release version/size/SHA matched",
+    "arm_marker": "LB_UPDATE_ARMED_FOR_60_SECONDS",
+    "install_command_sent": true,
+    "current": {
+      "bytes": 1012016,
+      "release_tag": "lightboard-ota-45312083895-1",
+      "sha256": "5a936c6cdace5fd09e62a9986d8f57c1d56cae415535090e70db78c627475fe6",
+      "source_sha256": "1781c37da34807016f2d4d91e7badc5d75819d94a7c387566a40f451e886e442",
+      "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45312083895-1/firmware.bin",
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977"
+    },
+    "result": "Downloaded/installed; new heart booted app1, deferred health passed, SDK state2 VALID",
+    "initial_boot_status": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app1",
+      "running_offset": 1376256,
+      "slot_bytes": 1310720,
+      "target": "app0",
+      "ota_state": 1,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -73,
+      "heap_free": 218732,
+      "heap_min": 214088,
+      "heap_largest": 110580,
+      "worker_stack_free": 22848,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 6571,
+      "frames": 199,
+      "max_frame_gap_ms": 34,
+      "health_ok": false
+    },
+    "validated_status": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app1",
+      "running_offset": 1376256,
+      "slot_bytes": 1310720,
+      "target": "app0",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -72,
+      "heap_free": 218484,
+      "heap_min": 214088,
+      "heap_largest": 110580,
+      "worker_stack_free": 22272,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 96918,
+      "frames": 2937,
+      "max_frame_gap_ms": 74,
+      "health_ok": true
+    },
+    "physical_scene": {
+      "user_report": "Board changed to heart, but appears not to fit the frame",
+      "scene_changed_confirmed": true,
+      "normal_visual_fit_confirmed": false,
+      "source_bounds_verified": [
+        {
+          "scale": 1.0,
+          "bounds": [
+            4,
+            3,
+            27,
+            31
+          ],
+          "pixels_outside": 0
+        },
+        {
+          "scale": 1.075,
+          "bounds": [
+            3,
+            2,
+            28,
+            32
+          ],
+          "pixels_outside": 4
+        },
+        {
+          "scale": 1.15,
+          "bounds": [
+            2,
+            1,
+            29,
+            33
+          ],
+          "pixels_outside": 20
+        }
+      ],
+      "finding": "Saved heart source extends to row33 at maximum pulse; physical panel rows0..31. This is existing scene geometry clipping, not proof of OTA transport corruption. No scene/source changed for this observation."
+    }
+  },
+  "first_ota_install_boot_observed": true,
+  "first_ota_health_validation_passed": true,
+  "first_ota_installation_verified": true,
+  "installed_ota_image": {
+    "bytes": 1011840,
+    "release_tag": "lightboard-ota-45313009678-1",
+    "sha256": "205081b86ce24673b1222e104f7dc156213bb920e2775ad01f5717ea48225807",
+    "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45313009678-1/firmware.bin",
+    "version": "ota-pilot-f2e92e43697828ea9cf37401"
+  },
+  "physical_scene_observation": {
+    "user_report": "Board changed to heart, but appears not to fit the frame",
+    "scene_changed_confirmed": true,
+    "normal_visual_fit_confirmed": false,
+    "source_bounds_verified": [
+      {
+        "scale": 1.0,
+        "bounds": [
+          4,
+          3,
+          27,
+          31
+        ],
+        "pixels_outside": 0
+      },
+      {
+        "scale": 1.075,
+        "bounds": [
+          3,
+          2,
+          28,
+          32
+        ],
+        "pixels_outside": 4
+      },
+      {
+        "scale": 1.15,
+        "bounds": [
+          2,
+          1,
+          29,
+          33
+        ],
+        "pixels_outside": 20
+      }
+    ],
+    "finding": "Saved heart source extends to row33 at maximum pulse; physical panel rows0..31. This is existing scene geometry clipping, not proof of OTA transport corruption. No scene/source changed for this observation."
+  },
+  "baseline_ota_run": {
+    "id": 45313009678,
+    "job_id": 138173082040,
+    "source_commit": "051a334077f4d1db1a5c09cb0115ff6bfccdc802",
+    "status": "completed",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/actions/runs/45313009678",
+    "conclusion": "success",
+    "manifest": {
+      "automatic_updates": false,
+      "build": {
+        "attempt": "1",
+        "commit_sha": "051a334077f4d1db1a5c09cb0115ff6bfccdc802",
+        "run_id": "45313009678"
+      },
+      "channel": "ota-pilot",
+      "current": {
+        "bytes": 1011840,
+        "release_tag": "lightboard-ota-45313009678-1",
+        "sha256": "205081b86ce24673b1222e104f7dc156213bb920e2775ad01f5717ea48225807",
+        "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+        "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45313009678-1/firmware.bin",
+        "version": "ota-pilot-f2e92e43697828ea9cf37401"
+      },
+      "device": "esp32-32x32",
+      "foundation_id": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+      "generation": null,
+      "legacy_delivery_test": {
+        "build": {
+          "attempt": "1",
+          "run_id": "42746766266"
+        },
+        "channel": "delivery-test",
+        "current": {
+          "bytes": 291200,
+          "ota_enabled": false,
+          "release_tag": "lightboard-test-42746766266-1",
+          "sha256": "8b52fb73915d67a3cca7b99381f521eb58a707e6bbf26db2136ba4d153d39d44",
+          "source_sha256": "42bc5202bebe334916eb57aeb14d592050621dc1a6e19ffc5997889029cb96ac",
+          "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-test-42746766266-1/firmware.bin",
+          "version": "candidate-42bc5202bebe3349-8b52fb73915d67a3"
+        },
+        "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
+        "generation": {
+          "model_request_in_this_run": false,
+          "response_sha256": "ca9f5d73467bb02aab6278c8db4c03d5d643c960e5f2ea7221cea7d6263f1171",
+          "run_id": "42735010470"
+        },
+        "ota_enabled": false,
+        "previous": {
+          "bytes": 290960,
+          "ota_enabled": false,
+          "release_tag": "lightboard-test-42746766266-1",
+          "sha256": "17b1fc274ab7598d79f08a83eaa13d556c389ff945edc8094b8b632100757454",
+          "source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+          "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-test-42746766266-1/recovery.bin",
+          "version": "baseline-d90e1b58d47ad841-17b1fc274ab7598d"
+        },
+        "previous_role": "pinned baseline for USB recovery",
+        "repository": "pmartin5-gif/HelloWorld",
+        "schema_version": 1,
+        "usb_recovery": {
+          "bytes": 290960,
+          "ota_enabled": false,
+          "release_tag": "lightboard-test-42746766266-1",
+          "sha256": "17b1fc274ab7598d79f08a83eaa13d556c389ff945edc8094b8b632100757454",
+          "source_sha256": "d90e1b58d47ad841c7ef6c737afac802da1e34e0a4810e43ca7ae7e05173bb46",
+          "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-test-42746766266-1/recovery.bin",
+          "version": "baseline-d90e1b58d47ad841-17b1fc274ab7598d"
+        }
+      },
+      "ota_enabled": true,
+      "previous": {
+        "bytes": 1012016,
+        "release_tag": "lightboard-ota-45312083895-1",
+        "sha256": "5a936c6cdace5fd09e62a9986d8f57c1d56cae415535090e70db78c627475fe6",
+        "source_sha256": "1781c37da34807016f2d4d91e7badc5d75819d94a7c387566a40f451e886e442",
+        "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45312083895-1/firmware.bin",
+        "version": "ota-pilot-709f1f9cc6fe30951ccdd977"
+      },
+      "published": true,
+      "repository": "pmartin5-gif/HelloWorld",
+      "scene": "baseline",
+      "schema_version": 2,
+      "superseded_ota": {
+        "compatible_for_ota": false,
+        "foundation_id": "737b7d0e5f8d6a21c65c5f9e3aee6a126f46e732b79a61aff2b0713e47419309",
+        "manifest_sha256": "67a5d7db82b007d8afa9466740cac3c6a3bea24790d3ea63a739aaf37911b0e6",
+        "manifest_url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45307022021-1/manifest.json"
+      },
+      "usb_recovery": {
+        "bytes": 1011840,
+        "release_tag": "lightboard-ota-45313009678-1",
+        "sha256": "205081b86ce24673b1222e104f7dc156213bb920e2775ad01f5717ea48225807",
+        "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+        "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45313009678-1/recovery.bin",
+        "version": "ota-pilot-f2e92e43697828ea9cf37401"
+      },
+      "usb_recovery_scope": "Application only; preserve matching bootloader/partitions and IDE recovery source"
+    }
+  },
+  "baseline_ota_attempt": {
+    "published_package": {
+      "bytes": 1011840,
+      "release_tag": "lightboard-ota-45313009678-1",
+      "sha256": "205081b86ce24673b1222e104f7dc156213bb920e2775ad01f5717ea48225807",
+      "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
+      "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45313009678-1/firmware.bin",
+      "version": "ota-pilot-f2e92e43697828ea9cf37401"
+    },
+    "previous_heart": {
+      "bytes": 1012016,
+      "release_tag": "lightboard-ota-45312083895-1",
+      "sha256": "5a936c6cdace5fd09e62a9986d8f57c1d56cae415535090e70db78c627475fe6",
+      "source_sha256": "1781c37da34807016f2d4d91e7badc5d75819d94a7c387566a40f451e886e442",
+      "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-45312083895-1/firmware.bin",
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977"
+    },
+    "result": "Baseline app0 SDK VALID after deferred health; physical stones normal confirmed",
+    "feed_check": "LB_UPDATE_AVAILABLE; exact baseline metadata matched",
+    "armed": true,
+    "install_command_sent": true,
+    "initial_boot_status": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": 1,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -70,
+      "heap_free": 219328,
+      "heap_min": 216280,
+      "heap_largest": 110580,
+      "worker_stack_free": 22848,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 23251,
+      "frames": 698,
+      "max_frame_gap_ms": 34,
+      "health_ok": false
+    },
+    "validated_status": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -70,
+      "heap_free": 219328,
+      "heap_min": 216280,
+      "heap_largest": 110580,
+      "worker_stack_free": 22500,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 56477,
+      "frames": 1702,
+      "max_frame_gap_ms": 82,
+      "health_ok": true
+    },
+    "physical_animation_confirmed": true
+  },
+  "manual_rollback": {
+    "requested": true,
+    "marker": "LB_MANUAL_ROLLBACK_REQUESTED",
+    "sdk_prior_slot_gate_passed": true,
+    "result": "passed; prior heart actually rebooted in app1/SDK VALID and passed health",
+    "validated_status": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app1",
+      "running_offset": 1376256,
+      "slot_bytes": 1310720,
+      "target": "app0",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -69,
+      "heap_free": 218484,
+      "heap_min": 215428,
+      "heap_largest": 110580,
+      "worker_stack_free": 22272,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 55778,
+      "frames": 1689,
+      "max_frame_gap_ms": 63,
+      "health_ok": true
+    },
+    "physical_heart_return_confirmed": true,
+    "used_network_download": false
+  },
+  "manual_rollback_verified": true,
+  "baseline_restoration": {
+    "check_requested": true,
+    "result": "passed; published baseline reinstalled over Wi-Fi, app0 SDK VALID, boot health passed, final stones normal",
+    "feed_check": "same exact published baseline version/size/SHA",
+    "separate_arm_install": true,
+    "validated_status": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -69,
+      "heap_free": 219344,
+      "heap_min": 216280,
+      "heap_largest": 110580,
+      "worker_stack_free": 22848,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 33643,
+      "frames": 1010,
+      "max_frame_gap_ms": 77,
+      "health_ok": true
+    },
+    "physical_animation_confirmed": true
+  },
+  "baseline_restored_after_rollback": true,
+  "controlled_ota_hardware_sequence_verified": true,
+  "automatic_crash_or_power_loss_recovery_tested": false,
+  "routine_prompt_integration": {
+    "status": "Local and cloud saved-response compilation/package passed; no new publication or device operation",
+    "verification": "cloud/prompt-ota-verification.json",
+    "new_model_requests": 0,
+    "hardware_state_freshly_observed": false,
+    "cloud_run_id": 45858227133
+  },
+  "network_transition": {
+    "requested_by_user": "2026-11-26",
+    "status": "Private user provisioning completed; actual intended-network association and healthy status verified",
+    "network_name": "martin apple",
+    "band_reported_by_user": "2.4 GHz available",
+    "security_reported_by_user": "WPA2",
+    "band_and_security_verified": false,
+    "provisioned": true,
+    "password_received_by_assistant": false,
+    "fresh_usb_port": "/dev/cu.usbserial-0001",
+    "serial_baud": 115200,
+    "line_ending": "New Line",
+    "fresh_status": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 1,
+      "rssi": 0,
+      "heap_free": 220532,
+      "heap_min": 218140,
+      "heap_largest": 110580,
+      "worker_stack_free": 22848,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 2046209,
+      "frames": 61385,
+      "max_frame_gap_ms": 37,
+      "health_ok": true
+    },
+    "status_limitation": "AX output truncated after health_ok; no subsequent fields inferred.",
+    "commands_sent": [
+      "status"
+    ],
+    "firmware_uploaded": false,
+    "provision_command_sent_by_assistant": false,
+    "next_action": "Network connection verified; continue separate Gmail inbox setup. No firmware upload or repeat network test needed merely to resume.",
+    "current_association_freshly_observed": true,
+    "provisioned_by": "user privately in native Arduino Serial Monitor",
+    "configured_matches_expected": true,
+    "post_provision_status": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app0",
+      "running_offset": 65536,
+      "slot_bytes": 1310720,
+      "target": "app1",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -59,
+      "heap_free": 219244,
+      "heap_min": 214184,
+      "heap_largest": 110580,
+      "worker_stack_free": 22240,
+      "refresh_stack_free": 3436,
+      "refresh_cycles": 2123739,
+      "frames": 63711,
+      "max_frame_gap_ms": 49,
+      "health_ok": true
+    },
+    "observed_events": [
+      "LB_CREDENTIALS_STORED_PRIVATELY",
+      "LB_WIFI_CONNECTED"
+    ],
+    "verification_commands_sent_by_assistant": [
+      "status",
+      "wifi-diagnose<TAB>martin apple"
+    ]
+  },
+  "current_controlled_queue_install": {
+    "date": "2026-11-26",
+    "transport": "Native Arduino IDE Serial Monitor, /dev/cu.usbserial-0001,115200/New Line",
+    "pre_install": {
+      "version": "ota-pilot-f2e92e43697828ea9cf37401",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "running": "app0",
+      "target": "app1",
+      "ota_state": 2,
+      "wifi_status": 3,
+      "health_ok": true,
+      "heap_min": 199600,
+      "max_frame_gap_ms": 71
+    },
+    "candidate": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "bytes": 1012016,
+      "sha256": "524ca739f55cffb3063d7a408dc4ccfc98181ee79fc75780e8b4ec701f183cb0"
+    },
+    "commands": [
+      "status",
+      "check",
+      "arm-update",
+      "install",
+      "status",
+      "status"
+    ],
+    "arm_observed": "LB_UPDATE_ARMED_FOR_60_SECONDS",
+    "download": {
+      "redirect_header_bytes": 907,
+      "final_http_status": 200,
+      "declared_application_bytes": 1012016
+    },
+    "new_boot": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "automatic_updates": false,
+      "wifi_connected_event": true
+    },
+    "pending_status": {
+      "running": "app1",
+      "ota_state": 1,
+      "health_ok": false,
+      "wifi_status": 3,
+      "frames": 631,
+      "max_frame_gap_ms": 34
+    },
+    "health_event": "LB_BOOT_HEALTH_PASSED",
+    "final_status_seen_fields": {
+      "version": "ota-pilot-709f1f9cc6fe30951ccdd977",
+      "foundation": "f1244292bbdf180ad5ea8b4ffbf46c72b9772ef8ad2407276ae26e3786132522",
+      "flash_bytes": 4194304,
+      "layout_ok": true,
+      "running": "app1",
+      "running_offset": 1376256,
+      "slot_bytes": 1310720,
+      "target": "app0",
+      "ota_state": 2,
+      "credentials_set": true,
+      "wifi_status": 3,
+      "rssi": -55,
+      "heap_free": 218396,
+      "heap_min": 211168,
+      "heap_largest": 110580,
+      "worker_stack_free": 22272,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 54695,
+      "frames": 1642,
+      "max_frame_gap_ms": 75,
+      "health_ok": true
+    },
+    "status_line_tail_truncated": true,
+    "physical_user_quote": "the panel resembles the heart animation",
+    "manual_installation_verified": true,
+    "automatic_device_confirmation_implemented": false,
+    "queue_deviceConfirmed": false,
+    "limits": "Firmware enforces full download size/SHA before boot, then observed new slot/version/VALID/health. No independent running-partition hash/flash read or animation-quality judgment; no repeated rollback test."
+  },
+  "current_publication_run": "45891588901",
+  "automatic_email_pilot": {
+    "date": "2026-11-26",
+    "implementation": "first-email end-to-end milestone verified on real board",
+    "goal": "one fresh email -> one Gemini generation -> compile -> publish -> ESP32 automatic install",
+    "board_bootstrap": {
+      "version": "ota-pilot-10044853bfa1d68ef156ecf2",
+      "foundation": "a529d5f9a72ca4858e0ab09ae66ec5eaecff656fdeb6d6a4f040e40633959ec1",
+      "application_bytes": 1013616,
+      "application_sha256": "3a231756f311c9f41662429134d294b8e0da01b7d610ba4fdb847b1b75053c43",
+      "method": "one-time native Arduino IDE USB bootstrap; not an emailed-prompt install",
+      "slot": "app0",
+      "offset": 65536,
+      "ota_state": -1,
+      "ota_state_note": "USB boot; no OTA pending-verification state asserted",
+      "scene": "saved heart preserved; no new physical appearance confirmation requested",
+      "wifi_status": 3,
+      "rssi": -59,
+      "health_ok": true,
+      "boot_health_marker_observed": true,
+      "heap_free": 218296,
+      "heap_min": 213412,
+      "heap_largest": 110580,
+      "worker_stack_free": 18596,
+      "refresh_stack_free": 3452,
+      "refresh_cycles": 62578,
+      "frames": 1889,
+      "max_frame_gap_ms": 56,
+      "automatic_updates": true,
+      "automatic_activation_marker": "LB_AUTO_ENABLED: eligible published feed checked every 60 seconds",
+      "full_status_capture": false,
+      "full_status_limit": "Native accessibility status truncates after health_ok field; automatic activation separately observed",
+      "source": "/Users/pmartin5/Documents/Arduino/LightboardEmailAuto_20261126/LightboardOTA/LightboardOTA.ino"
+    },
+    "end_to_end_new_email_verified": true,
+    "new_model_requests_this_change": 0,
+    "billing_changes": false,
+    "trigger_live": "created and processed fresh email; terminal timer removal not independently inspected",
+    "script_live": true,
+    "backlog": [
+      "authenticated device reporting",
+      "continuous intake/queue release",
+      "email replies",
+      "broad regression/creative-quality testing",
+      "general automated fault recovery"
+    ],
+    "focused_checks": [
+      "Python/Apps Script syntax and YAML parse",
+      "four existing relevant policy/transition checks",
+      "actual handler smoke: fresh cutoff/old backlog excluded/one timer/no redispatch after lost response/bound publication/timer stops/old queue preserved",
+      "native Arduino IDE compile and USB boot/Wi-Fi/health/auto-on observation"
+    ],
+    "guide": "email/automatic-pilot.md",
+    "observed_delivery": {
+      "date": "2026-11-26",
+      "run_id": "45895333330",
+      "cloud_result": {
+        "automaticUpdates": true,
+        "bytes": 1017808,
+        "commitSha": "b9415003a1999aff5ed6fc74b4a73f136f93e7c1",
+        "deviceConfirmed": false,
+        "dispatchId": "email_4a4febfdb502472d9ce79629b85e8d80",
+        "feedUrl": "https://raw.githubusercontent.com/pmartin5-gif/HelloWorld/lightboard-feed/manifest.json",
+        "foundation": "a529d5f9a72ca4858e0ab09ae66ec5eaecff656fdeb6d6a4f040e40633959ec1",
+        "jobId": "lb-29b27180b372-1a219aab79a73abb",
+        "modelRequests": 1,
+        "operation": "email_pilot",
+        "promptSha256": "b30252b6739f46d57d39cd990392751b620b872ebc964ef40826458ceb418440",
+        "published": true,
+        "repository": "pmartin5-gif/HelloWorld",
+        "result": "published",
+        "runAttempt": 1,
+        "runId": "45895333330",
+        "schemaVersion": 1,
+        "sha256": "ebf3c937595c0c0e5417d7e979b3308d8f6ebce9a6ade93bffb85b3072e4d7df",
+        "version": "ota-pilot-f502bdd7ce31e531e7b2a28f",
+        "workflowPath": ".github/workflows/lightboard-email-pilot.yml"
+      },
+      "publication_completed_at": "2026-11-26T21:04:21Z",
+      "github_run_conclusion": "success",
+      "node20_deprecation_annotation": "Nonfatal setup-arduino-cli warning; all steps passed. Action maintenance deferred.",
+      "automatic_install_observed": true,
+      "manual_install_or_upload_after_email": false,
+      "serial_commands_after_email": [
+        "status (read-only diagnostics)"
+      ],
+      "cache_observation": {
+        "old_feed_length": 4781,
+        "old_feed_rejected": true,
+        "new_feed_length": 4365,
+        "new_feed_received_and_automatic_install_observed_by": "2026-11-26T21:08:21Z",
+        "interpretation": "Delay consistent with stale raw feed/CDN response; no network capture or cache headers independently extracted"
+      },
+      "boot_version": "ota-pilot-f502bdd7ce31e531e7b2a28f",
+      "foundation": "a529d5f9a72ca4858e0ab09ae66ec5eaecff656fdeb6d6a4f040e40633959ec1",
+      "boot_automatic_updates": true,
+      "boot_health_marker_observed": true,
+      "final_status": {
+        "running": "app1",
+        "running_offset": 1376256,
+        "target": "app0",
+        "ota_state": 2,
+        "layout_ok": true,
+        "flash_bytes": 4194304,
+        "slot_bytes": 1310720,
+        "wifi_status": 3,
+        "rssi": -65,
+        "heap_free": 218056,
+        "heap_min": 145224,
+        "heap_largest": 110580,
+        "worker_stack_free": 14328,
+        "refresh_stack_free": 3452,
+        "refresh_cycles": 64037,
+        "frames": 1260,
+        "max_frame_gap_ms": 115,
+        "health_ok": true
+      },
+      "full_status_limit": "Native AX truncates after health_ok; automatic_updates confirmed separately by new boot line",
+      "user_physical_confirmation": "it changed",
+      "milestone_complete": true,
+      "independent_running_partition_hash_extracted": false,
+      "apps_script_terminal_state_separately_observed": false,
+      "continuous_email_intake_enabled": false,
+      "next_work": "User asks whether they can email whenever they want. Answered first-email mode stops; continuous one-at-a-time intake is the next change, not yet implemented."
+    },
+    "continuous_email_intake_enabled": false
+  },
+  "continuous_email_processing": {
+    "date": "2026-11-26",
+    "function": "startContinuousEmail",
+    "script_file": "Automatic.gs",
+    "saved_live": true,
+    "script_sha256": "e2c803a974cb9e51769d58b1fd395b626f2b8af9341ed93446be3a247f7fde7d",
+    "observed_execution_start_local": "4:37:12 PM",
+    "observed_execution_complete_local": "4:37:16 PM",
+    "observed_result": {
+      "status": "waiting_for_new_email",
+      "automaticEmailProcessing": true,
+      "mode": "continuous",
+      "startedAt": "2026-11-26T21:37:15.039Z",
+      "jobId": null,
+      "runUrl": null,
+      "deviceConfirmed": false
+    },
+    "workflow_changed": false,
+    "runtime_changed": false,
+    "new_permissions_or_secrets": false,
+    "new_generation_requests": 0,
+    "live_new_email_after_continuous_activation_verified": false,
+    "checks": {
+      "command": "node --test tests/test_continuous_email.cjs",
+      "passed": 4,
+      "scope": "serial consecutive emails, duplicate/lost-response prevention, interruption after completion receipt, migration and stop/start persistence, failed/ambiguous run hold"
+    },
+    "behavior": {
+      "keep_timer_after_success": true,
+      "delivery_interval_minutes": 6,
+      "one_active_build": true,
+      "completed_marker_prefix": "LB_EMAIL_PUBLISHED_",
+      "archive_prior_pilot": "LB_EMAIL_FIRST_PILOT",
+      "fresh_cutoff_at_first_continuous_start": true,
+      "preserve_cutoff_on_repeated_start": true,
+      "device_confirmation_implemented": false
+    },
+    "limitations": [
+      "fixed delivery interval is not authenticated board acknowledgment; an offline board may miss intermediate images",
+      "service/free-tier quota or ambiguous/failing workflow pauses rather than silently retrying generation",
+      "after a main-branch source change rerun startContinuousEmail when no job is reserved to refresh the source pin without resetting cutoff"
+    ]
+  },
+  "subject_only_intake": {
+    "date": "2026-11-26",
+    "live": true,
+    "function": "enableSubjectOnlyIntake",
+    "activation_local": "5:14:25\u20135:14:26 PM",
+    "result": {
+      "status": "configured",
+      "subject": "Lightboard",
+      "acceptsAnySender": true,
+      "markerRequired": false,
+      "labelRequired": false,
+      "originalCutoffPreserved": true
+    },
+    "script_sha256": {
+      "Inbox.gs": "ddd060fd067f6773d471c34ece123d3f2bc1eee5c74866b012967ed2eabfdf91",
+      "Automatic.gs": "378a1d3a500cacb4fee5d13c40969b608f667cfba9f1be6a98f3dea148838b31"
+    },
+    "continuous_status_observed_local": "5:14:58 PM",
+    "continuous_status": {
+      "status": "waiting_for_new_email",
+      "automaticEmailProcessing": true,
+      "mode": "continuous",
+      "startedAt": "2026-11-26T21:37:15.039Z",
+      "jobId": null,
+      "runUrl": null,
+      "lastPublished": {
+        "jobId": "lb-29b27180b372-1a219df89bc251a5",
+        "runUrl": "https://github.com/pmartin5-gif/HelloWorld/actions/runs/45901920176",
+        "version": "ota-pilot-f656554c1ddf5347d84eb397",
+        "publishedAt": "2026-11-26T22:02:05.262Z"
+      },
+      "deviceConfirmed": false
+    },
+    "history_and_scheduler_preserved": true,
+    "old_query_cursor_reset": true,
+    "new_scopes_tokens_billing_requests_firmware_changes": false,
+    "focused_checks_passed": 23,
+    "new_sender_markerless_live_delivery_observed": false
+  }
+}

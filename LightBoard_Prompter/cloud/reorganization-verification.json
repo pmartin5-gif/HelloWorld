@@ -1,0 +1,84 @@
+{
+  "verified_at": "2026-11-30",
+  "repository": "pmartin5-gif/HelloWorld",
+  "audited_commit": "c20b40bc48433ccd732905a310b15e48e02826e4",
+  "status": "publication_authorized_live_scheduler_idle",
+  "project_path": "LightBoard_Prompter",
+  "original_files_compared": 1595,
+  "original_files_missing": [],
+  "original_differences_before_repair": [
+    "backups/.DS_Store"
+  ],
+  "checks": {
+    "python_tests": 119,
+    "python_result": "passed",
+    "node_tests": 85,
+    "node_result": "passed",
+    "workflow_yaml_files": 8,
+    "yaml_result": "passed",
+    "pinned_source_library_files": 84,
+    "pinned_input_result": "passed"
+  },
+  "compile": {
+    "foundation_id": "55ca4166606e89f0a1bb9aad9140ca9f2feb54bc88e93792822fee9e2c0bb591",
+    "arduino_cli": "1.5.1",
+    "core": "esp32:esp32@2.0.17",
+    "binaries": {
+      "LightboardOTA.ino.bin": {
+        "bytes": 1031728,
+        "sha256": "1b4662ff6d13471c99554bf4357e26ba598581a3f2e87823060bb2060f97f05d"
+      },
+      "LightboardOTA.ino.bootloader.bin": {
+        "bytes": 18992,
+        "sha256": "3d97b71a61331ebaddef2a74e090c35299650f395f1387f85130010e84e46563"
+      },
+      "LightboardOTA.ino.partitions.bin": {
+        "bytes": 3072,
+        "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+      }
+    },
+    "application_slot_bytes": 1310720,
+    "application_headroom_bytes": 278992
+  },
+  "compile_evidence": ".build/reorganization-audit-20261130/artifact/build-report.json",
+  "model_requests": 0,
+  "board_uploads": 0,
+  "git_committed": false,
+  "git_pushed": false,
+  "live_apps_script_updated": false,
+  "apps_script_files_to_update": [
+    "email/GitHub.gs",
+    "email/Automatic.gs",
+    "email/PromptLab.gs",
+    "email/PromptLabPage.html"
+  ],
+  "live_migration_steps": [
+    "Inspect live scheduler; resolve any reserved job before changing its source pin. Preserve receipts, original cutoff and six-minute interval.",
+    "Commit and publish the restored project and eight workflow path changes together; keep build outputs and unrelated user files out.",
+    "Update the four canonical Apps Script files and existing owner-only web app deployment. Updated workflow hashes must match the published workflows.",
+    "When idle, run startContinuousEmail to verify the new source and refresh its pin. Preserve prior processing and Lab state.",
+    "Check live state before claiming service restored. No new model request or board upload is needed for the path migration."
+  ],
+  "other_findings": [
+    {
+      "file": ".github/workflows/pages.yml",
+      "status": "not_changed",
+      "issue": "Old Week-6 paths and Week-8/image borkilator paths no longer exist; image borkilator was moved outside HelloWorld."
+    }
+  ],
+  "local_archive_sizes_mib": {
+    "backups_unignored": 190.83,
+    "experiments_unignored": 51.26
+  },
+  "archive_note": "Local historical backups, experiment compiler cache and verification-firmware outputs remain intact but are ignored. Source, test fixtures and historical metadata are included in the repair.",
+  "pre_migration_status": {
+    "observed_at": "2026-11-30T20:54:42Z",
+    "status": "waiting_for_new_email",
+    "automaticEmailProcessing": true,
+    "mode": "continuous",
+    "startedAt": "2026-11-26T21:37:15.039Z",
+    "jobId": null,
+    "runUrl": null,
+    "lastInstalledVersion": "ota-pilot-3cb7c9dab51d051c5151544a"
+  }
+}

@@ -42,7 +42,7 @@ jobs:
       contents: write
     defaults:
       run:
-        working-directory: Week-8/LightBoard_Prompter
+        working-directory: LightBoard_Prompter
     env:
       LB_EMAIL_JOB_ID: ${{ inputs.email_job_id }}
       LB_EMAIL_DISPATCH_ID: ${{ inputs.dispatch_id }}
@@ -57,10 +57,10 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Week-8/LightBoard_Prompter/cloud/
-            /Week-8/LightBoard_Prompter/device/
-            /Week-8/LightBoard_Prompter/generate_candidate.py
-            /Week-8/LightBoard_Prompter/generationBrief.md
+            /LightBoard_Prompter/cloud/
+            /LightBoard_Prompter/device/
+            /LightBoard_Prompter/generate_candidate.py
+            /LightBoard_Prompter/generationBrief.md
       - name: Bind the email before generation
         run: python3 cloud/email_pilot.py prepare
       - name: Verify pinned build inputs

@@ -29,7 +29,7 @@ jobs:
       contents: write
     defaults:
       run:
-        working-directory: Week-8/LightBoard_Prompter
+        working-directory: LightBoard_Prompter
     steps:
       - name: Check out reviewed runtime
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,9 +37,9 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Week-8/LightBoard_Prompter/cloud/
-            /Week-8/LightBoard_Prompter/device/
-            /Week-8/LightBoard_Prompter/generationBrief.md
+            /LightBoard_Prompter/cloud/
+            /LightBoard_Prompter/device/
+            /LightBoard_Prompter/generationBrief.md
       - name: Recover saved animation without a model request
         env:
           LB_SAVED_RESPONSE: ${{ inputs.saved_response }}

@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lightboard Prompt Lab</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d1217;--panel:#151d25;--line:#2c3a46;--text:#edf3f6;--muted:#afbdc8;--accent:#91f1ce;--error:#ffb4a6}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,sans-serif}
+    header{border-bottom:1px solid var(--line);padding:30px 5vw;display:flex;justify-content:space-between;align-items:center;gap:24px}
+    h1{font-size:clamp(26px,4vw,40px);line-height:1.15;margin:5px 0 10px;letter-spacing:-.035em}h2{font-size:20px;margin:0 0 14px}
+    p{margin:0 0 12px}.eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-size:14px;font-weight:650}.muted{color:var(--muted)}
+    main{max-width:1460px;margin:auto;padding:28px 5vw;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:28px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:20px}
+    .mode{font-weight:650}.status{padding:18px 22px;background:#172b27;border:1px solid #315a4e;border-radius:12px;margin-bottom:22px}.status.error{background:#30201f;border-color:#775148;color:var(--error)}
+    label{display:block;font-weight:650;margin:18px 0 8px}input,textarea{width:100%;border:1px solid #4b5d6c;border-radius:8px;background:#0e161d;color:var(--text);padding:12px;font:inherit}
+    textarea{resize:vertical;min-height:160px}#brief{min-height:400px;font:15px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}#notes{min-height:110px}
+    input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:2px}button{border:1px solid var(--line);border-radius:8px;background:#23323d;color:var(--text);padding:11px 16px;font:600 16px/1.35 system-ui;cursor:pointer}
+    button:hover{border-color:var(--accent)}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:default}
+    button.primary{color:#10251d;background:var(--accent);border-color:var(--accent)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+    .small{font-size:14px}.hint{color:var(--muted);font-size:14px;margin-top:6px}.rule{height:1px;background:var(--line);margin:22px 0}.history{display:flex;flex-direction:column;gap:10px}
+    .experiment{width:100%;text-align:left;background:#101920;padding:13px}.experiment.selected{border-color:var(--accent)}.experiment span{display:block;font-weight:400;margin-top:4px;color:var(--muted);font-size:14px}
+    a{color:var(--accent)}details{border-top:1px solid var(--line);margin-top:24px;padding-top:16px}summary{cursor:pointer;font-weight:650}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0e161d;border-radius:8px;padding:16px;font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:480px;overflow:auto}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:16px}.counter{font-size:14px;color:var(--muted)}.empty{padding:16px 0;color:var(--muted)}.notice{max-width:630px}
+    footer{padding:8px 5vw 32px;color:var(--muted);font-size:14px;max-width:1460px;margin:auto}.hidden{display:none!important}
+    @media(max-width:850px){header{align-items:flex-start;flex-direction:column}main{grid-template-columns:1fr}aside{order:2}#brief{min-height:300px}.panel{padding:18px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div><div class="eyebrow">Lightboard · Prompt Lab</div><h1>Try an idea on the real panel.</h1><p class="muted">Edit the instructions. Send one experiment. Look at the Lightboard.</p></div>
+    <div class="notice small muted">Gemini 4 Hydrogen · free API tier<br>65,536-token maximum · high thinking<br>One generation per experiment. Normal compilation and Wi-Fi installation.</div>
+  </header>
+  <main>
+    <aside>
+      <section class="panel" aria-labelledby="modeTitle">
+        <h2 id="modeTitle">Board use</h2>
+        <p class="mode" id="mode">Loading…</p>
+        <p class="small muted" id="modeHelp">Email submissions keep their place while you test.</p>
+        <p class="small" id="delivery">Installation confirmation is loading…</p>
+        <details id="reportSetup"><summary>Connect board reporting</summary>
+          <label for="reportUrl">Reporting service URL</label>
+          <input id="reportUrl" type="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+          <label for="reportKey">Private reporting key</label>
+          <input id="reportKey" type="password" autocomplete="off" maxlength="64">
+          <p class="hint">Enter the key privately. It stays on the server and board, and this field clears after submission.</p>
+          <button id="connectReporting" type="button">Connect reporting</button>
+        </details>
+        <button id="resume" type="button" class="hidden">Resume email processing</button>
+      </section>
+      <section class="panel" aria-labelledby="historyTitle">
+        <div class="row"><h2 id="historyTitle">Experiments</h2><button id="new" type="button">New</button></div>
+        <div class="history" id="history"><p class="empty">Your experiments will appear here.</p></div>
+      </section>
+    </aside>
+    <div>
+      <div id="status" class="status" role="status" aria-live="polite">Connecting to your Lightboard workflow…</div>
+      <div class="actions hidden" id="recovery"><button id="continue" type="button">Continue after rejected build</button><p class="small muted">Available only when the code was rejected before publication. The failed experiment will not be retried.</p></div>
+      <section class="panel" aria-labelledby="composeTitle">
+        <h2 id="composeTitle">Compose an experiment</h2>
+        <label for="title">Name this version</label>
+        <input id="title" maxlength="64" placeholder="For example: simple shapes, slower movement">
+        <label for="prompt">Test prompt</label>
+        <textarea id="prompt" placeholder="Describe what you want to express on the Lightboard."></textarea>
+        <div class="hint">Use the same prompt across versions to compare changes to the instructions.</div>
+        <div class="row"><label for="brief">Instructions sent to Gemini</label><span id="briefCount" class="counter"></span></div>
+        <textarea id="brief" spellcheck="false" aria-describedby="briefHelp"></textarea>
+        <div class="hint" id="briefHelp">Keep one {{creative_prompt}} placeholder. Your test prompt is inserted there. These edits belong to this experiment; the normal email brief stays unchanged.</div>
+        <div class="actions">
+          <button class="primary" id="send" type="button" disabled>Send to Lightboard</button>
+          <button id="default" type="button" disabled>Load standing instructions</button>
+          <a id="run" class="hidden" target="_blank" rel="noopener">Open build progress</a>
+        </div>
+        <p class="hint">Sending switches to testing mode and holds new email jobs. A build already underway finishes first. Allow several minutes for compilation and delivery.</p>
+        <details open><summary>All communications to Gemini · draft</summary>
+          <p class="small muted">The instructions and creative prompt form one user message. The complete request body and explicitly set generation settings appear below. Authentication is supplied privately in an x-goog-api-key header. Standard HTTP transport headers are omitted.</p>
+          <p class="small muted">No separate system or developer message, earlier conversation, attached files, tools, examples, response schema, or explicit safety settings are added by this workflow. Unspecified settings use the service defaults. Provider-internal instructions and defaults are outside this app’s visibility.</p>
+          <p class="small muted">Experiment names, observation notes, mailbox details, firmware source, compiler errors and repository instruction files are not appended to the message. The complete supplied text is inside contents below.</p>
+          <p class="small" id="requestSource">Loading the request definition from the connected source version…</p>
+          <pre id="request"></pre>
+          <p class="small muted">One request per experiment; 10-minute timeout. No automatic retry, corrective prompt, second-model review, or paid fallback. QA results are not sent back to Gemini. An explicitly requested email retry creates a new generation; an explicitly authorized edit to saved code can be built without another Gemini call.</p>
+        </details>
+      </section>
+      <section class="panel" aria-labelledby="reviewTitle">
+        <h2 id="reviewTitle">Functionality and delivery checks</h2>
+        <p class="small muted">These checks run outside Gemini and cover firmware compatibility, runtime operation and delivery. They do not judge composition, palette, detail, subject, emotional interpretation, brightness style or movement. Passing them does not prove bounded execution or every possible C++ behavior.</p>
+        <ol id="qaMethods">
+          <li><strong>Bind the inputs.</strong> Validate prompt/brief lengths and hashes, original workflow attempt and source commit. Verify pinned compiler/library inputs. <a data-source="cloud/email_pilot.py">Input binding</a> · <a data-source="cloud/build.py">Build checks</a></li>
+          <li><strong>Check the response.</strong> Require one candidate with finish reason STOP, nonempty text up to 1 MiB, and an API response up to 8 MiB. Refuse credential-containing output and bind saved text to its SHA-256. The 65,536-token request ceiling includes thinking and output. <a data-source="generate_candidate.py">Exact response checks and request client</a></li>
+          <li><strong>Validate the code boundary.</strong> Accept one restState function (optionally remove one code fence), including drawing, text, bitmap and coordinate methods from the supported GFX API. Reject changes outside that function, unsupported external calls, hardware/refresh/buffer control, allocation, pointer casts and obvious unconditional loops. No automatic code repair. The exact rendering/math call lists and rejection rules are in <a data-source="cloud/scene.py">the complete validator</a>.</li>
+          <li><strong>Compile and package.</strong> Bind the response to the prompt/brief and sealed runtime, preserve protected code, compile candidate and recovery using the pinned ESP32 core 2.0.17, and check application format, slot size and hashes. <a data-source="cloud/prompt_build.py">Prompt binding</a> · <a data-source="cloud/ota_build.py">Compilation and foundation checks</a> · <a data-source="cloud/build-lock.json">Pinned toolchain</a></li>
+          <li><strong>Verify publication.</strong> Validate manifests, foundation/history, binary sizes and hashes; verify published assets and feed by readback. <a data-source="cloud/ota_publish.py">Exact publication checks</a></li>
+          <li><strong>Verify delivery and boot.</strong> The device checks update eligibility, TLS, foundation, image size/hash and inactive slot; boot-health checks and authenticated matching installation reports support the Installed status. This does not assess the artwork. <a data-source="device/runtime/LightboardRuntime.cpp">Device checks</a> · <a data-source="device/runtime/UpdatePolicy.h">Update rules</a> · <a data-source="email/DeviceReports.gs">Report verification</a></li>
+        </ol>
+        <p class="small muted">You judge the artwork on the panel and may save observations below. Those observations are not a QA gate and are not sent to Gemini. No aesthetic score, pixel-clipping analysis, prescribed visual style or creative approval is required for publication. Regression tests run for relevant infrastructure changes, not for every experiment.</p>
+        <p class="hint" id="qaSource">Source links load with the connected version. A selected experiment uses its recorded version where available.</p>
+        <details id="savedCommunication"><summary>Selected experiment · saved request</summary>
+          <p class="small muted">This snapshot is separate from the editable draft. A saved request records intended submission; it does not by itself establish that the API received it. Completed generation records also retain the request in the build log.</p>
+          <pre id="savedRequest">Select an experiment.</pre>
+        </details>
+        <div class="actions"><button id="reviewResults" type="button" disabled>Load selected experiment’s check results</button></div>
+        <pre id="reviewResultsText" aria-live="polite">No results loaded. Descriptions above are methods, not pass claims.</pre>
+        <p class="hint">The build progress link contains the response record and full compiler/validation logs, including failures. Build-step results do not confirm installation. Observations and authenticated device status are shown separately.</p>
+        <details><summary>Other Gemini tools and historical reviews</summary>
+          <p class="small">These are separate from the automatic experiment path. The manual <a data-source="test_gemini_api.py">API diagnostic</a> sends “Reply with exactly: LIGHTBOARD_API_OK” with a 512-token output limit and model-specific thinking (or a metadata GET with --check-key). The <a data-source="check_api_connection.py">connection diagnostic</a> checks DNS/TLS and the model-list endpoint without a key or generation.</p>
+          <p class="small">The earlier <a data-source="modelVerification.md">model verification report</a> describes manual correction prompts, desktop previews and compilation. It links the preserved prompts, correction messages, outputs and review artifacts. Those historical corrections are not an automatic review loop in today’s workflow. Standalone diagnostics and archived manual sessions do not appear in this experiment history.</p>
+        </details>
+      </section>
+      <section class="panel" id="observation" aria-labelledby="observationTitle">
+        <h2 id="observationTitle">What appeared on the panel?</h2>
+        <p class="muted small" id="selectedInfo">Select a submitted experiment to record observations.</p>
+        <label for="notes">Observations</label>
+        <textarea id="notes" maxlength="500" placeholder="What changed? Did it capture the intended feeling, color, brightness, and movement?"></textarea>
+        <div class="actions"><button id="saveNote" type="button" disabled>Save observations</button><button id="export" type="button" disabled>Download experiment</button></div>
+      </section>
+    </div>
+  </main>
+  <footer>The panel is the result. Published means the firmware is available. Installed means the authenticated board reported a healthy boot with the matching firmware hash. Watch the Lightboard to judge its appearance.</footer>
+  <script>
+    const $ = id => document.getElementById(id);
+    const fields = ['title','prompt','brief'];
+    let data = null, defaultBrief = '', selectedId = null, pendingRequest = null, sending = false, workflow = null;
+    const reviews = new Map();
+    const errors = {
+      LB_AUTO_PROCESSING_PAUSED: 'Processing is paused. Inspect the current workflow failure before sending another experiment.',
+      LB_AUTO_EXPERIMENT_PENDING: 'An experiment is still waiting or running. Let it finish before sending another or resuming emails.',
+      LB_AUTO_LAB_UPDATE_REQUIRED: 'The prompt-lab connection needs its one-time setup.',
+      LB_AUTO_BRIEF: 'Keep one {{creative_prompt}} placeholder, no code fences, and stay within the displayed text limits.',
+      LB_AUTO_EXPERIMENT_TOO_LARGE: 'This experiment is too long to save. Shorten the instructions or prompt.',
+      LB_GH_SOURCE: 'The repository changed. Refresh the source connection when the current job is finished.',
+      LB_GH_QUOTA: 'GitHub has reached a service limit. Wait for it to reset; no new generation was requested.',
+      LB_AUTO_PUBLICATION_UNCERTAIN: 'This failure may involve publication. Inspect the build log before continuing; the held job has not been released.',
+      LB_AUTO_REPORT_CONFIG: 'Enter the reporting service URL and its private 64-character key.',
+      LB_AUTO_REPORT_CONNECTION: 'Reporting authentication failed. Check the service URL and key.',
+      LB_AUTO_REQUEST_CONTRACT: 'The complete request definition is unavailable or changed. Refresh the lab after its source connection is updated.'
+    };
+    function status(text, error=false) {$('status').textContent=text;$('status').classList.toggle('error',error);}
+    function rpc(name,...args) {
+      return new Promise((resolve,reject) => {
+        if (!window.google || !google.script || !google.script.run) {
+          reject(new Error('Open the private Apps Script lab to send experiments.')); return;
+        }
+        const runner = google.script.run.withSuccessHandler(result => {
+          if (result && result.reason) reject(new Error(errors[result.reason] || result.reason));
+          else resolve(result);
+        }).withFailureHandler(() => reject(new Error('The connection did not complete. Your pending send is preserved; retrying uses the same experiment ID.')));
+        runner[name](...args);
+      });
+    }
+    function storeDraft() {
+      try {localStorage.setItem('lightboard-lab-draft',JSON.stringify(Object.fromEntries(fields.map(k=>[k,$(k).value]))));} catch (_) {}
+    }
+    function showRequest() {
+      const normalize = text => text.replace(/\r\n?/g,'\n').trim();
+      const brief=normalize($('brief').value), prompt=normalize($('prompt').value);
+      $('request').textContent=workflow ? JSON.stringify(makeRequest(workflow.contract,brief,prompt),null,2) : 'Complete request unavailable. Sending is disabled until it loads.';
+      const bytes=new TextEncoder().encode(brief).length;
+      $('briefCount').textContent=bytes+' / 4,000 bytes';
+      $('briefCount').style.color=bytes>4000?'var(--error)':'var(--muted)';
+      storeDraft(); updateControls();
+    }
+    function makeRequest(contract,brief,prompt) {
+      const request=JSON.parse(JSON.stringify(contract));
+      request.body.contents[0].parts[0].text=brief.replace('{{creative_prompt}}',()=>prompt);
+      return request;
+    }
+    function showReview() {
+      const e=data&&data.experiments.find(x=>x.id===selectedId), commit=e?e.sourceCommit:workflow&&workflow.sourceCommit;
+      const projectPath=e?(e.projectPath||'Week-8/LightBoard_Prompter'):
+        (workflow&&workflow.projectPath||'LightBoard_Prompter');
+      document.querySelectorAll('[data-source]').forEach(a=>{
+        if(commit){a.href='https://github.com/pmartin5-gif/HelloWorld/blob/'+commit+'/'+projectPath+'/'+a.dataset.source;a.target='_blank';a.rel='noopener';}
+        else a.removeAttribute('href');
+      });
+      $('qaSource').textContent=commit?'Exact checking code at source commit '+commit+'.':'No source version recorded for this experiment; exact historical rules are unavailable.';
+      $('savedRequest').textContent=!e?'Select an experiment.':e.requestContract?JSON.stringify(makeRequest(e.requestContract,e.brief,e.prompt),null,2):
+        'This older experiment has no saved API request definition. Its saved combined message follows; the complete historical request is unavailable.\n\n'+e.brief.replace('{{creative_prompt}}',()=>e.prompt);
+      $('reviewResultsText').textContent=e&&reviews.has(e.id)?JSON.stringify(reviews.get(e.id),null,2):'No results loaded. Descriptions above are methods, not pass claims.';
+      $('reviewResults').disabled=!e;
+    }
+    function pending() {return data ? data.experiments.find(e=>!['published','rejected'].includes(e.status)) : null;}
+    function updateControls() {
+      const canSend=data && workflow && workflow.sourceCommit===data.sourceCommit && data.processingActive && !pending() && !sending && $('prompt').value.trim() &&
+        $('brief').value.split('{{creative_prompt}}').length===2 && new TextEncoder().encode($('brief').value.trim()).length<=4000 &&
+        new TextEncoder().encode($('prompt').value.trim()).length<=2000;
+      $('send').disabled=!canSend;$('default').disabled=!defaultBrief;$('resume').disabled=!!pending()||sending;
+      $('saveNote').disabled=!selectedId;$('export').disabled=!selectedId;
+    }
+    function selectExperiment(e) {
+      selectedId=e.id;fields.forEach(k=>$(k).value=e[k]||'');$('notes').value=e.note||'';
+      $('selectedInfo').textContent=e.title+' · '+new Date(e.createdAt).toLocaleString()+(e.version?' · '+e.version:'');
+      showRequest(); showReview(); renderHistory();
+    }
+    function renderHistory() {
+      const root=$('history'); root.replaceChildren();
+      if (!data || !data.experiments.length) {const p=document.createElement('p');p.className='empty';p.textContent='Your experiments will appear here.';root.append(p);return;}
+      data.experiments.forEach(e=>{
+        const b=document.createElement('button');b.className='experiment'+(e.id===selectedId?' selected':'');b.type='button';b.textContent=e.title;
+        const detail=document.createElement('span');detail.textContent=new Date(e.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+' · '+(e.deviceConfirmed?'Installed':e.status==='published'?'Published · awaiting board':e.status.replaceAll('_',' '));
+        b.append(detail);b.onclick=()=>selectExperiment(e);root.append(b);
+      });
+    }
+    async function refresh(initial=false) {
+      try {
+        const next=await rpc('getPromptLab',initial); if(!next || !next.experiments)throw new Error('The lab connection is not ready.');
+        data=next;
+        if(!workflow||workflow.sourceCommit!==next.sourceCommit){
+          workflow=null;updateControls();
+          try {const loaded=await rpc('getPromptLabWorkflow');if(loaded.sourceCommit!==next.sourceCommit)throw new Error('Source connection changed. Refresh the lab.');workflow=loaded;
+            $('requestSource').textContent='Request definition at '+workflow.sourceCommit+' · SHA-256 '+workflow.sha256;
+          } catch(e) {$('requestSource').textContent=e.message;}
+          if(!initial)showRequest();
+        }
+        if(initial){defaultBrief=next.defaultBrief||'';let draft=null;try{draft=JSON.parse(localStorage.getItem('lightboard-lab-draft')||'null');pendingRequest=JSON.parse(localStorage.getItem('lightboard-lab-pending')||'null');}catch(_){}
+          if(draft)fields.forEach(k=>$(k).value=draft[k]||'');if(!$('brief').value)$('brief').value=defaultBrief;showRequest();}
+        $('mode').textContent=next.labActive?'Testing on the Lightboard':'Email processing';
+        $('modeHelp').textContent=next.labActive?'Incoming emails wait while you compare experiments. Resume them when finished.':'Emails run normally. Sending an experiment holds new email jobs.';
+        const delivery=next.delivery;
+        $('reportSetup').classList.toggle('hidden',!!(delivery&&delivery.reportingConfigured));
+        $('delivery').textContent=!delivery||!delivery.reportingConfigured?'Board reporting is not configured.':delivery.deviceConfirmed?'Installed · healthy boot confirmed '+new Date(delivery.installedAt).toLocaleTimeString():delivery.status==='published_awaiting_device'?'Published · awaiting board confirmation.':'No published image awaiting confirmation.';
+        if(delivery&&delivery.lastReportAt)$('delivery').textContent+=' Last board report: '+new Date(delivery.lastReportAt).toLocaleTimeString()+'.';
+        $('resume').classList.toggle('hidden',!next.labActive);
+        $('recovery').classList.toggle('hidden',next.processingActive||!next.activeRunUrl);
+        const current=pending(), selected=next.experiments.find(e=>e.id===selectedId), run=(selected&&selected.runUrl)||(current&&current.runUrl)||next.activeRunUrl;
+        $('run').classList.toggle('hidden',!run);if(run)$('run').href=run;
+        if(!sending){
+          if(!next.processingActive)status('Processing is paused. Open the build log to inspect the held job.',true);
+          else if(current){status(next.nextBuildAfter?'Experiment saved. Next build can start after '+new Date(next.nextBuildAfter).toLocaleTimeString()+'.':current.status==='waiting'?'Experiment saved. Waiting for the workflow to start.':'Experiment in progress: '+current.status.replaceAll('_',' ')+'.');}
+          else if(next.labActive&&selected&&selected.status==='published')status(selected.deviceConfirmed?'Installed. The board confirmed a healthy boot with this firmware hash.':'Published · awaiting board confirmation. Delivery can take a few minutes.');
+          else status(next.labActive?'Ready for another experiment on the Lightboard.':'Ready. Sending an experiment will hold new email jobs.');
+        }
+        renderHistory();showReview();updateControls();
+      }catch(e){status(e.message,true);}
+    }
+    $('send').onclick=async()=>{
+      if(sending)return;sending=true;updateControls();
+      const input=Object.fromEntries(fields.map(k=>[k,$(k).value]));
+      const signature=JSON.stringify(input);
+      if(!pendingRequest||pendingRequest.signature!==signature)pendingRequest={signature,requestId:crypto.randomUUID().replaceAll('-','')};
+      try{localStorage.setItem('lightboard-lab-pending',JSON.stringify(pendingRequest));}catch(_){}
+      status('Saving your experiment for the Lightboard…');
+      let sendError=null;
+      try{const result=await rpc('submitLabExperiment',{...input,requestId:pendingRequest.requestId,requestContractSha256:workflow.sha256});
+        if(!result.accepted)throw new Error('The experiment was not accepted.');selectedId=result.experiment.id;
+        pendingRequest=null;try{localStorage.removeItem('lightboard-lab-pending');}catch(_){}
+        status('Experiment saved. The workflow will generate, compile and publish it for automatic installation.');
+      }catch(e){sendError=e.message;}finally{sending=false;await refresh();if(sendError)status(sendError,true);}
+    };
+    $('connectReporting').onclick=async()=>{
+      $('connectReporting').disabled=true;
+      let message='Board reporting connected. Awaiting a matching healthy installation.', failed=false;
+      try {const result=await rpc('connectDeviceReporting',{url:$('reportUrl').value.trim(),key:$('reportKey').value.trim()});
+        if(result.status!=='configured')throw new Error('Reporting is not connected.');
+      } catch(e) {message=e.message;failed=true;}
+      finally {$('reportKey').value='';$('connectReporting').disabled=false;await refresh();status(message,failed);}
+    };
+    $('resume').onclick=async()=>{try{await rpc('resumeEmailFromLab');await refresh();}catch(e){status(e.message,true);}};
+    $('continue').onclick=async()=>{try{await rpc('continueAfterRejectedBuild');await refresh();}catch(e){status(e.message,true);}};
+    $('default').onclick=()=>{$('brief').value=defaultBrief;showRequest();};
+    $('new').onclick=()=>{selectedId=null;$('title').value='';$('prompt').value='';$('brief').value=defaultBrief;$('notes').value='';$('selectedInfo').textContent='Select a submitted experiment to record observations.';showRequest();showReview();renderHistory();};
+    $('reviewResults').onclick=async()=>{const id=selectedId;if(!id)return;$('reviewResults').disabled=true;
+      try{const result=await rpc('getLabReview',id);reviews.set(id,{...result,loadedAt:new Date().toISOString()});if(id===selectedId)showReview();}
+      catch(e){if(id===selectedId)$('reviewResultsText').textContent=e.message;}finally{$('reviewResults').disabled=!selectedId;}};
+    $('saveNote').onclick=async()=>{try{await rpc('saveLabObservation',selectedId,$('notes').value);status('Observations saved.');await refresh();}catch(e){status(e.message,true);}};
+    $('export').onclick=()=>{const e=data&&data.experiments.find(x=>x.id===selectedId);if(!e)return;
+      const exported={...e,request:e.requestContract?makeRequest(e.requestContract,e.brief,e.prompt):null,review:reviews.get(e.id)||null};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(exported,null,2)],{type:'application/json'}));
+      const a=document.createElement('a');a.href=url;a.download=e.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+    fields.forEach(k=>$(k).addEventListener('input',showRequest));
+    refresh(true);setInterval(()=>{if(!sending)refresh();},15000);
+  </script>
+</body>
+</html>

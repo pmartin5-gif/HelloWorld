@@ -40,7 +40,7 @@ jobs:
       actions: read
     defaults:
       run:
-        working-directory: Week-8/LightBoard_Prompter
+        working-directory: LightBoard_Prompter
     env:
       QUEUE_JOB_ID: ${{ inputs.queue_job_id }}
       QUEUE_DISPATCH_ID: ${{ inputs.queue_dispatch_id }}
@@ -55,10 +55,10 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /Week-8/LightBoard_Prompter/cloud/
-            /Week-8/LightBoard_Prompter/device/
-            /Week-8/LightBoard_Prompter/generationBrief.md
-            /Week-8/LightBoard_Prompter/experiments/flash-lite/2026-11-09/cloud-run-42735010470/generation.json
+            /LightBoard_Prompter/cloud/
+            /LightBoard_Prompter/device/
+            /LightBoard_Prompter/generationBrief.md
+            /LightBoard_Prompter/experiments/flash-lite/2026-11-09/cloud-run-42735010470/generation.json
       - name: Bind publication to prior verified queue result
         env:
           GH_TOKEN: ${{ github.token }}

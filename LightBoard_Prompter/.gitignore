@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.build/
+.env
+.env.*
+!.env.example
+
+# Local historical archives and generated compiler evidence.
+/backups/
+/experiments/model-verification/2026-11-06/tools/cache/
+/experiments/model-verification/2026-11-06/*/verification-firmware/
