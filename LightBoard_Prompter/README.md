@@ -4,11 +4,7 @@ An email-to-animation system for a physical 32 × 32 LED matrix driven by an ESP
 
 ## Start here
 
-Read [RESUME.md](RESUME.md) first. Its November 30, 2026 reorganization handoff records the locally repaired paths and the remaining live migration. The November 29 handoff below it records the earlier verified service, selected generation brief, model settings, and installation evidence.
-
-**Reorganization status:** the restored source and workflow paths pass the recorded local checks, but coordinated source publication and live Apps Script updates remain pending. See [reorganization-verification.json](cloud/reorganization-verification.json). The earlier working-service record does not establish the current live state.
-
-The established email interface is a plain-text creative prompt to **ixdbot.beepboop@gmail.com** with subject **Lightboard**. The saved service configuration accepts any valid sender without a `%%%` marker and processes requests one at a time with six-minute delivery spacing. Once the system is configured, the board needs power and its provisioned Wi-Fi; the development computer is not required for routine delivery. Complete the migration described in the current handoff before assuming delivery works from the reorganized repository.
+The established email interface is a plain-text creative prompt to a specific email address. The saved service configuration accepts any valid sender. Once the system is configured, the board needs power and its provisioned Wi-Fi; the development computer is not required for routine delivery.
 
 ## How the pieces fit
 
