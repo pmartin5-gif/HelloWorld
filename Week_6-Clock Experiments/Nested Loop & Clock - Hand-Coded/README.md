@@ -1,23 +1,16 @@
 # Nested Loop Clock — Hand-Coded
 
-A p5.js clock built from a 50-column × 25-row grid of 20-pixel cells. A nested loop locates one cell to recolor on each frame. Cells within the current time use a different color range, gradually revealing a 24-hour `HH:MM` display.
+A p5.js clock made from a grid of colored cells. A nested loop selects one cell per frame to recolor, gradually revealing the current 24-hour `HH:MM` time.
 
 ## Run
 
-Open [index.html](index.html) in a browser. The page loads the bundled `libraries/p5.min.js` and [Nested loops example.js](Nested%20loops%20example.js). There is no build step or extra package installation.
+Open [index.html](index.html) in a browser. The p5.js library is included; no installation or build step is needed.
 
-Give the grid time to fill: the target frame rate makes a complete 1,250-cell sweep take about 20 seconds, although actual speed depends on the browser. The clock uses local time and updates progressively as the scan passes through cells.
+Allow about 20 seconds for the 50 × 25 grid to fill. The display uses local time and refreshes progressively as the scan passes through the cells.
 
-## Original learning notes
+## Files
 
-Don't be fooled. Nested loops example.js is actually a clock.
-
-Just run the index.html file in your browser to see how it works.
-
-AI DISCLAIMER
- I tried to work with codex to help me learn the code instead of just doing everything for me.
-In practice, this often meant that Codex would prepare the code examples and then I would type in what it created where it told me to put it. That might not be quite as good as figuring all of this out for myself, but I do think it's better. I also asked Codex to provide some explanations around the code and what it did so I think I learned something.
-
-There were a couple instances where the code it generated didn't quite seem right to me and I asked it why it was doing something in a certain way. I caught a couple things I wouldn't want to have done this way.
-
-I also learned sometimes that there are a couple different ways to do the same thing. For instance, to iterate through the pixels it originally wanted to use two 'if' statements but I asked it to retain a nested loop for homework purposes.
+- [index.html](index.html): browser entry point.
+- [Nested loops example.js](Nested%20loops%20example.js): grid, numeral shapes, cell scanning, and drawing.
+- `libraries/p5.min.js`: bundled p5.js.
+- [PROCESS.md](PROCESS.md): the author's notes on learning the code with AI tutoring.

@@ -1,14 +1,16 @@
 # Triangle Hero — Chart Analysis Tool
 
-[chart-triangle.py](chart-triangle.py) proposes note times from a decoded audio clip. It is a development tool, separate from the game and manual song mapper.
+[chart-triangle.py](chart-triangle.py) analyzes a decoded audio clip and proposes note timestamps for manual review.
 
-Run from the parent **AI-Assisted** folder with NumPy installed:
+## Run
+
+Requires Python 3 and NumPy. From the parent `AI-Assisted` folder:
 
 ```sh
 python3 -m pip install numpy
-python3 tools/chart-triangle.py /path/to/clip.wav Songs/pink-panther.chart.json
+python3 tools/chart-triangle.py /path/to/clip.wav /path/to/proposed-chart.json
 ```
 
-The input must be a decoded 16-bit PCM WAV. Convert the original clip with a local audio converter first; analysis WAV files are not included. The output path above is the game's existing Medium chart: rerunning analysis there replaces manual edits. Use a different output filename when reviewing fresh candidates.
+The input must be a 16-bit PCM WAV; convert the original recording with an audio converter first. The output path receives the proposed chart, replacing a file at that path.
 
-Candidate attacks need manual listening and correction. See the [game README](../README.md#chart-and-timing) for the original analysis and [the editor guide](../editor/README.md) for manual mapping.
+Use the [song mapper](../editor/README.md) to listen and refine the candidates. The [usage guide](../USAGE.md#chart-and-timing) describes the game's timing and chart format.

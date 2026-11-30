@@ -1,11 +1,19 @@
-# Experiment 04 — Gentle Rain
+# Gentle Rain — Experiment 04
 
-A local-time clock revealed by fine rain against black. Drops collide with invisible numerals, scatter into fuller fans of beads that lift, fall, and fade. Incoming rain also feeds small delayed drips from the inner upper lips of numeral openings. These fall through the openings and splash on their lower interior surfaces. The numerals have no sheen or drawn outline. Water does not accumulate into piles.
+Fine rain falls against black, splashing against invisible clock numerals. Delayed drips fall through the openings in the digits and scatter into small beads.
 
-Open `index.html` in a browser. No build or dependencies are required. The clock uses the device’s local time in 12-hour format.
+## Run
 
-The composition and numeral mask come from Experiment 03. This version replaces its ash, piles, slides, and gusts with rain and ballistic splashes. The collision mask updates with each minute. Resizing rebuilds the scene. Reduced-motion preferences slow the scene.
+Open [index.html](index.html) in a browser. No installation or build is required.
 
-Adjust the settings at the top of `gentle-rain.js`: `density`, `speedMin/Max`, `lengthMin/Max`, `breeze`, and `splashGravity`. Particle counts adapt to the viewport and are capped at 2,200.
+The clock uses local 12-hour time and adapts to resizing. Reduced-motion preferences slow the scene. Watch for splashes and drips to make the hidden numerals visible.
 
-Run `node tests/rain.cjs` for collision, splash lifetime, clock-change, resize, and long-running simulation checks. The test uses a synthetic raster; browser preview is needed to assess the typography and appearance.
+## Files
+
+- [index.html](index.html): browser entry point.
+- [style.css](style.css): canvas styling.
+- [gentle-rain.js](gentle-rain.js): rain, collision masks, splashes, and settings.
+- `tests/rain.cjs`: simulation checks; run `node tests/rain.cjs` from this folder.
+- [PUBLISHING.md](PUBLISHING.md): preview and publishing notes.
+
+Change `settings` near the top of `gentle-rain.js` to adjust rain density, speed, drop length, breeze, and splash gravity.

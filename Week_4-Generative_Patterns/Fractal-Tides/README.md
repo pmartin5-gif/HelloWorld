@@ -1,80 +1,49 @@
 # Fractal Tides
 
-Fine black lines grow outward from a central seed on white. Six irregular
-short stems fork close to the center, then curve and
-split into unequal continuations and side branches. Small
-variations in length, direction, and growth timing create an organic network
-inspired by lung airways, vascular branching, and plant growth.
+An organic drawing that grows from a central seed into fine, irregular branches. Curved paths and uneven forks evoke plant growth, airways, and vascular networks.
+
+![Saved organic branching drawing](organic-preview.png)
 
 ## Run
 
-Run these commands from this folder:
+Requires Python 3 with Tkinter. From this folder:
 
-```bash
+```sh
 python3 app.py
 ```
 
-The project uses Python's standard library and Tkinter. No extra packages or
-Java are required. Close an older window and relaunch to load changes.
+Growth starts automatically. No third-party Python packages are needed.
 
-## Growth and controls
+## Controls
 
-The drawing starts automatically. It keeps branching for up to 30 generations,
-pruning each twig once its planned length is below 0.85 drawing units. This is
-less than one screen pixel at the initial zoom. Most runs finish around the
-20th generation as the remaining twigs become invisible. Completed paths stay
-on screen. Line widths taper from about 0.38 to 0.16 drawing units.
+- **Space** pauses or resumes growth.
+- **R** restarts with a new arrangement.
+- **Speed** adjusts animation pace; **Zoom** changes the view.
+- **S** saves the current drawing as SVG.
+- **Escape** closes the window.
 
-Every restart generates a new arrangement. There are no pattern or generation
-selectors. The remaining controls are:
+To export a finished drawing without opening a window:
 
-- **Space / Pause:** pause or resume growth.
-- **R / Restart:** begin a fresh organic drawing.
-- **Speed:** change the pace without changing the structure. The default
-  multiplier is 0.7; splits now occur 50% faster than in the preceding version.
-- **Zoom:** move closer to or farther from the drawing without restarting.
-  The starting zoom is 1.35, 50% closer than the preceding version.
-- **S / Save SVG:** save the current drawing as vector lines on white.
-- **Escape:** close the window.
-
-SVG export preserves the thin, tapered strokes at any resolution. On-screen
-hairlines depend on Tkinter and the display's pixel resolution. Branches
-pruned below the size cutoff are not restored by zooming in.
-
-## Terminal export
-
-Export a completed drawing without opening a window:
-
-```bash
-python3 app.py --export organic.svg
+```sh
+python3 app.py --export my-fractal.svg --seed 8
 ```
 
-Add `--seed 8` for a repeatable arrangement. With a seed, Restart repeats that
-same arrangement. Export paths are relative to the terminal's current folder;
-saving to an existing path replaces it.
+The optional seed makes the arrangement repeatable. An export replaces an existing file at the selected path.
 
-## Design and references
+## Files
 
-This is an artistic branching model inspired by nature. It expands radially
-from the earlier crystal seed, with smooth curves and asymmetric forks in
-place of regular geometric symmetry. Tiny branches are culled before creation
-so deep recursion remains practical.
+| File | Contents |
+| --- | --- |
+| [app.py](app.py) | Desktop animation, controls, and command-line entry point |
+| [fractal_geometry.py](fractal_geometry.py) | Branch generation and SVG export |
+| [test_geometry.py](test_geometry.py) | Geometry and export checks; run `python3 -m unittest -v test_geometry` |
+| `organic.svg`, `organic-preview.png` | Saved organic drawing and raster preview |
+| `tree.svg`, `crystal.svg` | Saved drawings from earlier branching studies |
 
-Reviewed the original and converted Form+Code aggregation sketch,
-[particle studies](../Particle%20Stuff/README.md), and the
-[IceCube particle project](../IceCube-Simulation/README.md). The original particles sketch
-informs the delicate monochrome style; the aggregation sketch informs growth
-from a seed; the other particle projects inform permanent paths and motion.
+## Other saved drawings
 
-`fractal_geometry.py` contains organic branching and SVG export. `app.py`
-contains the animation and controls. Run the checks with:
+| Tree study | Crystal study |
+| --- | --- |
+| ![Saved tree-shaped branching study](tree.svg) | ![Saved radial crystal study](crystal.svg) |
 
-```bash
-python3 -m unittest -v test_geometry
-```
-
-## Included outputs
-
-`organic.svg`, `tree.svg`, and `crystal.svg` are saved vector drawings;
-`organic-preview.png` is a raster preview. The current application grows organic
-branches; the saved filenames also retain earlier experiments.
+These are included outputs; the current app generates the organic branching shown above.

@@ -2,8 +2,13 @@
 
 Random walkers gradually stick to a central seed, building a branching black pattern on white.
 
+![Example output from the Python aggregation simulation](aggregation-preview.png)
+
+*Output of the included Python model with a 320 × 220 grid, 8,000 particles, and seed 8.*
+
 ## Files
 
+- `aggregation-preview.png`: example output from the Python simulation.
 - [Diffusion-limited aggregation.java](Diffusion-limited%20aggregation.java): the original Processing sketch, credited to Casey Reas, Chandler McWilliams, and LUST, *Form+Code in Design, Art, and Architecture* (2010). It uses Processing's Java mode and API.
 - [diffusion_limited_aggregation.py](diffusion_limited_aggregation.py): an animated Python/Tkinter adaptation, with a simulation class and command-line settings.
 

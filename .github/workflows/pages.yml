@@ -32,7 +32,7 @@ jobs:
           git archive 5cff6ab1d996dd769b3b6ac808321218375af4f3 | tar --exclude='.DS_Store' -x -C _site
           rm -rf _site/experiment-03
           mkdir _site/experiment-03
-          rsync -a --exclude='tests/' --exclude='README.md' --exclude='PUBLISHING.md' --exclude='.DS_Store' "Week_6-Clock Experiments/Experiments/Experiment-03/" _site/experiment-03/
+          rsync -a --exclude='tests/' --exclude='*.md' --exclude='.DS_Store' "Week_6-Clock Experiments/Experiments/Experiment-03/" _site/experiment-03/
           # The image processor moved outside this repository. Preserve its last
           # repository version at the existing URL without relying on a sibling folder.
           borkilator_source=04ffac217a2331ed94a6ccb2294153f863a68f8e

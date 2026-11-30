@@ -1,24 +1,22 @@
 # Let Words Flock
 
-An interactive p5.js poem. Each visible letter has a home position in the text and can join a moving flock when the pointer approaches.
+An interactive p5.js poem in which each letter has a place in the paragraph and can take flight as part of a flock. The visible text is attributed to Emily Schulten.
 
-## Open and interact
+## Run and interact
 
-Open [index.html](index.html) directly in a browser. The folder bundles p5.js and needs no package installation or build.
+Open [index.html](index.html) in a browser. The p5.js library is bundled, so no installation or build is required.
 
-- Move the pointer near letters to make them take flight.
-- Move the pointer outside the canvas to release the flock. It continues flying briefly, then gradually returns to the paragraph.
-- Resize the window to reflow the text and update the letters' home positions. Small screens can scroll because the canvas has a minimum width of 800 pixels.
+Move the pointer over the text to disturb nearby letters. Move it outside the canvas to let the flock continue flying briefly and then return to the paragraph. Resizing the window reflows the text; smaller screens can scroll.
 
-## Versions
+## Files
 
-| File | Role |
+| File | Purpose |
 | --- | --- |
-| [index.html](index.html) | Loads p5.js and **`let_words_flock_v2.js`** |
-| [let_words_flock_v2.js](let_words_flock_v2.js) | Current version, with text attributed to Emily Schulten and responsive paragraph layout |
-| [let_words_flock.js](let_words_flock.js) | Earlier flocking/layout implementation, with the same Emily Schulten text |
+| [index.html](index.html) | Loads p5.js and the current poem sketch |
+| [let_words_flock_v2.js](let_words_flock_v2.js) | Current flocking and responsive text layout |
+| [let_words_flock.js](let_words_flock.js) | Earlier implementation using the same poem text |
 | `p5.min.js` | Bundled p5.js runtime |
 
-Edit `PARAGRAPH` near the top of the active script to change the text; `/` characters display literally. Both scripts retain an older accessibility description naming Mary Oliver's *Wild Geese*, while their visible `PARAGRAPH` text is attributed to Emily Schulten. Nearby constants control type size, line spacing, pointer range, flight duration, and the transition home. The implementation uses separation, alignment, cohesion, a shared wandering direction, and edge steering.
+Change `PARAGRAPH` in the active script to use different text. Nearby constants control typography, pointer range, and flight timing.
 
-The source retains credits to the p5.js flocking example, Daniel Shiffman, Craig Reynolds, Darren Kessner, and p5.js contributors, including the example's CC BY-NC-SA 4.0 notice. Poem attribution remains separate from those code credits. See the [parent reflection](../README.md) for the project's starting point.
+The source retains the p5.js flocking example's credits and CC BY-NC-SA 4.0 notice. See the [parent project](../README.md) for the code's origins and the author's reflection.

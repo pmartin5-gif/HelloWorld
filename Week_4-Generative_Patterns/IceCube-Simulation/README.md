@@ -1,79 +1,30 @@
 # South Pole / IceCube
 
-A standalone Python/py5 animation of a wave of particles arriving from space
-above the Antarctic ice. The side view makes penetration through the ice
-visible. It starts with 900 primary particles in one wave; there is no
-continuous primary emission. All primary and secondary paths stay visible.
+An illustrative particle animation showing a wave arriving from space, traveling through Antarctic ice, and sometimes producing light near an underground detector. The colored paths remain visible as the scene develops.
 
 ## Run
 
-Use your existing working py5 Python environment. From the parent
-`Week_4-Generative_Patterns` folder:
+Use a Python environment compatible with py5 and Java 17 or newer. From this folder:
 
-```bash
-python -m pip install -r IceCube-Simulation/requirements.txt
-python IceCube-Simulation/icecube.py
-```
-
-Or run these commands from inside `IceCube-Simulation`:
-
-```bash
+```sh
 python -m pip install -r requirements.txt
 python icecube.py
 ```
 
-Java 17 or newer is also required; Java 21 is recommended. No external image,
-font, or data paths are needed. See [py5 installation](https://py5coding.org/content/install.html).
+The animation opens in a desktop window. No external image or data files are required.
 
-- Space pauses/resumes.
-- R clears the drawing and starts a fresh incoming wave.
-- H toggles explanatory labels. Labels are off initially.
+## Controls and display
 
-## What to look for
+- **Space** pauses or resumes.
+- **R** clears the paths and starts a fresh wave.
+- **H** shows or hides the explanatory labels.
 
-- **Ochre protons:** most terminate in atmospheric showers. A small portion
-  of the shower energy is represented by secondary muons; any primary protons
-  reaching the ice are stopped near its surface.
-- **Teal photons:** an illustrative optical-like population scatters and is
-  absorbed near the ice surface. This is not a gamma-ray shower calculation.
-- **Violet neutrinos:** nearly all pass through the entire visible ice column
-  without slowing or scattering. A deliberately amplified small fraction
-  interacts in the detector region and produces a charged secondary.
-- **Slate blue muons:** charged secondaries from neutrino interactions and
-  atmospheric cosmic-ray showers; they can penetrate deep into the ice.
-- **Blue light and sensor flashes:** schematic Cherenkov light from charged
-  secondaries, registered by nearby optical sensors. Neutrinos are not seen
-  directly, and atmospheric muons can also trigger sensors.
+Ochre paths represent protons, teal paths photons, violet paths neutrinos, and slate-blue paths muons. Blue light and sensor flashes illustrate detection from charged secondary particles.
 
-The display speed is shared across species. The visual difference is how far
-particles penetrate before interacting, rather than a claim that photons
-travel more slowly than neutrinos.
+## Files
 
-The diagram shows representative sensor strings between 1,450 and 2,450 m,
-not all 86 real strings or 5,160 optical modules. Ice depths are mapped to
-screen coordinates, while atmospheric heights, attenuation lengths,
-particle fluxes, scattering angles, secondary production, light propagation,
-and neutrino event frequency are simplified/exaggerated. Neutrino energies
-and Earth absorption are not modeled. The model samples the visible rare
-neutrino events in the deep detector region, rather than simulating a full
-interaction distribution throughout the ice. Blue cones and coincidence
-counts are explanatory effects, not calibrated reconstructions or trigger logic.
+- [icecube.py](icecube.py): particle movement, detector drawing, interaction effects, and controls.
+- [requirements.txt](requirements.txt): py5 and NumPy dependencies.
+- [SIMULATION_NOTES.md](SIMULATION_NOTES.md): model assumptions, settings, and scientific references.
 
-## Adjust
-
-Change `PARTICLES_PER_TYPE`, `SIMULATION_SPEED`, and
-`NEUTRINO_INTERACTION_FRACTION` near the top of `icecube.py`. The latter is set
-to 0.015 so occasional detections are visible in a small demonstration;
-it is not a measured IceCube interaction probability. Mean free paths for the
-other species are visual distances in `Particle.__init__`.
-
-## Sources
-
-- [IceCube detection mechanism](https://icecube.wisc.edu/science/icecube/)
-- [IceCube detector facts and sensor depths](https://icecube.wisc.edu/about-us/facts/)
-- [Cosmic rays, atmospheric showers, and deep muons](https://icecube.wisc.edu/science/research/)
-- [How neutrino interactions create detectable secondary tracks](https://masterclass.icecube.wisc.edu/en/icecube-and-neutrinos/detecting-neutrinos/)
-
-The 2015 neutrino Nobel Prize recognized Takaaki Kajita (Super-Kamiokande)
-and Arthur McDonald (Sudbury Neutrino Observatory), rather than IceCube:
-[Nobel announcement](https://www.nobelprize.org/prizes/physics/2015/press-release/).
+The scene is an artistic explanation with exaggerated event frequencies and simplified interactions, rather than a calibrated physics simulation.
