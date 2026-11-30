@@ -1,1 +1,0 @@
-Test the optimized single-compile workflow with the current lighthouse animation completely unchanged.
