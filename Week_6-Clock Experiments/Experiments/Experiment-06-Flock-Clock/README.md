@@ -1,6 +1,6 @@
 # Experiment 06 — Flock Clock
 
-An independent variation of `../Experiment-01-Murmuration-Clock/`, copied November 20, 2026. The original experiment is preserved. Experiment 05 became the Week-8 image borkilator, so this continues the sequence at 06.
+An independent variation of `../Experiment-01-Murmuration-Clock/`, copied November 20, 2026. The original experiment is preserved. Experiment 05 became the image borkilator, now outside this repository, so this continues the sequence at 06.
 
 Open `index.html` in a browser. No installation, server, internet connection, or external libraries are required.
 
@@ -26,7 +26,7 @@ Files:
 - `clock.js`: Canvas implementation of flocking, eddies, text sampling, minute choreography, and individual defiance.
 - `tests/simulation.cjs`: dependency-free, seeded headless behavioral checks. Run `node tests/simulation.cjs`. Covers the exact eligible share, persistent identity, refusal and resumption of clock steering, speed allowance, formation stability of obedient birds, and bounded flight through a full minute and resizing. Canvas and font rendering are mocked; these checks do not replace visual browser QA.
 
-Conceptual references: the neighboring nested-loop clock and `Week-5/Flock/let_flock.js`. This experiment uses a fresh implementation. The flocking concepts are separation, alignment, and cohesion; numeral membership supplies an additional time-varying attraction.
+Conceptual references: the neighboring nested-loop clock and [the Week 5 flock sketch](../../../Week_5-Flock_Poem/Flock/let_flock.js). This experiment uses a fresh implementation. The flocking concepts are separation, alignment, and cohesion; numeral membership supplies an additional time-varying attraction.
 
 ## Working copy and publication
 
@@ -34,4 +34,4 @@ Make new changes in this folder. The initial `index.html`, `style.css`, `clock.j
 
 Public URL: https://pmartin5-gif.github.io/HelloWorld/experiment-06/
 
-The shared `.github/workflows/pages.yml` publishes only `index.html`, `style.css`, and `clock.js` into `/experiment-06/` when changes in this experiment reach `main`. The original Murmuration clock remains at https://pmartin5-gif.github.io/HelloWorld/. Local edits become public only after they are committed, pushed, and successfully deployed.
+The shared [Pages workflow](../../../.github/workflows/pages.yml) copies `index.html`, `style.css`, and `clock.js` from this current folder into `/experiment-06/`, preserving the earlier root clock and other published pages. Commit and push changes to `main` to trigger deployment, or run **Publish GitHub Pages projects** manually from Actions. Local edits become public after the build and deployment succeed. See the [publishing note](../../README.md#publishing-after-the-reorganization) for the full source mapping. The path repair was checked locally; the hosted update still requires deployment.

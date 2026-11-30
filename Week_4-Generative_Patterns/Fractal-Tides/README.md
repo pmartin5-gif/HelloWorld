@@ -8,8 +8,10 @@ inspired by lung airways, vascular branching, and plant growth.
 
 ## Run
 
+Run these commands from this folder:
+
 ```bash
-python3 /Users/pmartin5/Documents/GitHub/HelloWorld/Week-4/Looping_Patterns/hello-world-week4-assignment-main/Fractal-Tides/app.py
+python3 app.py
 ```
 
 The project uses Python's standard library and Tkinter. No extra packages or
@@ -44,7 +46,7 @@ pruned below the size cutoff are not restored by zooming in.
 Export a completed drawing without opening a window:
 
 ```bash
-python3 /Users/pmartin5/Documents/GitHub/HelloWorld/Week-4/Looping_Patterns/hello-world-week4-assignment-main/Fractal-Tides/app.py --export organic.svg
+python3 app.py --export organic.svg
 ```
 
 Add `--seed 8` for a repeatable arrangement. With a seed, Restart repeats that
@@ -59,8 +61,8 @@ place of regular geometric symmetry. Tiny branches are culled before creation
 so deep recursion remains practical.
 
 Reviewed the original and converted Form+Code aggregation sketch,
-`particles_original.py`, `particles.py`, `cosmic_particles.py`, and the IceCube
-particle project in the HelloWorld folder. The original particles sketch
+[particle studies](../Particle%20Stuff/README.md), and the
+[IceCube particle project](../IceCube-Simulation/README.md). The original particles sketch
 informs the delicate monochrome style; the aggregation sketch informs growth
 from a seed; the other particle projects inform permanent paths and motion.
 
@@ -68,6 +70,11 @@ from a seed; the other particle projects inform permanent paths and motion.
 contains the animation and controls. Run the checks with:
 
 ```bash
-cd /Users/pmartin5/Documents/GitHub/HelloWorld/Week-4/Looping_Patterns/hello-world-week4-assignment-main/Fractal-Tides
 python3 -m unittest -v test_geometry
 ```
+
+## Included outputs
+
+`organic.svg`, `tree.svg`, and `crystal.svg` are saved vector drawings;
+`organic-preview.png` is a raster preview. The current application grows organic
+branches; the saved filenames also retain earlier experiments.

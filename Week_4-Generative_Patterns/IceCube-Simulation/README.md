@@ -7,8 +7,8 @@ continuous primary emission. All primary and secondary paths stay visible.
 
 ## Run
 
-The project lives in `hello-world-week4-assignment-main/IceCube-Simulation`.
-From the assignment folder, use your existing working py5 Python environment:
+Use your existing working py5 Python environment. From the parent
+`Week_4-Generative_Patterns` folder:
 
 ```bash
 python -m pip install -r IceCube-Simulation/requirements.txt

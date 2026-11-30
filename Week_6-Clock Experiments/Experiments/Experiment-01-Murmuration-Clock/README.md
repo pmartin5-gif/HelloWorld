@@ -20,10 +20,10 @@ Files:
 - `clock.js`: original Canvas implementation of flocking, eddies, text sampling, and minute choreography.
 - `tests/simulation.cjs`: dependency-free headless behavioral checks. Run `node tests/simulation.cjs`. Canvas and font rendering are mocked; these checks do not replace visual browser QA.
 
-Conceptual references: the neighboring nested-loop clock and `Week-5/Flock/let_flock.js`. This experiment uses a fresh implementation. The flocking concepts are separation, alignment, and cohesion; numeral membership supplies an additional time-varying attraction.
+Conceptual references: the neighboring nested-loop clock and [the Week 5 flock sketch](../../../Week_5-Flock_Poem/Flock/let_flock.js). This experiment uses a fresh implementation. The flocking concepts are separation, alignment, and cohesion; numeral membership supplies an additional time-varying attraction.
 
 ## Published version
 
 Live clock: https://pmartin5-gif.github.io/HelloWorld/
 
-GitHub Pages serves the root of the `gh-pages` branch. Its root `index.html`, `style.css`, and `clock.js` match this experiment as published on October 24, 2026. Updating local files or pushing `main` does not update the live clock; publish those three files to `gh-pages` to release changes.
+The recorded October 24, 2026 release used these runtime files at the site root. The current Actions-based Pages workflow preserves that root clock from a fixed site snapshot while publishing Falling Ash and Flock Clock from their current folders. It does not copy this experiment from its current folder, so editing this version does not update the root clock automatically. Updating the root clock requires an explicit workflow change. See the [publishing note](../../README.md#publishing-after-the-reorganization).

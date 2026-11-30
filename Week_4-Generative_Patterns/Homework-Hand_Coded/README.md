@@ -2,6 +2,15 @@
 
 This assignment teaches you how to create generative art patterns using Python, focusing on loops, grids, and creative coding techniques.
 
+## Files in this folder
+
+- `looping-pattern-step1.py` through `looping-pattern-step6.py`: standalone examples that progressively add drawing, scaling, nested loops, palettes, circular arrangements, and larger exports.
+- `looping-pattern-fibonacci-spiral.py`: the spiral study.
+- [hw.w4.worksheet.py](hw.w4.worksheet.py): the author's modified homework pattern.
+- `AGENTS.md` and `CLAUDE.md`: guidance for AI tutoring and maintaining the course materials.
+
+Run commands below from this folder. If you already have a working course Python or conda environment, use it; the virtual environment setup is an option for a fresh installation. These scripts open Tk windows. Step 5, step 6, the spiral, and the worksheet save `myImage.png` in the current working directory, replacing an existing file of that name.
+
 ## Setup Instructions
 
 ### macOS Setup

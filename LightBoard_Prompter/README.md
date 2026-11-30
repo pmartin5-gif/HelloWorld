@@ -4,11 +4,11 @@ An email-to-animation system for a physical 32 × 32 LED matrix driven by an ESP
 
 ## Start here
 
-Read [RESUME.md](RESUME.md) first. Its November 29, 2026 handoff records the latest verified operating state, selected generation brief, model settings, and installation evidence. Older milestone documents remain useful history, but their pending tasks and manual-only states may have been superseded.
+Read [RESUME.md](RESUME.md) first. Its November 30, 2026 reorganization handoff records the locally repaired paths and the remaining live migration. The November 29 handoff below it records the earlier verified service, selected generation brief, model settings, and installation evidence.
 
-According to that handoff, normal email processing was restored and a subsequent ordinary email completed generation, publication, installation, and authenticated reporting. This README summarizes the saved record; it does not establish fresh cloud or hardware state.
+**Reorganization status:** the restored source and workflow paths pass the recorded local checks, but coordinated source publication and live Apps Script updates remain pending. See [reorganization-verification.json](cloud/reorganization-verification.json). The earlier working-service record does not establish the current live state.
 
-For the configured system, send a plain-text creative prompt to **ixdbot.beepboop@gmail.com** with subject **Lightboard**. The current saved configuration accepts any valid sender without a `%%%` marker. It processes requests one at a time with six-minute delivery spacing. The board needs power and its provisioned Wi-Fi; the development computer is not required for routine delivery.
+The established email interface is a plain-text creative prompt to **ixdbot.beepboop@gmail.com** with subject **Lightboard**. The saved service configuration accepts any valid sender without a `%%%` marker and processes requests one at a time with six-minute delivery spacing. Once the system is configured, the board needs power and its provisioned Wi-Fi; the development computer is not required for routine delivery. Complete the migration described in the current handoff before assuming delivery works from the reorganized repository.
 
 ## How the pieces fit
 

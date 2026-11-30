@@ -1,3 +1,15 @@
+# Nested Loop Clock — Hand-Coded
+
+A p5.js clock built from a 50-column × 25-row grid of 20-pixel cells. A nested loop locates one cell to recolor on each frame. Cells within the current time use a different color range, gradually revealing a 24-hour `HH:MM` display.
+
+## Run
+
+Open [index.html](index.html) in a browser. The page loads the bundled `libraries/p5.min.js` and [Nested loops example.js](Nested%20loops%20example.js). There is no build step or extra package installation.
+
+Give the grid time to fill: the target frame rate makes a complete 1,250-cell sweep take about 20 seconds, although actual speed depends on the browser. The clock uses local time and updates progressively as the scan passes through cells.
+
+## Original learning notes
+
 Don't be fooled. Nested loops example.js is actually a clock.
 
 Just run the index.html file in your browser to see how it works.

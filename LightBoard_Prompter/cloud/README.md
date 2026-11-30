@@ -34,7 +34,7 @@ This verifies inventory and hashes without compiling, generating, publishing, or
 
 ## Historical baseline build
 
-**Current routine delivery:** See [prompt-build.md](prompt-build.md). This document describes the historical non-OTA baseline build, which must not overwrite the OTA board.
+**Historical prompt-build milestone:** See [prompt-build.md](prompt-build.md). The baseline sections below describe the original non-OTA build, which must not overwrite the OTA board. The current reorganization/migration status is recorded in [RESUME.md](../RESUME.md).
 
 **Verified:** November 9, 2026
 
