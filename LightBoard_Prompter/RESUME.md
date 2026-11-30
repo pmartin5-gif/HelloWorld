@@ -1,5 +1,17 @@
 # Resume Lightboard Prompter
 
+## Current handoff — November 30, 2026: path repair published and live
+
+**Repair published and live configuration verified.** User explicitly approved publishing the repair and updating Apps Script. Commit `6fd04091663b6303d6672040218a262e196f1d04` is pushed to main. It restores the project at `HelloWorld/LightBoard_Prompter`, updates all eight workflow paths and Apps Script lookups/hashes, preserves historical Lab links, and excludes local archives/compiler outputs. No unrelated repository edits were staged.
+
+The four canonical files (`GitHub.gs` → live `Github.gs`, `Automatic.gs`, `PromptLab.gs`, `PromptLabPage.html`) were copied in full through native VSCode/Chrome and saved to Drive. The existing owner-only web app was updated in place to **Version 10**, retaining its URL, account and Only myself access. Live scheduler inspection at 20:54:42 UTC showed no reserved job. After deployment, `startContinuousEmail` completed at **20:58:13 UTC**, returning waiting_for_new_email, automaticEmailProcessing true, mode continuous, jobId/runUrl null, original cutoff **2026-11-26T21:37:15.039Z**, and the same historical publication/installed evidence.
+
+The maintained bot-only Incognito Lab was reloaded with `?v=10`. It shows normal Email processing, the original experiment history, the exact 2,139-byte standing brief, request contract SHA d0bd430a47340095209a5c5a1c39117e659153138c63b4b1a31d6c18beb940b0, and the **6fd0409** source pin. Input/build source links resolve to the new top-level project path at that commit.
+
+All **119 Python and 85 Node tests also pass from a clean archive of the committed source**, without ignored archives. Prior local pinned compile and all 84 input checks passed. No new Gemini request, cloud build dispatch, test email, firmware publication, USB command or board upload occurred. This verifies the live configuration migration; a new post-migration email installation was not triggered or claimed. The scheduler remains ready for normal email use.
+
+Evidence: [cloud/reorganization-verification.json](cloud/reorganization-verification.json), also `.build/reorganization-audit-20261130/activation.json`. **Post-activation notes remain local and uncommitted**: do not push notes automatically after pin refresh. Other README edits from concurrent user work remain untouched. GitHub Pages path cleanup remains separate.
+
 ## Current handoff — November 30, 2026: reorganization repair
 
 **Local repair passes; live migration remains pending.** Cleanup commit `c20b40b` deleted Lightboard from `HelloWorld` because its folder was moved to a sibling directory outside Git. All 1,595 former files survived locally; only a Finder metadata file differed before repair. The complete folder is now at `/Users/pmartin5/Documents/GitHub/HelloWorld/LightBoard_Prompter`.

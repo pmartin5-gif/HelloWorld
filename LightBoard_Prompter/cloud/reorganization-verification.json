@@ -2,7 +2,7 @@
   "verified_at": "2026-11-30",
   "repository": "pmartin5-gif/HelloWorld",
   "audited_commit": "c20b40bc48433ccd732905a310b15e48e02826e4",
-  "status": "publication_authorized_live_scheduler_idle",
+  "status": "published_and_live_configuration_verified",
   "project_path": "LightBoard_Prompter",
   "original_files_compared": 1595,
   "original_files_missing": [],
@@ -17,7 +17,13 @@
     "workflow_yaml_files": 8,
     "yaml_result": "passed",
     "pinned_source_library_files": 84,
-    "pinned_input_result": "passed"
+    "pinned_input_result": "passed",
+    "clean_committed_checkout": {
+      "python_tests": 119,
+      "node_tests": 85,
+      "result": "passed",
+      "local_archives_included": false
+    }
   },
   "compile": {
     "foundation_id": "55ca4166606e89f0a1bb9aad9140ca9f2feb54bc88e93792822fee9e2c0bb591",
@@ -43,21 +49,14 @@
   "compile_evidence": ".build/reorganization-audit-20261130/artifact/build-report.json",
   "model_requests": 0,
   "board_uploads": 0,
-  "git_committed": false,
-  "git_pushed": false,
-  "live_apps_script_updated": false,
+  "git_committed": true,
+  "git_pushed": true,
+  "live_apps_script_updated": true,
   "apps_script_files_to_update": [
     "email/GitHub.gs",
     "email/Automatic.gs",
     "email/PromptLab.gs",
     "email/PromptLabPage.html"
-  ],
-  "live_migration_steps": [
-    "Inspect live scheduler; resolve any reserved job before changing its source pin. Preserve receipts, original cutoff and six-minute interval.",
-    "Commit and publish the restored project and eight workflow path changes together; keep build outputs and unrelated user files out.",
-    "Update the four canonical Apps Script files and existing owner-only web app deployment. Updated workflow hashes must match the published workflows.",
-    "When idle, run startContinuousEmail to verify the new source and refresh its pin. Preserve prior processing and Lab state.",
-    "Check live state before claiming service restored. No new model request or board upload is needed for the path migration."
   ],
   "other_findings": [
     {
@@ -80,5 +79,41 @@
     "jobId": null,
     "runUrl": null,
     "lastInstalledVersion": "ota-pilot-3cb7c9dab51d051c5151544a"
-  }
+  },
+  "published_commit": "6fd04091663b6303d6672040218a262e196f1d04",
+  "activation": {
+    "observed_at": "2026-11-30T20:58:13Z",
+    "deployment_version": 10,
+    "deployment_access": "Only myself",
+    "deployment_id": "AKfycbze4BgsXalS9vZ0wNdfEbQyflPdoSm6mSK1wXjvjnWRh0OkSVIzkjuONwnda7vLMgY",
+    "status": "waiting_for_new_email",
+    "automaticEmailProcessing": true,
+    "mode": "continuous",
+    "jobId": null,
+    "runUrl": null,
+    "startedAt": "2026-11-26T21:37:15.039Z",
+    "source_commit": "6fd04091663b6303d6672040218a262e196f1d04",
+    "lab_active": false,
+    "standing_brief_bytes": 2139,
+    "request_contract_sha256": "d0bd430a47340095209a5c5a1c39117e659153138c63b4b1a31d6c18beb940b0",
+    "new_source_links_verified": true,
+    "history_visible": true
+  },
+  "deployed_source_sha256": {
+    "GitHub.gs": "e75482cad87bf1b9a64869cc923ffc5fb5d066805e79011aa08364b3fc7c41e3",
+    "Automatic.gs": "08ad04ab0698edece9f7b74ce2e6ef21f2ecd5415217aaa2debf5bd2758e3147",
+    "PromptLab.gs": "06316ae073e65dcab029a2a13e0b8fd00e5d68c4c72614f391d3a1fd98227bb8",
+    "PromptLabPage.html": "fd6fda142f25cc526375d60676f3b6c06f76e7f01b2682e0a1c1ecc7378a9395"
+  },
+  "live_migration_steps_completed": [
+    "Inspect live scheduler; resolve any reserved job before changing its source pin. Preserve receipts, original cutoff and six-minute interval.",
+    "Commit and publish the restored project and eight workflow path changes together; keep build outputs and unrelated user files out.",
+    "Update the four canonical Apps Script files and existing owner-only web app deployment. Updated workflow hashes must match the published workflows.",
+    "When idle, run startContinuousEmail to verify the new source and refresh its pin. Preserve prior processing and Lab state.",
+    "Check live state before claiming service restored. No new model request or board upload is needed for the path migration."
+  ],
+  "limitations": [
+    "No fresh email/model request, firmware publication or board installation was triggered for this configuration migration. Last authenticated installation remains historical evidence.",
+    "Post-activation evidence is local and uncommitted to avoid moving main after refreshing the source pin."
+  ]
 }
