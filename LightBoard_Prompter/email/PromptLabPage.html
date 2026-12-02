@@ -124,6 +124,7 @@
     const fields = ['title','prompt','brief'];
     let data = null, defaultBrief = '', selectedId = null, pendingRequest = null, sending = false, retrying = false, workflow = null;
     const reviews = new Map();
+    let retryNotice = null;
     const errors = {
       LB_AUTO_PROCESSING_PAUSED: 'Processing is paused. Inspect the current workflow failure before sending another experiment.',
       LB_AUTO_EXPERIMENT_PENDING: 'An experiment is still waiting or running. Let it finish before sending another or resuming emails.',
@@ -233,8 +234,11 @@
         $('recovery').classList.toggle('hidden',next.processingActive||!next.activeRunUrl);
         const current=pending(), selected=next.experiments.find(e=>e.id===selectedId), run=(selected&&selected.runUrl)||(current&&current.runUrl)||next.activeRunUrl;
         $('run').classList.toggle('hidden',!run);if(run)$('run').href=run;
-        if(!sending){
-          if(!next.processingActive)status('Processing is paused. Open the build log to inspect the held job.',true);
+        if(!sending&&!retrying){
+          if(retryNotice&&((!next.activeJobId&&next.processingActive)||next.activeJobId===retryNotice.jobId))status(retryNotice.message,retryNotice.failed);
+          else if(!next.processingActive){retryNotice=null;status(next.retryTarget?'The job stopped. For a Gemini 503, click Retry after 503 above.':'Processing is paused. Open the build log to inspect the held job.',true);}
+          else if(next.status==='retry_queued')status('One retry is queued. Waiting for the email scheduler to start a fresh GitHub run.');
+          else if(next.activeJobId){retryNotice=null;status(next.activeRunUrl?'The email workflow is queued or running. Open build progress to follow it.':'The email is reserved. Waiting for GitHub to start the workflow.');}
           else if(current){status(next.nextBuildAfter?'Experiment saved. Next build can start after '+new Date(next.nextBuildAfter).toLocaleTimeString()+'.':current.status==='waiting'?'Experiment saved. Waiting for the workflow to start.':'Experiment in progress: '+current.status.replaceAll('_',' ')+'.');}
           else if(next.labActive&&selected&&selected.status==='published')status(selected.deviceConfirmed?'Installed. The board confirmed a healthy boot with this firmware hash.':'Published · awaiting board confirmation. Delivery can take a few minutes.');
           else status(next.labActive?'Ready for another experiment on the Lightboard.':'Ready. Sending an experiment will hold new email jobs.');
@@ -275,7 +279,7 @@
         if(!['retry_queued','retry_already_queued'].includes(result.status))throw new Error('No retry was confirmed. Refresh and check the workflow.');
         message=result.status==='retry_already_queued'?'This retry is already queued. No additional attempt was created.':'One retry is queued. Open Build progress to follow the new run; GitHub may take time to assign a runner.';
       }catch(e){message=e.message;failed=true;}
-      finally{retrying=false;await refresh();status(message,failed);}
+      finally{retryNotice={jobId:target.jobId,message,failed};retrying=false;await refresh();status(message,failed);}
     };
     $('default').onclick=()=>{$('brief').value=defaultBrief;showRequest();};
     $('new').onclick=()=>{selectedId=null;$('title').value='';$('prompt').value='';$('brief').value=defaultBrief;$('notes').value='';$('selectedInfo').textContent='Select a submitted experiment to record observations.';showRequest();showReview();renderHistory();};

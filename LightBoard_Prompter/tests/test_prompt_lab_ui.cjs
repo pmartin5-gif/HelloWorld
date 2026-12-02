@@ -127,3 +127,16 @@ test('503 retry reports a held or busy result without claiming that an attempt w
     assert.equal(h.elements.get('status').classList.error, true);
   }
 });
+
+test('periodic refresh preserves retry errors and queued acknowledgments until a new job starts', async () => {
+  const h=ui();
+  await h.run(`rpc=async()=>data;data.activeJobId='old';data.processingActive=false;
+    retryNotice={jobId:'old',message:'GitHub connection failed. Try again.',failed:true};refresh();`);
+  assert.match(h.elements.get('status').textContent,/GitHub connection failed/);
+  await h.run(`data.activeJobId=null;data.processingActive=true;data.status='retry_queued';
+    retryNotice={jobId:'old',message:'One retry is queued.',failed:false};refresh();`);
+  assert.equal(h.elements.get('status').textContent,'One retry is queued.');
+  await h.run(`data.activeJobId='new';data.activeRunUrl='https://example.test/run';refresh();`);
+  assert.match(h.elements.get('status').textContent,/queued or running/);
+  assert.equal(h.run('retryNotice'),null);
+});
