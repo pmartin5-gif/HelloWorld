@@ -43,7 +43,7 @@ function lblContract_(snapshot, commit) {
   const text = Utilities.newBlob(Utilities.base64Decode(file.content.replace(/\s/g, ''))).getDataAsString('UTF-8');
   const contract = JSON.parse(text);
   lbaRequire_(contract.method === 'POST' && contract.url ===
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent' &&
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent' &&
     contract.body.contents[0].parts[0].text === '{{submitted_prompt}}' &&
     JSON.stringify(contract.headers) === JSON.stringify({'Content-Type': 'application/json'}), 'REQUEST_CONTRACT');
   return {contract, sha256: lbHash(text), sourceCommit: commit, projectPath: 'LightBoard_Prompter'};

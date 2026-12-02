@@ -14,7 +14,7 @@ The established email interface is a plain-text creative prompt to a specific em
 4. Publication checks image size, hashes, and release readbacks before updating the feed.
 5. An eligible board downloads and installs the firmware, checks boot health, and sends an authenticated installation report. A successful build or publication alone is not installation confirmation.
 
-The saved default uses `gemini-4-hydrogen`, high thinking, and a 65,536 output-token limit. The recorded policy uses one request per attempt, with no automatic model fallback, retry, or creative repair loop. See the current handoff for the exact owner decisions.
+The saved default uses `gemini-3.8-flash`, high thinking, and a 65,536 output-token limit. The recorded policy uses one request per attempt, with no automatic model fallback, retry, or creative repair loop. See the current handoff for the exact owner decisions.
 
 ## Folder guide
 

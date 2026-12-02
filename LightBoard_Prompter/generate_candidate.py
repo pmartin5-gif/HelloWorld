@@ -13,7 +13,7 @@ import time
 import urllib.error
 import urllib.request
 
-MODEL = "gemini-4-hydrogen"
+MODEL = "gemini-3.8-flash"
 MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 MAX_CANDIDATE_BYTES = 1024 * 1024
 REQUEST_TIMEOUT_SECONDS = 600

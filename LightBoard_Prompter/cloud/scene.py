@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import re
 
-# Keep historical saved responses rebuildable; new requests use Hydrogen only.
-GENERATION_MODELS = frozenset({"gemini-3.5-flash-lite", "gemini-4-hydrogen"})
+# Keep historical saved responses rebuildable; new requests use Flash only.
+GENERATION_MODELS = frozenset({"gemini-3.5-flash-lite", "gemini-4-hydrogen", "gemini-3.8-flash"})
 MAX_CANDIDATE_BYTES = 1024 * 1024
 
 
