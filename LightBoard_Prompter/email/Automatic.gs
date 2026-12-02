@@ -1,6 +1,6 @@
 /** Automatic email intake. Independent of the historical saved-scene queue. */
 const LBAUTO = Object.freeze({key: 'LB_EMAIL_PILOT', handler: 'emailPilotTick',
-  completedPrefix: 'LB_EMAIL_PUBLISHED_', deliveryIntervalMs: 6 * 60 * 1000,
+  completedPrefix: 'LB_EMAIL_PUBLISHED_', deliveryIntervalMs: 2 * 60 * 1000,
   rejectedPrefix: 'LB_EMAIL_REJECTED_',
   labVersion: 1, labPrefix: 'LB_LAB_RECEIPT_',
   workflow: 'lightboard-email-pilot.yml', workflowPath: '.github/workflows/lightboard-email-pilot.yml',

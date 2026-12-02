@@ -102,7 +102,7 @@ Each new experiment retains its request template, definition SHA-256 and source 
 
 Other entry points are disclosed in the interface: [test_gemini_api.py](../test_gemini_api.py) sends the fixed API diagnostic (512 output tokens, explicitly selected model/thinking) or performs a metadata GET; [check_api_connection.py](../check_api_connection.py) checks connectivity without generation. [modelVerification.md](../modelVerification.md) links the archived manual prompts, correction feedback, outputs and desktop preview/compilation reviews. Those historical methods are not active automatic gates.
 
-One experiment may be pending at a time. The existing six-minute interval after publication is retained. Holding/testing mode is not a device acknowledgment. The powered ESP32 needs Wi-Fi; Arduino IDE and the Mac are not required during normal cloud-to-board delivery. Never Upload the visible bootstrap sketch to test an experiment.
+One experiment may be pending at a time. The two-minute interval after the controller detects successful publication also applies to experiments. Holding/testing mode is not a device acknowledgment. The powered ESP32 needs Wi-Fi; Arduino IDE and the Mac are not required during normal cloud-to-board delivery. Never Upload the visible bootstrap sketch to test an experiment.
 
 ## Boundaries
 

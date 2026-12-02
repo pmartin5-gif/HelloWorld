@@ -22,7 +22,7 @@ The same existing Gemini free-project key is reused with billing disabled. Each 
 
 ## When more emails arrive
 
-New email receipts are recorded while an earlier build runs. The oldest unhandled eligible receipt starts next, with only one build dispatched at a time. After each successful publication, the timer stays active and waits **six minutes before starting another build** to allow for feed propagation/download/boot. Emails sent during that interval wait automatically. A durable publication marker prevents that same email from generating again if a timer repeats or a status update is interrupted. Original receipts and the historical saved-heart queue remain unchanged.
+New email receipts are recorded while an earlier build runs. The oldest unhandled eligible receipt starts next, with only one build dispatched at a time. After the controller detects each successful publication, the timer stays active and waits **two minutes before starting another build** to allow for feed propagation/download/boot. This interval does not wait for board installation confirmation. Emails sent during that interval wait automatically. A durable publication marker prevents that same email from generating again if a timer repeats or a status update is interrupted. Original receipts and the historical saved-heart queue remain unchanged.
 
 This delivery interval is not a report from the board. Device reporting is deferred, so an offline board may miss an intermediate image if later images are published before it reconnects. Compilation and existing code/TLS/image-size/hash/slot checks remain essential stages. There is no full test suite, visual preview or artwork assessment per prompt.
 

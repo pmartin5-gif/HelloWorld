@@ -102,10 +102,11 @@ test('two new emails publish serially; repeated starts and ticks never resend; t
   assert.equal(h.state().status, 'delivery_interval'); assert.equal(h.state().active, true);
   assert.ok(h.data['LB_EMAIL_PUBLISHED_lb-123456789abc-first']);
   c.emailPilotTick(); assert.equal(h.posts, 1);
-  h.advance(6 * 60 * 1000); c.emailPilotTick(); assert.equal(h.posts, 2);
+  h.advance(2 * 60 * 1000 - 1); c.emailPilotTick(); assert.equal(h.posts, 1);
+  h.advance(1); c.emailPilotTick(); assert.equal(h.posts, 2);
   assert.equal(h.state().jobId, 'lb-123456789abc-second');
   c.emailPilotTick(); assert.equal(h.state().active, true); assert.equal(h.timers, 1);
-  h.advance(6 * 60 * 1000); c.emailPilotTick(); assert.equal(h.posts, 2);
+  h.advance(2 * 60 * 1000); c.emailPilotTick(); assert.equal(h.posts, 2);
   assert.equal(h.state().status, 'waiting_for_new_email'); assert.equal(h.data.LB_QUEUE_JOB_old, 'untouched');
   const receipt = JSON.parse(h.data['LB_EMAIL_PUBLISHED_lb-123456789abc-second']);
   assert.equal(receipt.result.deviceConfirmed, false);
@@ -116,7 +117,7 @@ test('interruption after completion marker resumes without another POST or exten
   h.finish(); h.crashNextMarker(); c.emailPilotTick();
   const completedMs = JSON.parse(h.data['LB_EMAIL_PUBLISHED_lb-123456789abc-first']).publishedMs;
   assert.ok(h.state().dispatchId); h.advance(60000); c.emailPilotTick();
-  assert.equal(h.state().notBeforeMs, completedMs + 6 * 60 * 1000);
+  assert.equal(h.state().notBeforeMs, completedMs + 2 * 60 * 1000);
   assert.equal(h.state().dispatchId, undefined); assert.equal(h.posts, 1);
 });
 
@@ -206,7 +207,7 @@ test('lab holds email jobs, sends exact edited brief through same reservation, t
   assert.equal(h.state().briefSha256, hash('```text\n'+labInput.brief+'\n```\n'));
   assert.equal(c.resumeEmailFromLab().reason, 'LB_AUTO_EXPERIMENT_PENDING');
   h.finish(); c.emailPilotTick(); assert.equal(c.getPromptLab(false).experiments[0].status, 'published');
-  h.advance(6*60*1000); c.emailPilotTick(); assert.equal(h.posts, 1); // Email is held in testing mode.
+  h.advance(2*60*1000); c.emailPilotTick(); assert.equal(h.posts, 1); // Email is held in testing mode.
   assert.equal(c.resumeEmailFromLab().labActive, false);
   c.emailPilotTick(); assert.equal(h.posts, 2); assert.equal(h.state().jobId, 'lb-123456789abc-email');
   assert.equal(h.payloads[1].inputs.generation_brief, undefined);
