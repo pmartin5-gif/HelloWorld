@@ -178,9 +178,7 @@ function lbaPoll_(store, snapshot, state) {
   let run;
   if (state.runId) run = lbaRun_(lbghGet_(snapshot, '/actions/runs/' + state.runId), state);
   else {
-    const data = lbghGet_(snapshot,
-      '/actions/runs?event=workflow_dispatch&branch=main&per_page=100&created=' +
-      encodeURIComponent('>=' + new Date(state.dispatchMs - 300000).toISOString().replace(/\.\d{3}Z$/, 'Z')));
+    const data = lbghGet_(snapshot, '/actions/runs?per_page=100');
     lbaRequire_(Array.isArray(data.workflow_runs), 'RUN');
     const matches = data.workflow_runs.filter(r =>
       r.display_title === 'Lightboard email ' + state.jobId + ' ' + state.dispatchId);
