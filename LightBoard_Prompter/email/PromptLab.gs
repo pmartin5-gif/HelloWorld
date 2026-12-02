@@ -91,7 +91,13 @@ function getPromptLab(includeBrief) {
   return lbaLocked_((store, snapshot) => {
     lblOwner_(store);
     if (typeof lbdrRefresh_ === 'function') lbdrRefresh_(store, snapshot);
-    const state = lbaState_(snapshot);
+    let state = lbaState_(snapshot);
+    // Refresh the reserved run before deciding whether recovery is available.
+    // Polling reconciles evidence only; it never dispatches another generation.
+    if (state && state.dispatchId) {
+      lbaPoll_(store, snapshot, state);
+      state = lbaState_(snapshot);
+    }
     const mode = JSON.parse(snapshot[LBLAB.settings] || '{"active":false}');
     return {labActive: mode.active === true, processingActive: !!(state && state.active),
       delivery: typeof lbdrDelivery_ === 'function' ? lbdrDelivery_(snapshot, state && state.lastPublished && state.lastPublished.jobId) : null,

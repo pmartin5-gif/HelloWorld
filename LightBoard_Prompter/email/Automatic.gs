@@ -175,22 +175,23 @@ function lbaRun_(run, state) {
   return run;
 }
 function lbaPoll_(store, snapshot, state) {
-  if (Date.now() - state.dispatchMs > 30 * 60 * 1000) {
-    state.active = false; state.status = 'review_required_no_redispatch';
-    lbaSave_(store, snapshot, state); lbaRemoveTriggers_();
-    return lbaReport_(state);
-  }
   let run;
   if (state.runId) run = lbaRun_(lbghGet_(snapshot, '/actions/runs/' + state.runId), state);
   else {
-    const data = lbghGet_(snapshot, '/actions/workflows/' + LBAUTO.workflow +
-      '/runs?event=workflow_dispatch&branch=main&per_page=100&created=' +
+    const data = lbghGet_(snapshot,
+      '/actions/runs?event=workflow_dispatch&branch=main&per_page=100&created=' +
       encodeURIComponent('>=' + new Date(state.dispatchMs - 300000).toISOString().replace(/\.\d{3}Z$/, 'Z')));
     lbaRequire_(Array.isArray(data.workflow_runs), 'RUN');
     const matches = data.workflow_runs.filter(r =>
       r.display_title === 'Lightboard email ' + state.jobId + ' ' + state.dispatchId);
     lbaRequire_(matches.length <= 1, 'RUN');
     if (matches.length) run = lbaRun_(matches[0], state);
+  }
+  if ((!run || run.status !== 'completed') && Date.now() - state.dispatchMs > 30 * 60 * 1000) {
+    if (run) state.runId = String(run.id);
+    state.active = false; state.status = 'review_required_no_redispatch';
+    lbaSave_(store, snapshot, state); lbaRemoveTriggers_();
+    return lbaReport_(state);
   }
   if (run) {
     state.runId = String(run.id);

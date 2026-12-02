@@ -304,6 +304,21 @@ function failed503(isLab = false) {
   return {...h, context: c, original, failure, state: h.state, get posts() {return h.posts;}};
 }
 
+test('opening Lab discovers a completed failure even after timeout, exposing retry without another dispatch', () => {
+  const h = harness(), c = h.context;
+  c.startContinuousEmail(); h.receipt('first'); h.advance(1000); c.emailPilotTick();
+  assert.equal(h.state().runId, undefined);
+  h.finish('failure'); h.advance(31 * 60 * 1000);
+  const get = c.lbghGet_, paths = [];
+  c.lbghGet_ = (snapshot, path) => {paths.push(path); return get(snapshot, path);};
+  const view = c.getPromptLab(false);
+  assert.equal(view.processingActive, false);
+  assert.equal(view.retryTarget.runId, '101');
+  assert.equal(view.status, 'workflow_failure');
+  assert.ok(paths.some(p => p.startsWith('/actions/runs?')));
+  assert.equal(h.posts, 1);
+});
+
 test('one-click 503 retry preserves history, cutoff, spacing and settings, and duplicate clicks never create another attempt', () => {
   const h = failed503(), c = h.context, {jobId, runId} = h.original;
   const receipt = h.data.LB_MSG_first;
