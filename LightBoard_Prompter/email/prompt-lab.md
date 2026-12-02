@@ -1,5 +1,11 @@
 # Prompt experiments on the actual Lightboard
 
+## Manually retrying a Gemini 503
+
+In the private Prompt Lab, use **Retry after 503** under Board use after a failed workflow stops. One click verifies the original run and its HTTP 503 generation log, records the failure, and queues one fresh generation with the same prompt, instructions and request settings. It works for normal emails and Lab experiments. Duplicate clicks or a lost reply reuse the same retry. Open **Build progress** to follow the fresh run; GitHub may queue it while waiting for a runner.
+
+The control stays disabled while work is active. A queued/running GitHub rerun, a different error, changed generation settings, or uncertain publication prevents recovery. Completed GitHub reruns that skipped all work do not prevent recovery. Do not use GitHub's **Re-run jobs**: Lightboard workflows deliberately accept only attempt 1. **Continue after rejected build** remains for validation/compilation failures and does not retry them. Each new 503 requires another explicit click; no automatic retries or paid fallback were added.
+
 **Owner decision December 2 — evaluate Flash:** New default generation requests use `gemini-3.8-flash`, high thinking and a 65,536 output-token limit. The existing standing brief, functionality checks and single-request policy are preserved. Earlier Hydrogen and Flash-Lite records retain their original provenance. See RESUME.md for live activation and the latest attempt's result; the checkpoints below are historical.
 
 **Normal email processing restored November29 (~22:37Z):** Existing Resume email processing used once after all experiments finished. Live UI confirmed Email processing and Emails run normally. The scheduler remains active with source36665f4 and the ownerselected2,139-byte standard brief. Earlier testing-mode/emailhold notes are historical;503handling unchanged.

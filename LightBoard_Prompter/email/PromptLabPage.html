@@ -48,6 +48,8 @@
           <button id="connectReporting" type="button">Connect reporting</button>
         </details>
         <button id="resume" type="button" class="hidden">Resume email processing</button>
+        <button id="retry503" type="button" disabled>Retry after 503</button>
+        <p class="small muted" id="retryHelp">Available after a job stops with a Gemini 503. Checks the failure, then queues one fresh attempt with the same prompt and settings.</p>
       </section>
       <section class="panel" aria-labelledby="historyTitle">
         <div class="row"><h2 id="historyTitle">Experiments</h2><button id="new" type="button">New</button></div>
@@ -120,7 +122,7 @@
   <script>
     const $ = id => document.getElementById(id);
     const fields = ['title','prompt','brief'];
-    let data = null, defaultBrief = '', selectedId = null, pendingRequest = null, sending = false, workflow = null;
+    let data = null, defaultBrief = '', selectedId = null, pendingRequest = null, sending = false, retrying = false, workflow = null;
     const reviews = new Map();
     const errors = {
       LB_AUTO_PROCESSING_PAUSED: 'Processing is paused. Inspect the current workflow failure before sending another experiment.',
@@ -131,6 +133,10 @@
       LB_GH_SOURCE: 'The repository changed. Refresh the source connection when the current job is finished.',
       LB_GH_QUOTA: 'GitHub has reached a service limit. Wait for it to reset; no new generation was requested.',
       LB_AUTO_PUBLICATION_UNCERTAIN: 'This failure may involve publication. Inspect the build log before continuing; the held job has not been released.',
+      LB_AUTO_RETRY_TARGET: 'The held job changed or is still active. Refresh the page and check the current build log.',
+      LB_AUTO_RETRY_NOT_503: 'This job did not stop with a confirmed Gemini 503. Check its build log; no retry was queued.',
+      LB_AUTO_RETRY_RUN_ACTIVE: 'A GitHub run or rerun is still queued or running. Let it finish before retrying here.',
+      LB_AUTO_RETRY_SETTINGS_CHANGED: 'The generation settings or standing instructions changed. No retry was queued.',
       LB_AUTO_REPORT_CONFIG: 'Enter the reporting service URL and its private 64-character key.',
       LB_AUTO_REPORT_CONNECTION: 'Reporting authentication failed. Check the service URL and key.',
       LB_AUTO_REQUEST_CONTRACT: 'The complete request definition is unavailable or changed. Refresh the lab after its source connection is updated.'
@@ -143,6 +149,7 @@
         }
         const runner = google.script.run.withSuccessHandler(result => {
           if (result && result.reason) reject(new Error(errors[result.reason] || result.reason));
+          else if (result && result.status === 'busy') reject(new Error('The controller is busy. Wait a moment and try again.'));
           else resolve(result);
         }).withFailureHandler(() => reject(new Error('The connection did not complete. Your pending send is preserved; retrying uses the same experiment ID.')));
         runner[name](...args);
@@ -186,6 +193,7 @@
         new TextEncoder().encode($('prompt').value.trim()).length<=2000;
       $('send').disabled=!canSend;$('default').disabled=!defaultBrief;$('resume').disabled=!!pending()||sending;
       $('saveNote').disabled=!selectedId;$('export').disabled=!selectedId;
+      $('retry503').disabled=retrying||sending||!(data&&data.retryTarget);
     }
     function selectExperiment(e) {
       selectedId=e.id;fields.forEach(k=>$(k).value=e[k]||'');$('notes').value=e.note||'';
@@ -215,7 +223,8 @@
         if(initial){defaultBrief=next.defaultBrief||'';let draft=null;try{draft=JSON.parse(localStorage.getItem('lightboard-lab-draft')||'null');pendingRequest=JSON.parse(localStorage.getItem('lightboard-lab-pending')||'null');}catch(_){}
           if(draft)fields.forEach(k=>$(k).value=draft[k]||'');if(!$('brief').value)$('brief').value=defaultBrief;showRequest();}
         $('mode').textContent=next.labActive?'Testing on the Lightboard':'Email processing';
-        $('modeHelp').textContent=next.labActive?'Incoming emails wait while you compare experiments. Resume them when finished.':'Emails run normally. Sending an experiment holds new email jobs.';
+        $('modeHelp').textContent=!next.processingActive?'Processing is paused. Check the held workflow below.':next.labActive?'Incoming emails wait while you compare experiments. Resume them when finished.':'Emails run normally. Sending an experiment holds new email jobs.';
+        $('retryHelp').textContent=next.retryTarget?'If this job failed with a Gemini 503, click Retry after 503. The failure is checked before one fresh attempt is queued.':next.activeRunUrl?'A job is reserved, queued or running. Retry becomes available after it stops.':'Available after a job stops with a Gemini 503. Each retry makes one new generation request.';
         const delivery=next.delivery;
         $('reportSetup').classList.toggle('hidden',!!(delivery&&delivery.reportingConfigured));
         $('delivery').textContent=!delivery||!delivery.reportingConfigured?'Board reporting is not configured.':delivery.deviceConfirmed?'Installed · healthy boot confirmed '+new Date(delivery.installedAt).toLocaleTimeString():delivery.status==='published_awaiting_device'?'Published · awaiting board confirmation.':'No published image awaiting confirmation.';
@@ -257,6 +266,17 @@
     };
     $('resume').onclick=async()=>{try{await rpc('resumeEmailFromLab');await refresh();}catch(e){status(e.message,true);}};
     $('continue').onclick=async()=>{try{await rpc('continueAfterRejectedBuild');await refresh();}catch(e){status(e.message,true);}};
+    $('retry503').onclick=async()=>{
+      if(retrying||!data||!data.retryTarget)return;
+      const target={...data.retryTarget};retrying=true;updateControls();
+      status('Checking the failed request before queuing one retry…');
+      let message,failed=false;
+      try{const result=await rpc('retryFailedGeneration',target.jobId,target.runId);
+        if(!['retry_queued','retry_already_queued'].includes(result.status))throw new Error('No retry was confirmed. Refresh and check the workflow.');
+        message=result.status==='retry_already_queued'?'This retry is already queued. No additional attempt was created.':'One retry is queued. Open Build progress to follow the new run; GitHub may take time to assign a runner.';
+      }catch(e){message=e.message;failed=true;}
+      finally{retrying=false;await refresh();status(message,failed);}
+    };
     $('default').onclick=()=>{$('brief').value=defaultBrief;showRequest();};
     $('new').onclick=()=>{selectedId=null;$('title').value='';$('prompt').value='';$('brief').value=defaultBrief;$('notes').value='';$('selectedInfo').textContent='Select a submitted experiment to record observations.';showRequest();showReview();renderHistory();};
     $('reviewResults').onclick=async()=>{const id=selectedId;if(!id)return;$('reviewResults').disabled=true;

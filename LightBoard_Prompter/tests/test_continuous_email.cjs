@@ -69,6 +69,8 @@ function harness() {
       if (path === '/commits/main') return {sha: commit};
       if (path.startsWith('/contents/') && path.includes('/gemini-request.json?ref='))
         return {encoding: 'base64', content: Buffer.from(contractText).toString('base64')};
+      if (path.startsWith('/contents/') && path.includes('/generationBrief.md?ref='))
+        return {encoding: 'base64', content: readFileSync(join(__dirname, '../generationBrief.md')).toString('base64')};
       if (path.includes('/jobs?')) return {total_count: 1, jobs: [{id: 200, run_id: run().id,
         name: 'email-to-panel', conclusion, steps: conclusion === 'failure' ? [
           {name: 'Validate animation code boundary', conclusion: 'failure'},
@@ -281,4 +283,137 @@ test('continuation cannot release a failed publication or invent absence of publ
   assert.equal(h.state().active, false); assert.ok(h.state().dispatchId);
   assert.equal(h.data['LB_EMAIL_REJECTED_lb-123456789abc-uncertain'], undefined);
   assert.equal(h.posts, 1);
+});
+
+function failed503(isLab = false) {
+  const h = harness(), c = h.context;
+  c.startContinuousEmail(); h.advance(1);
+  if (isLab) c.submitLabExperiment(labInput); else h.receipt('first');
+  h.advance(1000); c.emailPilotTick(); h.finish('failure'); c.emailPilotTick();
+  const original = {...h.state()}, get = c.lbghGet_;
+  const failure = {total_count: 1, jobs: [{id: 200, run_id: 101, name: 'email-to-panel', conclusion: 'failure', steps: [
+    {name: 'Generate one new animation with Gemini', number: 6, conclusion: 'failure'},
+    ...['Validate animation code boundary', 'Compile firmware and recovery',
+      'Publish firmware for automatic installation', 'Record email publication'].map(name => ({name, conclusion: 'skipped'}))
+  ]}]};
+  c.lbghGet_ = (snapshot, path) => path.includes('/jobs?') ? JSON.parse(JSON.stringify(failure)) : get(snapshot, path);
+  c.lbghStepLog_ = (snapshot, jobId, step, raw) => {
+    assert.equal(jobId, 200); assert.equal(step, 6); assert.equal(raw, true);
+    return '2026-11-26T22:00:00.0000000Z STOP: HTTP 503: High demand; no retry or paid fallback\n';
+  };
+  return {...h, context: c, original, failure, state: h.state, get posts() {return h.posts;}};
+}
+
+test('one-click 503 retry preserves history, cutoff, spacing and settings, and duplicate clicks never create another attempt', () => {
+  const h = failed503(), c = h.context, {jobId, runId} = h.original;
+  const receipt = h.data.LB_MSG_first;
+  const state = h.state(); state.notBeforeMs = Date.now() + 100000000000;
+  h.data.LB_EMAIL_PILOT = JSON.stringify(state);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.getPromptLab(false).retryTarget)), {jobId, runId});
+  const result = c.retryFailedGeneration(jobId, runId);
+  assert.equal(result.status, 'retry_queued');
+  assert.equal(h.state().startMs, h.original.startMs);
+  assert.equal(h.state().notBeforeMs, state.notBeforeMs);
+  assert.equal(h.data.LB_MSG_first, receipt);
+  assert.equal(h.state().active, true); assert.equal(h.state().dispatchId, undefined);
+  const rejected = JSON.parse(h.data['LB_EMAIL_REJECTED_' + jobId]);
+  assert.equal(rejected.httpStatus, 503); assert.equal(rejected.published, false);
+  assert.equal(c.retryFailedGeneration(jobId, runId).status, 'retry_already_queued');
+  assert.equal(h.posts, 1);
+  c.emailPilotTick(); assert.equal(h.posts, 1); // Preserve the existing delivery interval.
+  h.advance(state.notBeforeMs - Date.parse('2026-11-26T22:00:00Z'));
+  c.emailPilotTick(); c.emailPilotTick();
+  assert.equal(h.posts, 2); assert.equal(h.payloads[1].inputs.prompt, JSON.parse(receipt).job.prompt);
+  assert.equal(h.payloads[1].inputs.source_commit, commit);
+  // A delayed click still refers to the original failure, even after this retry fails.
+  c.emailPilotTick();
+  assert.equal(c.retryFailedGeneration(jobId, runId).status, 'retry_already_queued');
+  assert.equal(h.posts, 2);
+});
+
+test('503 retry deliberately refreshes source after a control-only deployment and keeps Lab inputs immutable', () => {
+  for (const isLab of [false, true]) {
+    const h = failed503(isLab), c = h.context, get = c.lbghGet_, next = 'b'.repeat(40);
+    c.lbghGet_ = (snapshot, path) => path === '/commits/main' ? {sha: next} : get(snapshot, path);
+    c.lbghCheckSource_ = (snapshot, target) => {assert.equal(target, next); return '7';};
+    c.lbghCheckFile_ = (snapshot, path, target, expected) => {
+      assert.equal(target, next);
+      assert.equal(hash(readFileSync(join(__dirname, '../..', path))), expected);
+    };
+    const result = c.retryFailedGeneration(h.original.jobId, h.original.runId);
+    assert.equal(result.status, 'retry_queued'); assert.equal(h.state().sourceCommit, next);
+    if (isLab) {
+      assert.equal(JSON.parse(h.data['LB_LAB_RECEIPT_' + h.original.jobId]).job.sourceCommit, commit);
+      assert.equal(JSON.parse(h.data['LB_LAB_RECEIPT_' + result.jobId]).job.sourceCommit, next);
+    }
+  }
+});
+
+test('503 retry preserves the exact Lab brief and request snapshot and keeps normal emails held', () => {
+  const h = failed503(true), c = h.context, {jobId, runId} = h.original;
+  const receipt = h.data['LB_LAB_RECEIPT_' + jobId];
+  const result = c.retryFailedGeneration(jobId, runId);
+  assert.equal(result.status, 'retry_queued');
+  assert.equal(h.data['LB_LAB_RECEIPT_' + jobId], receipt);
+  const retry = JSON.parse(h.data['LB_LAB_RECEIPT_' + result.jobId]).job;
+  assert.equal(retry.generationBrief, labInput.brief);
+  assert.equal(retry.requestContractSha256, hash(contractText));
+  assert.equal(JSON.parse(h.data.LB_PROMPT_LAB).active, true);
+  h.receipt('email'); c.emailPilotTick();
+  assert.equal(h.state().jobId, result.jobId);
+  assert.equal(h.payloads[1].inputs.generation_brief, labInput.brief);
+});
+
+test('503 retry refuses wrong/stale targets, active jobs, non-503 logs, missing steps and uncertain publication without releasing state', () => {
+  for (const problem of ['wrong_job', 'wrong_run', 'active', '429', 'candidate', 'missing_step', 'publication', 'prompt', 'settings']) {
+    const h = failed503(), c = h.context;
+    let {jobId, runId} = h.original;
+    if (problem === 'wrong_job') jobId += 'x';
+    if (problem === 'wrong_run') runId = '999';
+    if (problem === 'active') {const state = h.state(); state.active = true; h.data.LB_EMAIL_PILOT = JSON.stringify(state);}
+    if (problem === '429') c.lbghStepLog_ = () => 'STOP: HTTP 429: quota';
+    if (problem === 'candidate') c.lbghStepLog_ = () => 'STOP: HTTP 503: busy\nLIGHTBOARD_CANDIDATE_BEGIN';
+    if (problem === 'missing_step') h.failure.jobs[0].steps.pop();
+    if (problem === 'publication') h.failure.jobs[0].steps[3].conclusion = 'failure';
+    if (problem === 'prompt') {const r = JSON.parse(h.data.LB_MSG_first); r.job.prompt += ' changed'; h.data.LB_MSG_first = JSON.stringify(r);}
+    if (problem === 'settings') {const get = c.lbghGet_; let reads = 0;
+      c.lbghGet_ = (snapshot, path) => path.includes('/generationBrief.md?ref=') && ++reads === 2 ?
+        {encoding: 'base64', content: Buffer.from('```text\nChanged {{creative_prompt}}\n```').toString('base64')} : get(snapshot, path);}
+    const before = h.data.LB_EMAIL_PILOT;
+    assert.equal(c.retryFailedGeneration(jobId, runId).status, 'waiting_or_stopped', problem);
+    assert.equal(h.data.LB_EMAIL_PILOT, before, problem);
+    assert.equal(h.data.LB_MSG_retry101, undefined, problem); assert.equal(h.posts, 1);
+  }
+});
+
+test('503 retry checks original attempt after harmless GitHub reruns but refuses queued or running reruns', () => {
+  for (const status of ['queued', 'in_progress', 'completed']) {
+    const h = failed503(), c = h.context, get = c.lbghGet_;
+    c.lbghGet_ = (snapshot, path) => {
+      if (path === '/actions/runs/101/jobs?per_page=100') return {total_count: 1,
+        jobs: [{run_id: 101, name: 'email-to-panel', conclusion: 'skipped', steps: []}]};
+      const value = get(snapshot, path);
+      return path === '/actions/runs/101' ? {...value, run_attempt: 2, status, conclusion: status === 'completed' ? 'skipped' : null} : value;
+    };
+    const result = c.retryFailedGeneration(h.original.jobId, h.original.runId);
+    assert.equal(result.status, status === 'completed' ? 'retry_queued' : 'waiting_or_stopped');
+    if (status !== 'completed') {assert.equal(result.reason, 'LB_AUTO_RETRY_RUN_ACTIVE'); assert.ok(h.state().dispatchId);}
+    assert.equal(h.posts, 1);
+  }
+});
+
+test('503 recovery resumes after interruption at each durable write without losing the held job or duplicating a retry', () => {
+  for (const keyPart of ['LB_503_RETRY_', 'LB_EMAIL_REJECTED_', 'LB_MSG_retry', 'LB_EMAIL_PILOT']) {
+    const h = failed503(), c = h.context, set = c.lbSet;
+    let crash = true;
+    c.lbSet = (store, snapshot, key, value) => {
+      set(store, snapshot, key, value);
+      if (crash && key.startsWith(keyPart)) {crash = false; throw new Error('lost reply');}
+    };
+    c.retryFailedGeneration(h.original.jobId, h.original.runId);
+    assert.match(c.retryFailedGeneration(h.original.jobId, h.original.runId).status, /^retry_(?:queued|already_queued)$/);
+    assert.equal(h.state().active, true); assert.equal(h.state().dispatchId, undefined);
+    assert.equal(Object.keys(h.data).filter(k => k === 'LB_MSG_retry101').length, 1);
+    c.emailPilotTick(); c.emailPilotTick(); assert.equal(h.posts, 2);
+  }
 });

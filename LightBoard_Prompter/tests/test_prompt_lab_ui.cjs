@@ -15,7 +15,7 @@ function ui() {
   const sourceLinks = [{dataset: {source: 'cloud/scene.py'}}];
   for (const [, id] of html.matchAll(/id="([^"]+)"/g)) elements.set(id, {
     value: '', textContent: '', style: {}, disabled: false,
-    classList: {toggle() {}}, addEventListener() {}, replaceChildren() {}, append() {}
+    classList: {toggle(name, on) {this[name] = on;}}, addEventListener() {}, replaceChildren() {}, append() {}
   });
   const context = vm.createContext({window: {}, TextEncoder, console,
     document: {getElementById: id => elements.get(id), querySelectorAll: () => sourceLinks,
@@ -94,4 +94,36 @@ test('new experiments use standing instructions after viewing historical instruc
   assert.equal(h.run('data.experiments[0].brief'), 'Earlier artistic directions {{creative_prompt}}');
   assert.equal(JSON.parse(h.storage.get('lightboard-lab-draft')).brief,
     'Current technical requirements {{creative_prompt}}');
+});
+
+test('503 retry stays visible but disabled for queued work and binds one click to the displayed failure', async () => {
+  const h = ui();
+  h.run('updateControls()');
+  assert.equal(h.elements.get('retry503').disabled, true);
+  const calls = [];
+  let finish;
+  h.context.retryRpc = (name, ...args) => {calls.push([name, ...args]); return new Promise(resolve => {finish = resolve;});};
+  h.run(`data.retryTarget={jobId:'failed-email',runId:'101'};
+    rpc=retryRpc;refresh=async()=>{data.retryTarget=null;updateControls();};updateControls();`);
+  assert.equal(h.elements.get('retry503').disabled, false);
+  const pending = h.elements.get('retry503').onclick();
+  await h.elements.get('retry503').onclick();
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0], ['retryFailedGeneration', 'failed-email', '101']);
+  assert.equal(h.elements.get('retry503').disabled, true);
+  finish({status:'retry_queued'}); await pending;
+  assert.match(h.elements.get('status').textContent, /One retry is queued/);
+  assert.equal(h.elements.get('retry503').disabled, true);
+});
+
+test('503 retry reports a held or busy result without claiming that an attempt was queued', async () => {
+  for (const result of [{status:'busy'}, {status:'waiting_or_stopped',reason:'LB_AUTO_RETRY_RUN_ACTIVE'}]) {
+    const h = ui();
+    h.context.result = result;
+    await h.run(`data.retryTarget={jobId:'failed-email',runId:'101'};
+      rpc=async()=>{if(result.reason)throw new Error(errors[result.reason]);return result;};
+      refresh=async()=>{};$('retry503').onclick();`);
+    assert.doesNotMatch(h.elements.get('status').textContent, /^One retry is queued/);
+    assert.equal(h.elements.get('status').classList.error, true);
+  }
 });

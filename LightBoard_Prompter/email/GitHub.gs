@@ -214,7 +214,7 @@ function lbghFindRun_(snapshot, q, config, target = LBGH) {
   lbghRequire_(matches.length <= 1, 'RUN');
   return matches.length ? lbghRun_(matches[0], q, config, target) : null;
 }
-function lbghStepLog_(snapshot, jobId, stepNumber) {
+function lbghStepLog_(snapshot, jobId, stepNumber, rawText = false) {
   const path = '/repos/' + LBGH.repository + '/actions/jobs/' + jobId + '/steps/' + stepNumber + '/logs';
   let response = lbghApi_(snapshot, 'get', path);
   if (response.getResponseCode() === 302) {
@@ -226,6 +226,7 @@ function lbghStepLog_(snapshot, jobId, stepNumber) {
   lbghRequire_(response.getResponseCode() === 200, 'LOGS');
   const text = response.getContentText('UTF-8');
   lbghRequire_(lbBytes(text) <= LBGH.maxLogBytes, 'LOGS');
+  if (rawText) return text;
   const matches = text.split(/\r?\n/).map(line => line.match(
     /^(?:\d{4}-\d\d-\d\dT[0-9:.]+Z\s+)?LB_QUEUE_RESULT: (\{.*\})$/)).filter(Boolean);
   lbghRequire_(matches.length === 1, 'RESULT');
