@@ -3,24 +3,24 @@
   "build": {
     "attempt": "1",
     "commit_sha": "38a394367560d6744f18ab4a82f8cd9621ee9d67",
-    "run_id": "47439266250"
+    "run_id": "47671703898"
   },
   "channel": "ota-pilot",
   "current": {
-    "bytes": 1033968,
-    "release_tag": "lightboard-ota-47439266250-1",
-    "sha256": "572512d987af54d51ccace9b02c6d7b84db9b511ee1fdd0b5e6bb69fd330d94b",
-    "source_sha256": "b0ed35a8d42a22a925cb0c44518ca3d694702b4a43abcc89d3ea90198c92f44a",
-    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47439266250-1/firmware.bin",
-    "version": "ota-pilot-4e5c61b6ef441d288439d213"
+    "bytes": 1033552,
+    "release_tag": "lightboard-ota-47671703898-1",
+    "sha256": "0360565590f211b3c5249d773ff1200ae53c903daa6c43280f17696761b45c22",
+    "source_sha256": "9fbcc6ef2a247551e441eead71f96e3423e8352c52f0ff64747881646fcddd6a",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47671703898-1/firmware.bin",
+    "version": "ota-pilot-d47e600142ba18d0233264db"
   },
   "device": "esp32-32x32",
   "foundation_id": "55ca4166606e89f0a1bb9aad9140ca9f2feb54bc88e93792822fee9e2c0bb591",
   "fqbn": "esp32:esp32:esp32:UploadSpeed=921600,CPUFreq=240,FlashFreq=80,FlashMode=qio,FlashSize=4M,PartitionScheme=default,DebugLevel=none,PSRAM=disabled,LoopCore=1,EventsCore=1,EraseFlash=none,JTAGAdapter=default",
   "generation": {
     "model_request_in_this_run": true,
-    "response_sha256": "d16298c10959cd5670240b4769156608552816df11041c2502389fb561f4d751",
-    "run_id": "47439266250"
+    "response_sha256": "ed120fe376f5897266dd1e930199a3901d88e9a8588d281fd0491125fc43aade",
+    "run_id": "47671703898"
   },
   "legacy_delivery_test": {
     "build": {
@@ -68,12 +68,12 @@
   },
   "ota_enabled": true,
   "previous": {
-    "bytes": 1035936,
-    "release_tag": "lightboard-ota-47028487863-1",
-    "sha256": "d1ee9bfd210edec4b3346a61fbebfa6a2b9e1970c9b2bb5722a333d75f49b859",
-    "source_sha256": "6375d61f7ea91cbd1b2f512a9e0a2d4dd94c7280ae0b7acae39c66e61c63c0a4",
-    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47028487863-1/firmware.bin",
-    "version": "ota-pilot-d0cca10d3cb831db7a52b2c5"
+    "bytes": 1033968,
+    "release_tag": "lightboard-ota-47439266250-1",
+    "sha256": "572512d987af54d51ccace9b02c6d7b84db9b511ee1fdd0b5e6bb69fd330d94b",
+    "source_sha256": "b0ed35a8d42a22a925cb0c44518ca3d694702b4a43abcc89d3ea90198c92f44a",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47439266250-1/firmware.bin",
+    "version": "ota-pilot-4e5c61b6ef441d288439d213"
   },
   "published": true,
   "repository": "pmartin5-gif/HelloWorld",
@@ -87,10 +87,10 @@
   },
   "usb_recovery": {
     "bytes": 1031696,
-    "release_tag": "lightboard-ota-47439266250-1",
+    "release_tag": "lightboard-ota-47671703898-1",
     "sha256": "e6da4550d595884de679a5efb13cd640a12f26cae9637eae467e559d3a81a43b",
     "source_sha256": "74dd87bbec18694cc78024a76bc045c177ee4958bd8fe8f9bfa18f9975df7724",
-    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47439266250-1/recovery.bin",
+    "url": "https://github.com/pmartin5-gif/HelloWorld/releases/download/lightboard-ota-47671703898-1/recovery.bin",
     "version": "ota-pilot-9c27481dad3b8656b065a753"
   },
   "usb_recovery_scope": "Application only; preserve matching bootloader/partitions and IDE recovery source"
