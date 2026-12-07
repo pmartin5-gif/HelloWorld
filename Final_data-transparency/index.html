@@ -1704,11 +1704,12 @@ async function run(){
     ]){
       await pause(PAUSE.paraBlinkLater);   // after the previous paragraph
       await type(c.label, SPEED.body);
-      await pause(PAUSE.beat);
+      await pause(PAUSE.line);   // figure line timed like a quote (devlog 099)
       const figLine = line();   // figure and caption on one line (devlog 095)
       await typeMore(figLine, c.fig, SPEED.lead);
       await pause(PAUSE.beat);
-      await typeMore(figLine, ' – ' + c.figLabel, SPEED.body);
+      await typeMore(figLine, ' – ' + c.figLabel, SPEED.lead);
+      await pause(PAUSE.afterQuote);   // the long pause before the case's paragraph (devlog 100)
       await typeBody(c.body);
     }
   });
