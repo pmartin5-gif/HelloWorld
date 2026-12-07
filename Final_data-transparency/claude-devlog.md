@@ -1294,3 +1294,128 @@ A record of each instruction exchange. Newest entries at the bottom.
 - `README.md`: the sentence removed; Current status updated with a system map link; folder tree and reading list updated; new "Commit history" section (March prototype, pause, Nov 24, 25, 26, 29, 30).
 
 **Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 062 · Hand-edit file for round 1 of the narrative pass
+**Date:** 2026-12-06
+
+**Context:** Questions first (not logged as instructions): the user proposed hand-editing test profiles so Claude can learn the narrative flow from them and rework the engine. Claude suggested rounds (4–6 varied profiles, extract patterns, rebuild, regenerate, edit only what still reads wrong) rather than all 30 at once.
+
+**Instruction:** Create a document, formatted for Claude to read but with clear space for the user's hand edits, holding six profiles chosen by Claude to show a wide range. The user will edit each profile's whole output at once; Claude will identify the changes and map them onto the engine later.
+
+**Interpretations:**
+1. One new file, `tests/hand-edits-round1.md`, with v01, v18, v04, v21, v09 and v25 (23 rules, 9 conclusions). Per visitor: header with rules and conclusions fired; "Generated (reference)" with a rule tag on each paragraph; "Your version", pre-filled with an untagged copy; an optional Notes space. No engine changes, no test runs; working out patterns comes after the user returns the file.
+   - *Confirmed*, with the Notes section kept.
+
+**Confirmed intent:** As interpretation 1.
+
+**Executed:**
+- Created `tests/hand-edits-round1.md`, generated from the engine in `index.html` (same loading as `tests/run-personas.js`) using a one-off scratchpad script; the paragraph rule tags come from the engine's own `paragraphs[].ids`. Text matches `tests/results.md`.
+
+**Verdict:** Fulfilled. "Yes this is perfect thank you."
+
+---
+
+## 063 · Narrative pass added to "Next up"
+**Date:** 2026-12-06
+
+**Instruction:** Add the narrative-pass plan (rounds, starting with the six profiles) to "Next up" in `CLAUDE.md` (accepting Claude's optional suggestion after 062).
+
+**Interpretations:**
+1. Replace the "Next: the test phase" item with the narrative pass in rounds: round 1 (six visitors in `tests/hand-edits-round1.md`, waiting on the user's edits), round 2 (regenerate all 30, edit only what still reads wrong, cover every rule), round 3 if needed; carry over the cross-visitor repetition question as still open. Keep the opening/closing-sentences pass next, noting it can be folded into the rounds.
+   - *Confirmed.*
+
+**Confirmed intent:** As interpretation 1.
+
+**Executed:**
+- `CLAUDE.md` → "Next up": test-phase item replaced as above; note added to the opening/closing-sentences item.
+
+**Verdict:** Fulfilled. ("yes")
+
+---
+
+## 064 · Engine rebuilt from round 1 hand edits
+**Date:** 2026-12-06
+
+**Context:** Questions in between (not logged as instructions): data-privacy quotes, including recent ones; a quote attributed to Shoshana Zuboff that couldn't be traced ("The question is not whether the data will be misused…"), and verified Zuboff alternatives.
+
+**Instruction:** The user hand-edited the six visitors in `tests/hand-edits-round1.md` (Notes left empty) and asked Claude to look. Claude listed the patterns and questions; the user's answers became the instruction: remove the cut material from the engine, keeping a record in the repo; the one-consequence rule isn't universal ("safe trip" is for travelers); greetings at remarkable hours (after midnight "you're up late" / "having trouble sleeping?", 5–6 AM "early riser", nothing at 2 PM).
+
+**Interpretations:**
+1. Pattern summary: one profile per person (what we see → what it says about you → the most specific consequence); opening "Your local time is…"; location paragraph with provider ("– which means you're likely connected at home") and area income; "Your IP address places you"; bolder conclusions; a narrator with asides ("Nice rig.", "healthy recovery", "safe trip"). Questions on where cut material goes, the one-consequence rule, greetings, T2-J. Fact checks: v25 Akamai → "digital services professional" (wrong: Private Relay exits through Akamai), Acxiom named as privacy software (it was Avast), v01 "top 20%", v04 ICE "on data like this", typos.
+   - *Corrections:* as in the instruction; T2-J undecided pending more examples. Fact checks: drop the Akamai clause; Acxiom → Avast; "top 20%" is the user's own Census lookup; keep the ICE wording ("if language settings were ignored in these transactions I will eat my hat"); typos confirmed.
+2. Rebuild plan: archive file; removal table by rule (T1-31 and T1-32 home meanings, Orbitz, lending, battery, Oracle, Webloc, fraud scoring, Epsilon, T2-C extras; whole rules T1-06, T1-23, T1-29, T2-L, T2-M; fingerprint only for privacy-tool users); new structure and wording per the six edits; update `inference-map.md`; no test run. Questions: the top-20% rule, "Good morning" for everyone, removing the whole rules for all visitors, leaving uncovered rules for round 2.
+   - *Answers:* ZIP median vs. the national cutoff, "top 20%" only above it; "Good morning" 7–10 AM for everybody; yes; yes.
+
+**Confirmed intent:** Interpretation 2 with those answers.
+
+**Executed:**
+- `archive/removed-engine-copy.md` (new): every removed sentence by rule, with source notes.
+- `index.html` engine: changes as in `inference-map.md` Part 3c. Top-fifth cutoff $162,235 (ACS 2020–2024, B19080, US row, downloaded from the Census bulk files); it also replaces the ZIP-rank test for a high-income ZIP. "Poor area" uses the existing bottom-20%-of-ZIPs test. "Good morning" 7:00–9:59. Assembly: reflections and meanings always separate paragraphs; conclusions can lead, put a fact first, replace their facts, or place a lead separately (T2-F). T2-J no longer fires for hospitals (from the v09 edit). T2-J's area path no longer repeats the income.
+- `inference-map.md`: new Part 3c (overrides earlier parts), note on Part 3b.
+- Checked by running all 30 visitors in memory (no errors, no template leftovers); `tests/results.md` not regenerated. Fixed along the way: GPC alone no longer shows the fingerprint (v01); VPN wording kept in full outside the US (v05).
+- Differences from the user's edits reported: v04 gets the provider and income lines; v25 paragraph order; "Mac" not "MacBook".
+
+**Verdict:** Fulfilled. ("Yes.")
+
+---
+
+## 065 · Round 2 set up: results regenerated, hand-edit file, "Next up" updated
+**Date:** 2026-12-06
+
+**Instruction:** Update `CLAUDE.md`, regenerate `tests/results.md`, and create `tests/hand-edits-round2.md` in the same format as round 1 ("That was a good system").
+
+**Interpretations:**
+1. `CLAUDE.md`: round 1 marked done, round 2 in progress. Regenerate results with the runner, changing only its rule list so removed rules aren't flagged as never fired. Round 2 file: 14 visitors covering every rule and network type round 1 didn't (v15, v28, v29, v26, v02, v03, v12, v10, v07, v05, v13, v17, v11, v30), or all 24 not in round 1.
+   - *Confirmed* with 14; a final round will review all 30. Handling of removed rules left to Claude's judgment.
+
+**Confirmed intent:** As interpretation 1, plus the final round.
+
+**Executed:**
+- `tests/run-personas.js`: T1-06, T1-23, T1-29, T1-37, T2-L, T2-M dropped from the coverage list.
+- `tests/personas.json`: the same rules, and v09's T2-J, dropped from targets (15 lines; a first pass reformatted the whole file and was reverted).
+- `tests/results.md` regenerated: every rule fired, all targets hit.
+- `tests/hand-edits-round2.md` created (same generator as round 1).
+- `CLAUDE.md` → "Next up": round 1 ✓ (devlog 064), round 2 waiting on the user's edits, final round reviews all 30.
+
+**Verdict:** Fulfilled. ("Yes look good.")
+
+---
+
+## 066 · Engine rebuilt from round 2 hand edits
+**Date:** 2026-12-06
+
+**Instruction:** The user finished round 2 of the hand edits in `tests/hand-edits-round2.md`, with notes: time on its own line; no "work in education" for school networks (students); the low-vision conclusion is redundant; remove all behavioural data from the inference engine (tab, history, copying) but keep the collection for a different format; "Welcome to the US. We hope you enjoy it here" for travelers; the staff-directory sentence is "really, really good"; device alongside network information; location right under the time.
+
+**Interpretations:**
+1. Global: time alone with location under it; phone/tablet sentence opens the network paragraph; T1-27 and T1-28 out of the engine (recorder kept); "Trouble sleeping?" and no late-night meanings; fingerprint opener depends on T2-F; GPU "without asking" for high-end only. Per rule: T2-J not for schools; T2-E sentence dropped; T2-B "struggling financially"; T2-D "recent arrival" + ICE (said once), after the browser language; T1-11 Android-Spanish line out; T2-I sign-off; T2-C broker labels out; no Supreme Court clause; T2-N "You're on…"; T1-22 "sends its own kind of signal"; T1-19 out; corrections sentences added. To confirm: v15 notes vs. unchanged text; v07 is in Berlin, not a traveler; v30's unsourced claim; the Princeton line; paragraph limit; "security guard".
+   - *Answers:* follow the v15 notes (paragraphs given verbatim); build v30's claim ("not an unreasonable thing to assume"); keep Princeton; keep four sentences; "corrections officer". v07 unanswered; Claude went with its suggestion (line for travelers only) and said so.
+
+**Confirmed intent:** Interpretation 1 with those answers.
+
+**Executed:**
+- `index.html` engine: as in `inference-map.md` Part 3d. `inferLive` removed; the profile's live paragraph and its 3-second refresh removed from `renderProfile`. Fixed in passing: the late-night meanings weren't cut by the first edit.
+- `tests/run-personas.js`: no longer calls `inferLive`; T1-19, T1-27, T1-28 dropped from coverage. `tests/personas.json`: the same rules and v15's T2-J dropped from targets.
+- `archive/removed-engine-copy.md`: round 2 section. `inference-map.md`: Part 3d.
+- Page script syntax-checked; `tests/results.md` regenerated (every rule fired, all targets hit).
+- Differences from the edits reported: v12 keeps a four-sentence paragraph; v29's location now precedes the employer.
+- `CLAUDE.md` → "Next up": round 2 ✓ (after the verdict).
+
+**Verdict:** Fulfilled. ("Yes. Looks great.")
+
+---
+
+## 067 · Cross-visitor repetition marked resolved
+**Date:** 2026-12-06
+
+**Instruction:** Mark the "repetition across visitors" item in `CLAUDE.md` resolved if it feels resolved to Claude.
+
+**Interpretations:**
+1. Check repetition in the current `tests/results.md`, and mark the item resolved only if the check supports it. (The user delegated the judgment, so no separate confirmation step.)
+
+**Executed:**
+- Counted repeated sentences across the 30 profiles: no consequence sentence appears in more than 3 (ICE: Spanish speakers and recent arrivals; Avast: privacy-tool users; broker lists: tight budgets). The most repeated (4) are observations ("connected at home", the clock sentence).
+- `CLAUDE.md` → "Next up": item marked ✓ with that finding.
+
+**Verdict:** Delegated to Claude's judgment ("Mark it resolved if it feels resolved to you").

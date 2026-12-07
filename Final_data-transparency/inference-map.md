@@ -1,6 +1,6 @@
 # Inference Map
 
-**Status:** designed without new research (devlog 008), built into `index.html` (devlogs 010, 017, 018) and shown in the profile. Research folded in (devlog 026) from `research-plan.md` §9 (Passes A–D, source-checked in devlog 025). Finding IDs (A-01, B-18, C-05, M-03, R-07…) point there. Research items built in devlog 028; statuses brought up to date in devlog 031. Anything still marked **Planned** is designed and not yet built.
+**Status:** designed without new research (devlog 008), built into `index.html` (devlogs 010, 017, 018) and shown in the profile. Research folded in (devlog 026) from `research-plan.md` §9 (Passes A–D, source-checked in devlog 025). Finding IDs (A-01, B-18, C-05, M-03, R-07…) point there. Research items built in devlog 028; statuses brought up to date in devlog 031. Anything still marked **Planned** is designed and not yet built. **Parts 3c and 3d (devlogs 064, 066) override earlier parts where they disagree.**
 
 **Standards**
 - Reflect back what we *know* about the visitor. If something can't be inferred, say nothing. The exception is **conspicuous absence**: privacy tools that hide or fake data.
@@ -485,6 +485,8 @@ The threshold is counted in **independent evidence groups**, not individual rule
 
 ## Part 3b: Round 2 additions (devlog 058)
 
+*Most of these were removed in devlog 064 (Part 3c); kept here as a record. Still built: T1-32 mobile, hospital, military; T1-11 Android + Spanish; T2-B graded scores; T2-C non-Spanish labels; T2-E; T2-N.*
+
 From research round 2 (`research-plan.md` §11; candidates and the user's decisions). New sentences written at 7–9/10, existing meanings rewritten at 7–8/10 (`PRODUCT.md` → "Engine copy, in three steps"). All are "what this means" sentences. The per-rule cap of targeting sentences (item 10 below) is suspended until the closing sentences are chosen. "How few share your setup" (E3) and the CFPB list names (E1-12) were not built.
 
 | Attaches to | Adds | Fires for | Findings |
@@ -513,6 +515,66 @@ From research round 2 (`research-plan.md` §11; candidates and the user's decisi
 | T2-E | "Disabilities" and corrective-lens categories; FTC insurer warning ⚑ | low vision | E0-04 |
 | T2-F | Avast sold its privacy-software users' browsing ($16.5M) | hiding from trackers | E2-30 |
 | T2-N | Payday lead data flagged "In Military" | servicemember, tight budget | E1-16 |
+
+## Part 3c: Round 1 narrative pass (devlog 064)
+
+From the user's hand edits of six visitors (`tests/hand-edits-round1.md`). Removed copy is in `archive/removed-engine-copy.md`. Rules round 1 didn't cover keep their text until round 2, apart from the shared changes below.
+
+**Shape:** what we see, what it says about you (often in the same sentence, "…which means…"), then the consequence most specific to this person. Generic consequences are gone. What we see and what it means are always separate paragraphs.
+
+**Order:** time → location (IP place, home-type provider, area income) → clock mismatch → other network → device and software → language → the rest. Privacy-tool users get the tools right after the time.
+
+| Item | Now |
+|---|---|
+| Opening (T1-15, T1-16) | "Your local time is 8:15 PM. It's Wednesday." Midnight–1:59 "You're up late."; 2:00–4:59 "Having trouble sleeping?"; 5:00–6:59 "Early riser."; 7:00–9:59 "Good morning."; otherwise nothing. T1-16 keeps its meanings. |
+| T1-31 | "Your IP address places you…". No meanings. |
+| Area income | In the location paragraph: "The median household income in your area is $X a year." Bottom 20% of ZIPs adds "That's significantly below the national median, which means you live in a poor area." Replaces Part 4 item 9 (area data now shown in the location paragraph). |
+| T1-32 home | "Your current internet service provider is X – which means you're likely connected at home." No meanings. |
+| T1-32 hospital | "…a network administered by X – a hospital. You're either visiting, a member of staff, or a patient – in which case we wish you a healthy recovery." Meanings kept. No T2-J for hospitals. |
+| T1-32 public Wi-Fi | "…so you're most likely away from home" dropped. |
+| T1-34 | "Your clock is set to X, despite connecting from the Pacific Coast" (US zones named by region). No explanation or meanings. |
+| T1-04, T1-36 | "You're visiting this page on a Mac running an Apple M4 Max chip. Nice rig." ("Nice rig." also on a high-end graphics card, T1-03.) No Orbitz. |
+| T1-17 | "You have custom fonts installed from Adobe's Creative Cloud, which means you work in or adjacent to design." |
+| T1-13, T1-30 | Explanations dropped. |
+| T1-35 + T1-07 | One sentence: "You're visiting on an Android phone with 2 GB of memory, which is typical of lower-cost models." No lending study. |
+| T1-01, T1-02 | Reflection only (premium iPhone keeps its 2016 income sentence). |
+| T1-11 | Reflection only (Android + Spanish vendor line kept). Dropped when T2-I fires. |
+| T1-06, T1-23, T1-29, T1-37, T2-L, T2-M | Removed. DNT and GPC still count toward T2-F. |
+| T1-21 fingerprint | Only for privacy-tool users. A working canvas reads "But most significantly, web developers have discovered ways to circumvent privacy software like yours…", meaning "Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web." |
+| T1-20 | Meaning: "Data brokers can learn about you just because you use an ad blocker." + the one-third line. |
+| T1-33 | No fraud scoring. With T2-F: "Your connection is associated with X." |
+| T2-A | "You're likely in the top 20% of earners and have disposable income. Advertisers pay more to reach you." "Top 20%" when the ZIP median is at least $162,235, the lower limit of the top fifth of US household incomes (ACS 2020–2024, B19080); otherwise "You likely have disposable income." The same cutoff now defines a high-income ZIP. |
+| T2-B | With a low-income ZIP: "You may be an exception but your device says you're likely not." before the device. Lists kept ("households like yours"); Epsilon removed. |
+| T2-C | With a ZIP figure, the location paragraph says "82% of people in your ZIP code speak Spanish at home. So do you." Facts follow, browser first. Spanish meanings: the 93% line and ICE's $100 million (the page's ICE case card). |
+| T2-D | "Your browser's language is set for South Korea, and your phone (model SM-S921N) is not sold by US carriers." No Webloc. |
+| T2-I | "Clearly, you are traveling from South Korea. Hope you have a safe trip." Last in the profile. |
+| T2-F | Opens: "You're using an ad blocker and some type of privacy relay. It's blocking some data, but far from all of it." Meaning: "There are documented cases of privacy software providers, such as Avast, selling customer data themselves." |
+| T2-J area path | No longer repeats the area income. |
+
+## Part 3d: Round 2 narrative pass (devlog 066)
+
+From the user's hand edits of 14 more visitors (`tests/hand-edits-round2.md`). Removed copy is at the end of `archive/removed-engine-copy.md`.
+
+**Order:** time is always its own paragraph, with the location right under it; conclusions no longer absorb the time (T2-G, T2-H, T2-J). On a phone or tablet, the device sentence opens the network paragraph: "You're on an Android tablet. It's connected through…" (non-home networks only; desktops keep their own paragraph).
+
+| Item | Now |
+|---|---|
+| T1-27, T1-28 | Removed from the engine: behaviour is reflected back elsewhere on the page later. Recorder `B` and `S.histLen` still collect. |
+| T1-19 | Removed. |
+| T1-16 | "Trouble sleeping?" (2:00–4:59); no meanings. |
+| T1-03 | "Sites read your graphics hardware without asking" only for high-end cards. |
+| T1-11 | No Android + Spanish line. |
+| T1-21 | "But most significantly, web developers…" only after the privacy-tools paragraph (T2-F); otherwise "Web developers…". |
+| T1-22 | "Using privacy protections like these sends its own kind of signal." before the NSA sentence. |
+| T1-32 carriers | No Supreme Court clause. |
+| T1-32 corrections | Adds "You're likely a corrections officer, or have secured access to a tablet as a prisoner. You can be sure this information is being collected and relayed to interested parties." (the user's decision; no source checked) |
+| T2-B | Without a low-income ZIP: "…suggest you're struggling financially." |
+| T2-C | Other languages: no broker-label sentences (Princeton Review kept). The ICE sentence is said once: by T2-D when it fires for a recent arrival. |
+| T2-D | Not traveling: "…bought or set up outside the US, which suggests you are a recent arrival." Meaning: ICE's $100 million. Placed after the browser language. |
+| T2-E | No "likely have low vision" sentence; meanings kept. |
+| T2-I | "Clearly, you are traveling from X. Welcome to the US. We hope you enjoy it here." |
+| T2-J | Not for school networks (nor hospitals, Part 3c). |
+| T2-N | "You're on a military network, with a…" |
 
 ## Part 4: Assembly notes
 

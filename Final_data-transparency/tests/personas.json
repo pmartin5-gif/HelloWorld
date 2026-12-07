@@ -25,7 +25,7 @@
   "personas": [
     {
       "id": "v01", "name": "MacBook Pro M4 Max, Creative Cloud fonts, Comcast home in Palo Alto (high-income ZIP), GPC in California, from Google",
-      "targets": ["T1-04", "T1-17", "T1-23", "T1-29", "T1-31", "T1-32", "T1-36", "T2-A"],
+      "targets": ["T1-04", "T1-17", "T1-31", "T1-32", "T1-36", "T2-A"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
                "isWin": false, "isMac": true, "pxr": 2, "sw": 1728, "sh": 1117, "vw": 1512, "vh": 860, "tz": "America/Los_Angeles", "ref": "https://www.google.com/" },
@@ -37,7 +37,7 @@
     },
     {
       "id": "v02", "name": "Windows 11 gaming PC, RTX 4090, HDR monitor, Optimum home in Hoboken (high-income ZIP), GPC in New Jersey, Saturday night",
-      "targets": ["T1-03", "T1-05", "T1-23", "T1-31", "T1-32", "T2-A"],
+      "targets": ["T1-03", "T1-05", "T1-31", "T1-32", "T2-A"],
       "data": {
         "X": { "clientHints": { "platformVersion": "15.0.0" },
                "webgl": { "unmaskedRenderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 (0x00002684) Direct3D11 vs_5_0 ps_5_0, D3D11)" },
@@ -60,7 +60,7 @@
     },
     {
       "id": "v04", "name": "Windows 10 laptop, Spanish (US) first, Spanish keyboard and voice pack, Spectrum home in East Los Angeles (Spanish-speaking ZIP)",
-      "targets": ["T1-06", "T1-11", "T1-13", "T1-30", "T1-31", "T1-32", "T2-C", "T2-M"],
+      "targets": ["T1-11", "T1-13", "T1-30", "T1-31", "T1-32", "T2-C"],
       "data": {
         "S": { "lang": "es-US", "langs": ["es-US", "es", "en"], "tz": "America/Los_Angeles" },
         "X": { "clientHints": { "platformVersion": "10.0.0" }, "keyboardLayout": { "KeyQ": "q", "KeyY": "y", "KeyA": "a", "Semicolon": "ñ" },
@@ -80,7 +80,7 @@
     },
     {
       "id": "v06", "name": "Brave on a MacBook Air M2: randomized canvas and audio, ad blocker, GPC, Comcast home in Boulder (below-median ZIP), Colorado",
-      "targets": ["T1-04", "T1-20", "T1-21", "T1-23", "T1-31", "T1-32", "T1-36", "T2-F", "T2-L", "T2-M"],
+      "targets": ["T1-04", "T1-20", "T1-21", "T1-31", "T1-32", "T1-36", "T2-F"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36",
                "isWin": false, "isMac": true, "pxr": 2, "sw": 1470, "sh": 956, "vw": 1470, "vh": 830, "tz": "America/Denver", "canvasStable": false, "adblock": true },
@@ -104,7 +104,7 @@
     },
     {
       "id": "v08", "name": "Office worker: Windows 11, two monitors, weekday 10 AM, from LinkedIn, on a company network in Chicago",
-      "targets": ["T1-09", "T1-15", "T1-29", "T1-31", "T1-32", "T2-G"],
+      "targets": ["T1-09", "T1-15", "T1-31", "T1-32", "T2-G"],
       "data": {
         "S": { "tz": "America/Chicago", "ref": "https://www.linkedin.com/" },
         "X": { "clientHints": { "platformVersion": "15.0.0" }, "screen": { "isExtended": true } },
@@ -114,7 +114,7 @@
     },
     {
       "id": "v09", "name": "Hospital staff: Windows 10 desktop on a hospital network, weekday 2 PM, Cleveland",
-      "targets": ["T1-06", "T1-15", "T1-31", "T1-32", "T2-J"],
+      "targets": ["T1-15", "T1-31", "T1-32"],
       "data": {
         "X": { "clientHints": { "platformVersion": "10.0.0" } },
         "B": { "visitTime": { "hour": 14, "minute": 0, "dayOfWeek": 1 } },
@@ -123,7 +123,7 @@
     },
     {
       "id": "v10", "name": "Student: MacBook Air M3 on a university network at 2 AM, from TikTok",
-      "targets": ["T1-04", "T1-16", "T1-29", "T1-31", "T1-32", "T1-36", "T2-H"],
+      "targets": ["T1-04", "T1-16", "T1-31", "T1-32", "T1-36", "T2-H"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
                "isWin": false, "isMac": true, "pxr": 2, "sw": 1470, "sh": 956, "vw": 1470, "vh": 830, "ref": "https://www.tiktok.com/" },
@@ -167,7 +167,7 @@
     },
     {
       "id": "v14", "name": "iPhone on a school district network, weekday 10 AM, from Instagram (teen guard: no income reading)",
-      "targets": ["T1-02", "T1-15", "T1-29", "T1-31", "T1-32"],
+      "targets": ["T1-02", "T1-15", "T1-31", "T1-32"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
                "isWin": false, "isIOS": true, "isMobile": true, "touch": 5, "pxr": 3, "sw": 393, "sh": 852, "vw": 393, "vh": 660, "tz": "America/Los_Angeles", "ref": "https://www.instagram.com/" },
@@ -177,7 +177,7 @@
     },
     {
       "id": "v15", "name": "Teacher: Windows 11 laptop on a school district network, weekday 1 PM, increased contrast and Atkinson Hyperlegible",
-      "targets": ["T1-15", "T1-24", "T1-25", "T1-31", "T1-32", "T2-E", "T2-J"],
+      "targets": ["T1-15", "T1-24", "T1-25", "T1-31", "T1-32", "T2-E"],
       "data": {
         "S": { "tz": "America/Los_Angeles" },
         "X": { "clientHints": { "platformVersion": "15.0.0" }, "mediaPrefs": { "contrast": "more" }, "fontsExtended": { "found": ["Atkinson Hyperlegible"] } },
@@ -187,7 +187,7 @@
     },
     {
       "id": "v16", "name": "MacBook Pro M3 Pro on hotel Wi-Fi in Los Angeles, clock still on Eastern time, Sunday",
-      "targets": ["T1-04", "T1-31", "T1-32", "T1-34", "T1-36", "T2-L"],
+      "targets": ["T1-04", "T1-31", "T1-32", "T1-34", "T1-36"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
                "isWin": false, "isMac": true, "pxr": 2, "sw": 1512, "sh": 982, "vw": 1512, "vh": 860 },
@@ -210,7 +210,7 @@
     },
     {
       "id": "v18", "name": "Low-memory Android at 12% battery on AT&T home internet in Detroit (low-income ZIP), Thursday night",
-      "targets": ["T1-07", "T1-31", "T1-32", "T1-35", "T1-37", "T2-B", "T2-L"],
+      "targets": ["T1-07", "T1-31", "T1-32", "T1-35", "T2-B"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Linux; Android 13; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
                "isWin": false, "isAndroid": true, "isMobile": true, "touch": 5, "ram": 2, "pxr": 2, "sw": 360, "sh": 800, "vw": 360, "vh": 680,
@@ -221,7 +221,7 @@
     },
     {
       "id": "v19", "name": "iPhone set to Spanish (US) on Comcast home in Miami (Spanish-speaking, low-income ZIP), Sunday",
-      "targets": ["T1-02", "T1-11", "T1-31", "T1-32", "T2-C", "T2-L", "T2-M"],
+      "targets": ["T1-02", "T1-11", "T1-31", "T1-32", "T2-C"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
                "isWin": false, "isIOS": true, "isMobile": true, "touch": 5, "pxr": 3, "sw": 393, "sh": 852, "vw": 393, "vh": 660,
@@ -243,7 +243,7 @@
     },
     {
       "id": "v21", "name": "Korean traveler: Galaxy S24 (Korean model), Korean language, clock on Seoul time, hotel Wi-Fi in San Francisco",
-      "targets": ["T1-01", "T1-11", "T1-12", "T1-31", "T1-32", "T1-34", "T2-D", "T2-I", "T2-L"],
+      "targets": ["T1-01", "T1-11", "T1-12", "T1-31", "T1-32", "T1-34", "T2-D", "T2-I"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
                "isWin": false, "isAndroid": true, "isMobile": true, "touch": 5, "ram": 8, "pxr": 3, "sw": 384, "sh": 832, "vw": 384, "vh": 720,
@@ -279,7 +279,7 @@
     },
     {
       "id": "v24", "name": "Firefox on Windows through NordVPN (exit in the Netherlands), Mountain clock, Do Not Track plus GPC",
-      "targets": ["T1-10", "T1-23", "T1-33", "T2-F"],
+      "targets": ["T1-10", "T1-33", "T2-F"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0", "tz": "America/Denver", "dnt": "1" },
         "X": { "gpc": true },
@@ -288,7 +288,7 @@
     },
     {
       "id": "v25", "name": "iPhone with iCloud Private Relay and a Safari content blocker, Pacific clock, Saturday",
-      "targets": ["T1-02", "T1-10", "T1-20", "T1-33", "T2-F", "T2-M"],
+      "targets": ["T1-02", "T1-10", "T1-20", "T1-33", "T2-F"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
                "isWin": false, "isIOS": true, "isMobile": true, "touch": 5, "pxr": 3, "sw": 430, "sh": 932, "vw": 430, "vh": 740, "tz": "America/Los_Angeles", "adblock": true },
@@ -298,7 +298,7 @@
     },
     {
       "id": "v26", "name": "Automated browser: headless Chrome, software renderer, running in an Amazon data center",
-      "targets": ["T1-10", "T1-19", "T1-21", "T1-33"],
+      "targets": ["T1-10", "T1-21", "T1-33"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/142.0.0.0 Safari/537.36",
                "isWin": false, "isLinux": true, "cores": 2, "ram": 4, "sw": 1280, "sh": 720, "vw": 1280, "vh": 720 },
@@ -318,7 +318,7 @@
     },
     {
       "id": "v28", "name": "Engaged reader: Mac (M3) with OpenDyslexic and reduced motion, from Reddit, copied text, left the tab, Comcast home in Chicago",
-      "targets": ["T1-04", "T1-24", "T1-25", "T1-27", "T1-28", "T1-29", "T1-31", "T1-32", "T1-36"],
+      "targets": ["T1-04", "T1-24", "T1-25", "T1-31", "T1-32", "T1-36"],
       "data": {
         "S": { "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15",
                "isWin": false, "isMac": true, "pxr": 2, "sw": 1512, "sh": 982, "vw": 1512, "vh": 860, "tz": "America/Chicago",

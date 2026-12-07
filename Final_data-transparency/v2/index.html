@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You Are Being Watched</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1a1a2e;--bg2:#16213e;--accent:#e94560;--accent2:#f5a623;
+  --ink:#f0ece4;--ink-mid:#b8b0a4;--ink-muted:#7a7068;
+  --rule:rgba(240,236,228,0.1);--rule-strong:rgba(240,236,228,0.22);
+  --mono-bg:rgba(0,0,0,0.35);
+}
+html,body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.7}
+
+.masthead{padding:1.25rem 2.5rem;border-bottom:1px solid var(--rule-strong);display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted)}
+.masthead-brand{color:var(--accent);letter-spacing:0.15em}
+
+#livePanel{position:fixed;top:1.5rem;right:1.5rem;z-index:100;width:240px;background:rgba(22,33,62,0.97);border:1px solid var(--rule-strong);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:0.45rem 0.9rem 0.5rem}
+#livePanel .live-tag{margin-bottom:0.3rem;font-size:0.6rem}
+#livePanelLog .log-line{padding:1px 0;border-bottom:1px solid rgba(240,236,228,0.04)}
+#livePanelLog .log-line:last-child{border-bottom:none}
+@media(max-width:600px){#livePanel{width:180px;top:1rem;right:1rem;padding:0.4rem 0.75rem}}
+#livePanel{display:none}   /* hidden for now (devlog 049); the log keeps running underneath */
+
+.hero{min-height:96vh;display:flex;flex-direction:column;justify-content:center;padding:5rem 2.5rem;border-bottom:1px solid var(--rule-strong);background:radial-gradient(ellipse at 65% 40%,rgba(233,69,96,0.07) 0%,transparent 60%)}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:2.5rem;display:flex;align-items:center;gap:0.75rem}
+.hero-eyebrow::before{content:'';width:2rem;height:1px;background:var(--accent)}
+.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.05;letter-spacing:-0.015em;max-width:820px;margin-bottom:3.5rem}
+.hero h1 em{font-style:italic;color:var(--accent)}
+
+.profile-block{border-top:1px solid var(--rule-strong);padding-top:2.5rem;max-width:820px}
+.profile-label{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.5rem}
+.profile-label::before{content:'';width:1rem;height:1px;background:var(--ink-muted)}
+.profile-text{font-size:0.95rem;line-height:1.88;color:var(--ink-mid);max-width:720px}
+.profile-text p{margin-bottom:1.1rem}
+.profile-text p:last-child{margin-bottom:0;color:var(--ink-muted);font-family:'DM Mono',monospace;font-size:0.72rem}
+
+.confidence-row{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--rule)}
+.conf-item{font-family:'DM Mono',monospace;font-size:0.63rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:3px}
+.conf-item strong{color:var(--ink-mid);font-size:0.72rem}
+
+.section{padding:5rem 2.5rem;border-bottom:1px solid var(--rule)}
+.section-inner{max-width:860px;margin:0 auto}
+.section-num{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem}
+.section-num::before{content:'';width:1.5rem;height:1px;background:var(--ink-muted)}
+.section h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.05;letter-spacing:-0.015em;margin-bottom:0.6rem;max-width:680px}
+.section-sub{font-size:0.82rem;color:var(--ink-muted);font-family:'DM Mono',monospace;letter-spacing:0.04em;margin-bottom:3rem;padding-bottom:2.5rem;border-bottom:1px solid var(--rule)}
+
+.prose{font-size:0.92rem;line-height:1.88;color:var(--ink-mid);max-width:640px}
+.prose+.prose{margin-top:1.1rem}
+.prose strong{color:var(--ink);font-weight:500}
+
+.cols-eq{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
+@media(max-width:680px){.cols-eq{grid-template-columns:1fr}}
+
+.pullquote{font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(1.2rem,2.6vw,1.5rem);line-height:1.35;color:var(--ink);padding:2.5rem 0;border-top:2px solid var(--accent);margin:3rem 0;max-width:660px}
+.pullquote cite{display:block;font-family:'DM Mono',monospace;font-style:normal;font-size:0.63rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-top:1rem}
+
+.live-tag{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
+
+.data-table{width:100%;border-collapse:collapse;font-size:0.8rem}
+.data-table tr{border-bottom:1px solid var(--rule)}
+.data-table tr:last-child{border-bottom:none}
+.data-table td{padding:0.45rem 0;vertical-align:top}
+.data-table td:first-child{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--ink-muted);width:44%;padding-right:1rem}
+.data-table td:last-child{color:var(--ink);font-size:0.78rem}
+.data-table tr.async-pending td:last-child{color:var(--ink-muted);font-style:italic}
+.data-table tr.async-ready td:last-child{color:var(--accent2)}
+
+.fp-wrap{margin-top:2rem}
+.fp-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.fp-label{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--ink-muted);width:155px;flex-shrink:0}
+.fp-track{flex:1;height:2px;background:rgba(240,236,228,0.08)}
+.fp-fill{height:100%;background:var(--accent);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
+.fp-pct{font-family:'DM Mono',monospace;font-size:0.63rem;color:var(--ink-muted);width:30px;text-align:right}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule-strong);margin:2.5rem 0}
+.stat-card{background:var(--bg2);padding:2rem 1.5rem}
+.stat-num{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);color:var(--ink);line-height:1;margin-bottom:0.6rem}
+.stat-num em{font-style:normal;color:var(--accent)}
+.stat-label{font-family:'DM Mono',monospace;font-size:0.67rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);line-height:1.55}
+
+.subsection-rule{border:none;border-top:1px solid var(--rule);margin:3rem 0}
+
+.tracker-cols{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
+@media(max-width:600px){.tracker-cols{grid-template-columns:1fr}}
+.tracker-block h4{font-family:'DM Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink);margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--rule)}
+.tracker-item{display:flex;justify-content:space-between;align-items:baseline;padding:0.4rem 0;border-bottom:1px solid var(--rule);gap:1rem}
+.tracker-item:last-child{border-bottom:none}
+.tracker-key{font-size:0.78rem;color:var(--ink-muted)}
+.tracker-val{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);text-align:right;flex-shrink:0}
+
+.cookie-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin:2rem 0}
+@media(max-width:600px){.cookie-grid{grid-template-columns:1fr}}
+.cookie-card{background:var(--bg);padding:1.5rem}
+.cookie-name{font-family:'DM Mono',monospace;font-size:0.75rem;font-weight:500;color:var(--ink);margin-bottom:0.2rem}
+.cookie-type{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--ink-muted);margin-bottom:0.75rem}
+.cookie-id{font-family:'DM Mono',monospace;font-size:0.67rem;background:var(--mono-bg);padding:3px 8px;border-radius:2px;display:inline-block;color:var(--accent2);margin-bottom:0.65rem}
+.cookie-impact{font-size:0.8rem;line-height:1.7;color:var(--ink-mid)}
+
+.case{padding:2.5rem 0;border-top:1px solid var(--rule)}
+.case:last-child{border-bottom:1px solid var(--rule)}
+.case-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem}
+.case-label::before{content:'';width:1rem;height:1px;background:var(--accent)}
+.case h3{font-family:'DM Serif Display',serif;font-size:1.35rem;line-height:1.15;margin-bottom:0.75rem;max-width:560px}
+.case p{font-size:0.87rem;line-height:1.88;color:var(--ink-mid);max-width:640px}
+.case-stat{display:inline-block;font-family:'DM Serif Display',serif;font-size:2rem;color:var(--accent);line-height:1;margin-bottom:0.2rem}
+.case-stat-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.25rem}
+
+footer{padding:2.5rem;font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.06em;color:var(--ink-muted);border-top:1px solid var(--rule-strong);text-align:center;line-height:2}
+</style>
+</head>
+<body>
+
+<div id="livePanel">
+  <div class="live-tag"><span class="dot"></span> Live record — logged while you read</div>
+  <div id="livePanelLog"></div>
+</div>
+
+<div class="masthead">
+  <div class="masthead-brand">Data Transparency Project</div>
+  <div id="mdate"></div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">Profile complete</div>
+  <h1>This page knows more about you<br>than you shared <em>with anyone</em><br>today.</h1>
+  <div class="profile-block">
+    <div class="profile-label">Inferred — not provided</div>
+    <div class="profile-text" id="profileText"><p style="color:var(--ink-muted);font-family:'DM Mono',monospace;font-size:0.78rem">Collecting signals…</p></div>
+    <div class="confidence-row" id="confRow"></div>
+  </div>
+</div>
+
+<div class="section" style="background:var(--bg)">
+<div class="section-inner">
+  <div class="section-num">Part One</div>
+  <h2>What your device broadcast the moment you arrived</h2>
+  <div class="section-sub">Every item below was transmitted automatically. You authorized none of it.</div>
+  <div class="cols-eq">
+    <div>
+      <div class="live-tag"><span class="dot"></span> Captured on arrival</div>
+      <table class="data-table" id="signalTable"></table>
+    </div>
+    <div>
+      <div class="live-tag"><span class="dot"></span> How uniquely identifiable you are</div>
+      <p class="prose" style="font-size:0.8rem;margin-bottom:0.5rem">Each bar shows the percentage of internet users whose device differs from yours on that trait. The combined fingerprint persists across incognito mode, cookie-clearing, and browser restarts.</p>
+      <div class="fp-wrap" id="fpSection"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section" style="background:var(--bg2)">
+<div class="section-inner">
+  <div class="section-num">Part Two</div>
+  <h2>The surveillance that runs on every website you visit</h2>
+  <div class="section-sub">This page set four cookies. The average commercial website sets 43. We disclosed ours.</div>
+
+  <div class="stat-grid">
+    <div class="stat-card"><div class="stat-num"><em>56%</em></div><div class="stat-label">of all websites run<br>Google Analytics</div></div>
+    <div class="stat-card"><div class="stat-num"><em>10M</em></div><div class="stat-label">sites with Meta Pixel<br>installed and firing</div></div>
+    <div class="stat-card"><div class="stat-num"><em>43</em></div><div class="stat-label">average cookies set<br>per commercial website</div></div>
+    <div class="stat-card"><div class="stat-num"><em>1,500</em></div><div class="stat-label">data points held on the<br>average American adult</div></div>
+  </div>
+
+  <p class="prose" style="margin-bottom:1rem">Google Analytics is installed on more than half of all websites on the internet, and Meta's Pixel on roughly ten million. Both are offered to website operators at no cost. The reason is straightforward: the product being sold is not the analytics software but the behavioral data of everyone who visits the sites running it.</p>
+  <p class="prose" style="margin-bottom:3rem">When this page loaded, four cookies were written to your browser. On a commercial site, these same mechanisms would be linking this visit to every prior session tied to your device, building a record that includes which articles you read, how far you scrolled, how long you paused, and what you searched before you arrived. That record is then packaged and sold, typically within milliseconds of your arrival, through automated auctions you cannot see and have no practical mechanism to opt out of.</p>
+
+  <hr class="subsection-rule">
+  <div class="live-tag" style="margin-bottom:1.5rem"><span class="dot"></span> Cookies set on this page</div>
+  <div class="cookie-grid" id="cookieSection"></div>
+
+  <hr class="subsection-rule">
+  <div class="live-tag" style="margin-bottom:1.5rem"><span class="dot"></span> What each tracker transmitted on page load</div>
+  <div class="tracker-cols">
+    <div class="tracker-block"><h4>Google Analytics</h4><div id="gaItems"></div></div>
+    <div class="tracker-block"><h4>Meta Pixel</h4><div id="pixelItems"></div></div>
+  </div>
+  <div class="pullquote">"A cookie banner is not consent. It is the performance of consent."<cite>— Max Schrems, founder of noyb</cite></div>
+</div>
+</div>
+
+<div class="section" style="background:var(--bg)">
+<div class="section-inner">
+  <div class="section-num">Part Three</div>
+  <h2>What happens when this data reaches the wrong hands</h2>
+  <div class="section-sub">These are not hypotheticals. Each case is documented. The cases shown were selected based on the signals detected from your device.</div>
+  <p class="prose" style="margin-bottom:3rem">The commercial surveillance infrastructure described in this page was built for advertising. Its data, however, has no inherent use restriction — once collected and sold into the broker market, it can be acquired by anyone with a commercial account and a budget.</p>
+  <div id="casesSection"></div>
+  <div class="pullquote" style="margin-top:3rem">"The question is not whether the data will be misused. The question is by whom, against whom, and whether there will be any warning."<cite>— Shoshana Zuboff, The Age of Surveillance Capitalism</cite></div>
+</div>
+</div>
+
+<footer>
+  <div style="opacity:0.5">Data Transparency Project · No third-party ad trackers</div>
+</footer>
+
+<script>
+'use strict';
+const t0 = performance.now();
+document.getElementById('mdate').textContent = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+// ── LIVE LOG ──
+const logEl = document.getElementById('livePanelLog');
+const logEvents = [];
+function log(t) {
+  const ts = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  logEvents.unshift({ts,t});
+  logEl.innerHTML = logEvents.slice(0,3).map(e =>
+    `<div class="log-line"><span class="log-t">${e.ts}</span><span class="log-e">${e.t}</span></div>`
+  ).join('');
+}
+// PROJECT RULE: local recorders (simGA, X, B, N) keep nothing beyond a single session.
+// They live in page memory only; never write their data to cookies, storage or a server.
+//
+// ── SIMULATED GOOGLE ANALYTICS (nothing is sent) ──
+// Google Analytics was removed from this page (devlog 011). gtag() now records each
+// event locally, shaped like the GA4 request it would have produced, so the page can
+// later show visitors what GA *would have* sent. No network request is made and
+// nothing is displayed yet. The client ID is in memory only (not a cookie).
+const simGA = (()=>{
+  const nowSec = Math.floor(Date.now()/1000);
+  return {
+    measurementId: 'G-SIMULATED',
+    clientId: `${Math.floor(Math.random()*2147483647)}.${nowSec}`, // GA's format: random number + first-seen timestamp
+    sessionId: String(nowSec),
+    lastEventAt: performance.now(),
+    events: [],
+  };
+})();
+function gtag(cmd, name, params) {
+  if (cmd !== 'event') return;
+  const t = performance.now();
+  simGA.events.push({
+    v: '2', tid: simGA.measurementId, cid: simGA.clientId, sid: simGA.sessionId,
+    en: name, ep: Object.assign({}, params || {}),          // event name and parameters
+    dl: location.href, dr: document.referrer, dt: document.title,
+    sr: `${screen.width}x${screen.height}`, ul: (navigator.language || '').toLowerCase(),
+    _et: Math.round(t - simGA.lastEventAt),                 // engagement time since the previous event (ms)
+    at: Date.now(),
+  });
+  simGA.lastEventAt = t;
+}
+// Events GA4 sends automatically on load
+setTimeout(() => {
+  // first_visit and the session count were removed in devlog 037: the page keeps no visit history.
+  gtag('event', 'session_start');
+  gtag('event', 'page_view');
+}, 0);
+
+// ── SYNC SIGNALS ──
+const nav = navigator, scr = screen;
+const S = {
+  ua: nav.userAgent,
+  lang: nav.language || '',
+  langs: [...(nav.languages || [nav.language || ''])],
+  tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+  cores: nav.hardwareConcurrency || 2,
+  ram: nav.deviceMemory || null,
+  pxr: window.devicePixelRatio || 1,
+  sw: scr.width, sh: scr.height,
+  vw: window.innerWidth, vh: window.innerHeight,
+  cd: scr.colorDepth,
+  platform: nav.platform || '',
+  touch: nav.maxTouchPoints || 0,
+  dnt: nav.doNotTrack,
+  cookies: nav.cookieEnabled,
+  plugins: nav.plugins ? nav.plugins.length : 0,
+  ref: document.referrer,
+  hour: new Date().getHours(),
+  dow: new Date().getDay(),
+  histLen: history.length,
+  darkMode: window.matchMedia('(prefers-color-scheme:dark)').matches,
+  reducedMotion: window.matchMedia('(prefers-reduced-motion:reduce)').matches,
+  highContrast: window.matchMedia('(prefers-contrast:high)').matches,
+  colorGamut: window.matchMedia('(color-gamut:rec2020)').matches ? 'Rec2020' : window.matchMedia('(color-gamut:p3)').matches ? 'P3' : 'sRGB',
+  hdr: window.matchMedia('(dynamic-range:high)').matches,
+  bluetooth: 'bluetooth' in nav,
+  webxr: 'xr' in nav,
+  wasm: typeof WebAssembly !== 'undefined',
+  sharedBuf: typeof SharedArrayBuffer !== 'undefined',
+  localStore: (()=>{try{localStorage.setItem('_dt','1');localStorage.removeItem('_dt');return true;}catch(e){return false;}})(),
+  idb: 'indexedDB' in window,
+  clockSkew: Math.round((performance.timeOrigin + performance.now()) - Date.now()),
+  devtools: (window.outerWidth - window.innerWidth > 160) || (window.outerHeight - window.innerHeight > 160),
+  conn: nav.connection ? {type: nav.connection.effectiveType, downlink: nav.connection.downlink, rtt: nav.connection.rtt, save: nav.connection.saveData} : null,
+};
+S.isMobile = S.touch > 0 && (S.sw < 768 || /Mobile|Android|iPhone/i.test(S.ua));
+S.isMac = /Mac/.test(S.platform) || /Mac OS X/.test(S.ua);
+S.isWin = /Win/.test(S.ua);
+S.isLinux = /Linux/.test(S.platform) && !/Android/.test(S.ua);
+S.isIOS = /iPhone|iPad/.test(S.ua);
+S.isAndroid = /Android/.test(S.ua);
+S.hiRes = S.pxr >= 2;
+S.highEnd = S.cores >= 8 || S.ram >= 8;
+S.isWeekend = S.dow === 0 || S.dow === 6;
+S.isWorkHours = S.hour >= 9 && S.hour < 18 && !S.isWeekend;
+S.isLateNight = S.hour >= 22 || S.hour < 5;
+
+// ── ASYNC COLLECTORS ──
+async function getWebRTCIPs() {
+  return new Promise(resolve => {
+    const ips = new Set();
+    try {
+      const pc = new RTCPeerConnection({iceServers:[]});
+      pc.createDataChannel('');
+      pc.createOffer().then(o => pc.setLocalDescription(o)).catch(()=>{});
+      pc.onicecandidate = e => {
+        if (!e || !e.candidate) { pc.close(); resolve([...ips]); return; }
+        const m = e.candidate.candidate.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/g);
+        if (m) m.forEach(ip => ips.add(ip));
+      };
+      setTimeout(() => { try{pc.close();}catch(e){} resolve([...ips]); }, 1200);
+    } catch(e) { resolve([]); }
+  });
+}
+
+async function getBattery() {
+  if (!nav.getBattery) return null;
+  try { const b = await nav.getBattery(); return {level: b.level, charging: b.charging, chargingTime: b.chargingTime, dischargingTime: b.dischargingTime}; }
+  catch(e) { return null; }
+}
+
+async function getMediaDevices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return null;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return { cameras: devices.filter(d=>d.kind==='videoinput').length, mics: devices.filter(d=>d.kind==='audioinput').length, speakers: devices.filter(d=>d.kind==='audiooutput').length };
+  } catch(e) { return null; }
+}
+
+async function getCanvasFingerprint() {
+  // Hash of the full image (see xCanvasRead), read twice.
+  // If the two reads differ, the browser is randomizing canvas output.
+  const a = xCanvasRead(), b = xCanvasRead();
+  if (a === null) { S.canvasStable = false; return 'blocked'; }
+  S.canvasStable = (a === b);
+  return a;
+}
+
+async function getAudioFingerprint() {
+  try {
+    const ctx = new OfflineAudioContext(1,44100,44100);
+    const osc = ctx.createOscillator();
+    const cmp = ctx.createDynamicsCompressor();
+    osc.type='triangle'; osc.frequency.value=10000;
+    osc.connect(cmp); cmp.connect(ctx.destination); osc.start(0);
+    const buf = await ctx.startRendering();
+    const data = buf.getChannelData(0);
+    let sum=0; for(let i=0;i<data.length;i+=100) sum+=Math.abs(data[i]);
+    return sum.toFixed(8);
+  } catch(e) { return 'blocked'; }
+}
+
+async function getFonts() {
+  const testFonts = [
+    'Calibri','Cambria','Consolas','Segoe UI',          // Windows
+    'Helvetica Neue','Lucida Grande','Geneva',           // Mac
+    'Ubuntu','Cantarell','DejaVu Sans',                  // Linux
+    'Minion Pro','Myriad Pro','Adobe Garamond Pro',      // Adobe CC
+    'Gill Sans','Franklin Gothic Medium',                // MS Office
+    'Fira Code','JetBrains Mono','Source Code Pro',     // Dev tools
+    'Futura','Avenir','Proxima Nova',                    // Design tools
+  ];
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font='16px monospace';
+  const base = ctx.measureText('mmmmmmmmmmlli').width;
+  const found=[];
+  for(const f of testFonts){
+    ctx.font=`16px '${f}',monospace`;
+    if(ctx.measureText('mmmmmmmmmmlli').width!==base) found.push(f);
+  }
+  return found;
+}
+
+async function detectAdBlocker() {
+  return new Promise(resolve => {
+    const el=document.createElement('div');
+    el.className='ad-banner pub_300x250 adsbox';
+    el.style.cssText='position:absolute;left:-9999px;width:1px;height:1px;';
+    document.body.appendChild(el);
+    setTimeout(()=>{
+      const blocked = el.offsetHeight===0 || !el.offsetParent || window.getComputedStyle(el).display==='none';
+      document.body.removeChild(el);
+      resolve(blocked);
+    },150);
+  });
+}
+
+async function getRefreshRate() {
+  return new Promise(resolve => {
+    const times=[]; let last=performance.now(), count=0;
+    function frame(t){ times.push(t-last); last=t; if(++count<12) requestAnimationFrame(frame); else { const avg=times.slice(3).reduce((a,b)=>a+b,0)/(times.length-3); resolve([60,90,120,144,165,240].find(r=>Math.abs(r-Math.round(1000/avg))<15)||Math.round(1000/avg)); } }
+    requestAnimationFrame(frame);
+  });
+}
+
+async function getSpeechVoices() {
+  return new Promise(resolve => {
+    const v = speechSynthesis.getVoices();
+    if(v.length) { resolve(v.length); return; }
+    speechSynthesis.onvoiceschanged = ()=>resolve(speechSynthesis.getVoices().length);
+    setTimeout(()=>resolve(speechSynthesis.getVoices().length),500);
+  });
+}
+
+// ── COOKIES ──
+// Session cookies only (devlog 037): no expiry, so the browser deletes them when it closes, in line with the
+// single-session rule for the local recorders (CLAUDE.md). The page keeps no visit history.
+function setCk(n,v){document.cookie=`${n}=${v}; path=/; SameSite=Lax`;}
+function getCk(n){const m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?m[1]:null;}
+const uid=getCk('dtrans_uid')||('u_'+Math.random().toString(36).slice(2,10));
+const sid='s_'+Math.random().toString(36).slice(2,10);
+const vis=parseInt(getCk('dtrans_v')||'0')+1;
+setCk('dtrans_uid',uid); setCk('dtrans_session',sid);
+setCk('dtrans_v',vis); setCk('dtrans_ref',document.referrer||'direct');
+
+// ── MAIN ASYNC ORCHESTRATION ──
+Promise.all([
+  getWebRTCIPs(), getBattery(), getMediaDevices(),
+  getCanvasFingerprint(), getAudioFingerprint(),
+  getFonts(), detectAdBlocker(), getRefreshRate(), getSpeechVoices()
+]).then(([webrtc, battery, media, canvas, audio, fonts, adblock, refreshRate, voices]) => {
+  Object.assign(S, {webrtc, battery, media, canvas, audio, fonts, adblock, refreshRate, voices});
+  buildAndRender();
+});
+
+// ══════════════════════════════════════════════════════════════
+// ── EXTENDED COLLECTION (collected only, not yet displayed) ──
+// X = passive signals (data-audit.md §2), filled after page load.
+// B = behavioral record (data-audit.md §3), updated live.
+// Both stay in the browser: nothing here is sent to GA or rendered.
+// ══════════════════════════════════════════════════════════════
+const X = { ready:false };
+
+function xHash(str){ // cyrb53
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0');
+}
+function xMQ(q){ try{ return window.matchMedia(q).matches; }catch(e){ return null; } }
+function xPick(feature, values){ for(const v of values) if(xMQ(`(${feature}: ${v})`)) return v; return null; }
+
+async function xClientHints(){
+  if(!nav.userAgentData) return null;
+  try{
+    const hi = await nav.userAgentData.getHighEntropyValues(['platform','platformVersion','architecture','bitness','model','fullVersionList','wow64','formFactors']);
+    return Object.assign({ brands: nav.userAgentData.brands, mobile: nav.userAgentData.mobile }, hi);
+  }catch(e){ return null; }
+}
+
+function xWebGL(){
+  try{
+    const c=document.createElement('canvas');
+    const gl=c.getContext('webgl2')||c.getContext('webgl');
+    if(!gl) return null;
+    const P=n=>{ try{ return gl.getParameter(n); }catch(e){ return null; } };
+    const dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    const hp=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT);
+    const out={
+      version:P(gl.VERSION), shadingLanguage:P(gl.SHADING_LANGUAGE_VERSION),
+      vendor:P(gl.VENDOR), renderer:P(gl.RENDERER),
+      unmaskedVendor: dbg?P(dbg.UNMASKED_VENDOR_WEBGL):null,
+      unmaskedRenderer: dbg?P(dbg.UNMASKED_RENDERER_WEBGL):null,
+      maxTextureSize:P(gl.MAX_TEXTURE_SIZE), maxRenderbufferSize:P(gl.MAX_RENDERBUFFER_SIZE),
+      maxViewportDims: P(gl.MAX_VIEWPORT_DIMS)?[...P(gl.MAX_VIEWPORT_DIMS)]:null,
+      maxVertexAttribs:P(gl.MAX_VERTEX_ATTRIBS), maxTextureUnits:P(gl.MAX_TEXTURE_IMAGE_UNITS),
+      maxCombinedTextureUnits:P(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS),
+      aliasedLineWidth: P(gl.ALIASED_LINE_WIDTH_RANGE)?[...P(gl.ALIASED_LINE_WIDTH_RANGE)]:null,
+      fragmentHighFloatPrecision: hp?hp.precision:null,
+      extensions: gl.getSupportedExtensions()||[],
+    };
+    const lose=gl.getExtension('WEBGL_lose_context'); if(lose) lose.loseContext();
+    return out;
+  }catch(e){ return null; }
+}
+
+async function xWebGPU(){
+  if(!nav.gpu) return null;
+  try{
+    const a=await nav.gpu.requestAdapter();
+    if(!a) return { available:false };
+    const i=a.info||{};
+    return { available:true, vendor:i.vendor||'', architecture:i.architecture||'', device:i.device||'', description:i.description||'',
+      isFallback: a.isFallbackAdapter ?? i.isFallbackAdapter ?? null, features:[...a.features] };
+  }catch(e){ return null; }
+}
+
+function xLocale(){
+  try{
+    const now=new Date();
+    const d=Intl.DateTimeFormat().resolvedOptions();
+    const n=Intl.NumberFormat().resolvedOptions();
+    const h=new Intl.DateTimeFormat(undefined,{hour:'numeric'}).resolvedOptions();
+    let region=null, weekInfo=null;
+    try{ const L=new Intl.Locale(nav.language); region=L.maximize().region||null; weekInfo=L.getWeekInfo?L.getWeekInfo():(L.weekInfo||null); }catch(e){}
+    return {
+      locale:d.locale, calendar:d.calendar, numberingSystem:d.numberingSystem||n.numberingSystem,
+      hourCycle:h.hourCycle||null, hour12:h.hour12??null, weekInfo,
+      tzOffsetMinutes:-now.getTimezoneOffset(),
+      dateSample:now.toLocaleDateString(), numberSample:(1234567.89).toLocaleString(),
+      // time zone vs. language pair, recorded side by side (no interpretation yet)
+      tzLangPair:{ timeZone:d.timeZone, language:nav.language, languages:[...(nav.languages||[])], languageRegion:region },
+    };
+  }catch(e){ return null; }
+}
+
+function xMediaPrefs(){
+  return {
+    contrast: xPick('prefers-contrast',['more','less','custom','no-preference']),
+    reducedTransparency: xMQ('(prefers-reduced-transparency: reduce)'),
+    reducedData: xMQ('(prefers-reduced-data: reduce)'),
+    forcedColors: xMQ('(forced-colors: active)'),
+    invertedColors: xMQ('(inverted-colors: inverted)'),
+    monochrome: xMQ('(monochrome)'),
+    colorGamut: xPick('color-gamut',['rec2020','p3','srgb']),
+    dynamicRange: xPick('dynamic-range',['high','standard']),
+    videoDynamicRange: xPick('video-dynamic-range',['high','standard']),
+    pointer: xPick('pointer',['fine','coarse','none']),
+    anyPointer: xPick('any-pointer',['fine','coarse','none']),
+    hover: xPick('hover',['hover','none']),
+    anyHover: xPick('any-hover',['hover','none']),
+    displayMode: xPick('display-mode',['fullscreen','standalone','minimal-ui','browser']),
+    update: xPick('update',['fast','slow','none']),
+    orientation: xPick('orientation',['portrait','landscape']),
+  };
+}
+
+function xScreenGeometry(){
+  return {
+    width:scr.width, height:scr.height, availWidth:scr.availWidth, availHeight:scr.availHeight,
+    availLeft: scr.availLeft ?? null, availTop: scr.availTop ?? null,
+    reservedWidth: scr.width-scr.availWidth, reservedHeight: scr.height-scr.availHeight,
+    screenX:window.screenX, screenY:window.screenY,
+    outerWidth:window.outerWidth, outerHeight:window.outerHeight,
+    innerWidth:window.innerWidth, innerHeight:window.innerHeight,
+    windowFillsScreen: window.outerWidth>=scr.availWidth && window.outerHeight>=scr.availHeight,
+    orientation: scr.orientation ? scr.orientation.type : null,
+    isExtended: ('isExtended' in scr) ? scr.isExtended : null,
+  };
+}
+
+async function xStorage(){
+  if(!nav.storage||!nav.storage.estimate) return null;
+  try{
+    const e=await nav.storage.estimate();
+    const persisted = nav.storage.persisted ? await nav.storage.persisted() : null;
+    return { quota:e.quota??null, usage:e.usage??null, persisted };
+  }catch(e){ return null; }
+}
+
+async function xBluetooth(){
+  if(!nav.bluetooth||!nav.bluetooth.getAvailability) return null;
+  try{ return await nav.bluetooth.getAvailability(); }catch(e){ return null; }
+}
+
+function xCanvasRead(){
+  try{
+    const c=document.createElement('canvas'); c.width=220; c.height=30;
+    const ctx=c.getContext('2d');
+    ctx.textBaseline='top'; ctx.font='14px Arial';
+    ctx.fillStyle='#f60'; ctx.fillRect(125,1,62,20);
+    ctx.fillStyle='#069'; ctx.fillText('Cwm fjordbank ❤ glyphs vex',2,15);
+    ctx.fillStyle='rgba(102,204,0,0.7)'; ctx.fillText('Cwm fjordbank ❤ glyphs vex',4,17);
+    return xHash(c.toDataURL());
+  }catch(e){ return null; }
+}
+
+function xFonts(){
+  // Avoid the page's own web fonts (DM Serif Display, DM Mono, Inter): they'd always read as present.
+  const list=[
+    // Windows
+    'Arial Black','Bahnschrift','Candara','Corbel','Constantia','Ebrima','Gadugi','Segoe UI Emoji','Sitka Text','Tahoma',
+    // Mac
+    'Menlo','Monaco','Avenir Next','Didot','Optima','Baskerville','Hoefler Text','Skia','Chalkboard SE',
+    // Linux
+    'Noto Sans','Liberation Sans','Roboto','Droid Sans','Nimbus Sans',
+    // Microsoft Office
+    'Aptos','Calibri Light','Century Gothic','Tw Cen MT','Bookman Old Style','Rockwell','Garamond',
+    // Adobe
+    'Acumin Pro','Adobe Caslon Pro','Trajan Pro','Bickham Script Pro','Kozuka Gothic Pro','Source Sans 3',
+    // Developer
+    'Cascadia Code','SF Mono','Hack','Inconsolata','IBM Plex Mono',
+    // Design / commercial
+    'Helvetica Now Display','GT America','Neue Haas Grotesk Display Pro','Circular Std','Gotham','Brandon Grotesque',
+    // Regional scripts
+    'Microsoft YaHei','SimSun','PingFang SC','MingLiU','Meiryo','Hiragino Sans','Yu Gothic','Malgun Gothic','Apple SD Gothic Neo',
+    'Nirmala UI','Mangal','Kohinoor Devanagari','Vrinda','Leelawadee UI','Arabic Typesetting','Traditional Arabic','Geeza Pro','David','Noto Sans CJK SC',
+    // Accessibility
+    'OpenDyslexic','Atkinson Hyperlegible',
+  ];
+  try{
+    const ctx=document.createElement('canvas').getContext('2d');
+    const txt='mmmmmmmmmmlliWW@#0';
+    const w=f=>{ ctx.font=`72px ${f}`; return ctx.measureText(txt).width; };
+    const bases=['monospace','serif','sans-serif'];
+    const baseW=bases.map(w);
+    return { tested:list.length, found:list.filter(f=>bases.some((b,i)=>w(`'${f}',${b}`)!==baseW[i])) };
+  }catch(e){ return null; }
+}
+
+function xVoices(){
+  try{ return speechSynthesis.getVoices().map(v=>({ name:v.name, lang:v.lang, local:v.localService, isDefault:v.default })); }
+  catch(e){ return null; }
+}
+
+function xTrackerCheck(){
+  // GA load check removed with GA (devlog 011); the bait-element result remains.
+  return { baitBlocked: S.adblock ?? null };
+}
+
+function xNavTiming(){
+  try{
+    const e=performance.getEntriesByType('navigation')[0];
+    if(!e) return null;
+    const paints={}; performance.getEntriesByType('paint').forEach(p=>paints[p.name]=Math.round(p.startTime));
+    return {
+      type:e.type, redirectCount:e.redirectCount, protocol:e.nextHopProtocol, deliveryType:e.deliveryType??null,
+      transferSize:e.transferSize, encodedBodySize:e.encodedBodySize, fromCache: e.transferSize===0 && e.encodedBodySize>0,
+      dnsMs:Math.round(e.domainLookupEnd-e.domainLookupStart),
+      connectMs:Math.round(e.connectEnd-e.connectStart),
+      tlsMs: e.secureConnectionStart>0 ? Math.round(e.connectEnd-e.secureConnectionStart) : null,
+      ttfbMs:Math.round(e.responseStart-e.requestStart),
+      downloadMs:Math.round(e.responseEnd-e.responseStart),
+      domContentLoadedMs:Math.round(e.domContentLoadedEventEnd),
+      loadMs:Math.round(e.loadEventEnd),
+      paints,
+    };
+  }catch(e){ return null; }
+}
+
+function xCpuBenchmark(){
+  // Fixed workload, best of 3 runs. Short (tens of ms) and run after load so it doesn't delay the page.
+  try{
+    const run=()=>{ const t=performance.now(); let x=0; for(let i=0;i<1e6;i++){ x+=Math.sqrt(i)*Math.sin(i); } return [performance.now()-t, x]; };
+    const times=[run()[0],run()[0],run()[0]];
+    return { bestMs:+Math.min(...times).toFixed(2), runsMs:times.map(t=>+t.toFixed(2)) };
+  }catch(e){ return null; }
+}
+
+async function xKeyboardLayout(){
+  // Characters produced by a few telltale keys (Chromium, secure context only)
+  if(!nav.keyboard||!nav.keyboard.getLayoutMap) return null;
+  try{
+    const m=await nav.keyboard.getLayoutMap(), out={};
+    ['KeyQ','KeyW','KeyY','KeyZ','KeyA','Semicolon','Quote','BracketLeft'].forEach(k=>{ out[k]=m.get(k)??null; });
+    return out;
+  }catch(e){ return null; }
+}
+
+async function collectExtended(){
+  Object.assign(X, {
+    locale: xLocale(),
+    mediaPrefs: xMediaPrefs(),
+    screen: xScreenGeometry(),
+    webdriver: nav.webdriver ?? null,
+    webgl: xWebGL(),
+    fontsExtended: xFonts(),
+    voicesList: xVoices(),
+    navTiming: xNavTiming(),
+  });
+  const c1=xCanvasRead(), c2=xCanvasRead();
+  X.canvasCheck = { read1:c1, read2:c2, stable: c1!==null && c1===c2 };
+
+  const [clientHints, webgpu, storage, bluetoothAvailable, audioRecheck, keyboardLayout] = await Promise.all([
+    xClientHints(), xWebGPU(), xStorage(), xBluetooth(), getAudioFingerprint(), xKeyboardLayout(),
+  ]);
+  Object.assign(X, { clientHints, webgpu, storage, bluetoothAvailable, keyboardLayout, gpc: nav.globalPrivacyControl ?? null });
+  X.audioCheck = { read1:S.audio ?? null, read2:audioRecheck, stable: S.audio!=null && S.audio!=='blocked' && S.audio===audioRecheck };
+
+  X.tracker = xTrackerCheck();
+  X.cpu = xCpuBenchmark();
+  X.ready = true;
+  refreshProfile();
+}
+if(document.readyState==='complete') setTimeout(collectExtended,0);
+else window.addEventListener('load',()=>setTimeout(collectExtended,0));
+
+// ── NETWORK RECORD (data-audit.md §4) ──
+// N = the visitor's public IP and what a lookup reveals about it. A standalone page
+// can't see its own visitor's IP, so this is the one place the page contacts an
+// outside service: country.is (open source, states it keeps no request logs; data
+// from MaxMind GeoLite2, looked up on its own server). Development only: switch to a
+// server function at the host when the site goes public (PRODUCT.md).
+// Page memory only, like X and B. Read by the inference engine (T1-31 to T1-34, devlog 017).
+const N = { ready:false, status:'pending', source:'country.is', raw:null };
+
+async function collectNetwork(){
+  const url='https://api.country.is/?fields=city,continent,subdivision,postal,location,asn';
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),8000);
+  const t=performance.now();
+  // subdivision/continent/postal shapes aren't documented: accept a string or an object
+  const nm=v=> v==null ? null : typeof v==='object' ? (v.name ?? v.code ?? null) : v;
+  try{
+    const res=await fetch(url,{signal:ctl.signal,credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer'});
+    N.httpStatus=res.status;
+    if(res.status===429) N.status='rate-limited';
+    else if(res.status===404) N.status='no-data';
+    else if(!res.ok) N.status='error';
+    else {
+      const r=await res.json(), loc=r.location||{}, asn=r.asn||{};
+      Object.assign(N, {
+        raw: r,
+        ip: r.ip ?? null,
+        ipVersion: r.ip ? (r.ip.includes(':') ? 6 : 4) : null,
+        country: r.country ?? null,
+        continent: nm(r.continent),
+        region: nm(r.subdivision),
+        city: r.city ?? null,
+        postal: nm(r.postal),
+        latitude: loc.latitude ?? null,
+        longitude: loc.longitude ?? null,
+        accuracyKm: loc.accuracy_radius ?? null,   // GeoLite2 radius, in km
+        timeZone: loc.time_zone ?? null,
+        asn: asn.number ?? null,
+        org: asn.organization ?? null,
+      });
+      N.status='ok';
+    }
+  }catch(e){
+    // Abort = no answer in 8 s; TypeError = blocked (extension, firewall, CORS) or offline
+    N.status = e.name==='AbortError' ? 'timeout' : 'blocked';
+  }finally{
+    clearTimeout(timer);
+    N.ms=Math.round(performance.now()-t);
+    N.ready=true;
+    refreshProfile();
+    if(N.status==='ok'&&N.country==='US') loadAreaData();
+  }
+}
+collectNetwork();
+
+// ── AREA DATA (devlog 032) ──
+// Z = public Census figures by ZIP and the state GPC list, bundled in data/ (devlog 030) and
+// fetched from this page's own folder, so nothing about the visitor is sent anywhere. Loaded only
+// for US connections. Browsers block these fetches when the page is opened from disk (file://):
+// Z then stays empty and the rules that need it stay silent (PRODUCT.md, to revisit).
+const Z = { income:null, language:null, gpc:null, industry:null, earnings:null };
+function loadAreaData(){
+  for(const [key,file] of [['gpc','gpc-states.json'],['income','zip-income-housing.json'],['language','zip-language.json'],['industry','zip-industry.json'],['earnings','zip-industry-earnings.json']])
+    fetch('../data/'+file,{credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{ if(j){ Z[key]=j; refreshProfile(); } }).catch(()=>{});
+}
+
+// ── BEHAVIORAL RECORD ──
+const B = (()=>{
+  const now=Date.now(), d=new Date();
+  return {
+    startedAt: now,
+    visitTime: { local:d.toString(), hour:d.getHours(), minute:d.getMinutes(), dayOfWeek:d.getDay() },
+    mouse: { moves:0, distancePx:0, maxSpeed:0, avgSpeed:0, pauses:0, longestPauseMs:0 },
+    scroll: { events:0, distancePx:0, reversals:0, maxSpeed:0 },
+    sectionsMs: {},
+    idle: { periods:0, totalMs:0, longestMs:0, idleNow:false },
+    tab: { hiddenCount:0, awayMs:0, longestAwayMs:0, blurCount:0 },
+    selections: [],
+    copies: [],
+    resizes: [],
+    touches: { count:0, points:[] },
+    motion: { supported: typeof DeviceMotionEvent!=='undefined', needsPermission: typeof DeviceMotionEvent!=='undefined' && typeof DeviceMotionEvent.requestPermission==='function', samples:0, latest:null, orientation:null },
+  };
+})();
+
+(function initBehaviorCollection(){
+  const CAP=50, IDLE_MS=5000, PAUSE_MS=1000;
+  const push=(arr,item)=>{ arr.push(item); if(arr.length>CAP) arr.shift(); };
+  let lastActivity=Date.now(), idleStart=null;
+  const activity=()=>{
+    const n=Date.now();
+    if(B.idle.idleNow){
+      const dur=n-idleStart;
+      B.idle.totalMs+=dur; B.idle.longestMs=Math.max(B.idle.longestMs,dur); B.idle.idleNow=false;
+    }
+    lastActivity=n;
+  };
+
+  // Mouse: distance, speed, hesitation
+  let mx=null,my=null,mt=0,speedSum=0;
+  document.addEventListener('mousemove',e=>{
+    const n=performance.now();
+    if(mx!==null){
+      const dist=Math.hypot(e.clientX-mx,e.clientY-my), dt=n-mt;
+      B.mouse.distancePx+=dist;
+      if(dt>PAUSE_MS){ B.mouse.pauses++; B.mouse.longestPauseMs=Math.max(B.mouse.longestPauseMs,Math.round(dt)); }
+      else if(dt>0){ const s=dist/dt; speedSum+=s; B.mouse.maxSpeed=Math.max(B.mouse.maxSpeed,+s.toFixed(3)); }
+    }
+    B.mouse.moves++; B.mouse.avgSpeed=+(speedSum/B.mouse.moves).toFixed(3);
+    mx=e.clientX; my=e.clientY; mt=n;
+    activity();
+  },{passive:true});
+
+  // Scroll: distance, speed, reversals
+  let sy=window.scrollY, st=performance.now(), sdir=0;
+  window.addEventListener('scroll',()=>{
+    const n=performance.now(), dy=window.scrollY-sy, dt=n-st;
+    if(dy!==0){
+      const dir=Math.sign(dy);
+      if(sdir!==0 && dir!==sdir) B.scroll.reversals++;
+      sdir=dir;
+      B.scroll.distancePx+=Math.abs(dy);
+      if(dt>0) B.scroll.maxSpeed=Math.max(B.scroll.maxSpeed,+(Math.abs(dy)/dt).toFixed(3));
+    }
+    B.scroll.events++; sy=window.scrollY; st=n;
+    activity();
+  },{passive:true});
+
+  ['click','keydown','touchstart','wheel'].forEach(ev=>document.addEventListener(ev,activity,{passive:true}));
+
+  // Reading time per section (counted only while the tab is visible)
+  const visible=new Set();
+  const nameOf=el=>{ const h=el.querySelector('h1,h2'); return h?h.textContent.trim().slice(0,60):'section'; };
+  const io=new IntersectionObserver(entries=>entries.forEach(en=>{
+    const k=nameOf(en.target); en.isIntersecting?visible.add(k):visible.delete(k);
+  }),{threshold:0.5});
+  document.querySelectorAll('.section,.hero').forEach(s=>io.observe(s));
+
+  setInterval(()=>{
+    if(!document.hidden) visible.forEach(k=>{ B.sectionsMs[k]=(B.sectionsMs[k]||0)+1000; });
+    if(!B.idle.idleNow && Date.now()-lastActivity>IDLE_MS){ B.idle.idleNow=true; B.idle.periods++; idleStart=lastActivity; }
+  },1000);
+
+  // Tab switching and focus
+  let hiddenSince=null;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){ B.tab.hiddenCount++; hiddenSince=Date.now(); }
+    else if(hiddenSince){ const away=Date.now()-hiddenSince; B.tab.awayMs+=away; B.tab.longestAwayMs=Math.max(B.tab.longestAwayMs,away); hiddenSince=null; }
+  });
+  window.addEventListener('blur',()=>{ B.tab.blurCount++; });
+
+  // Text selection and copy
+  let lastSel='';
+  const grabSelection=()=>{
+    const t=(window.getSelection?window.getSelection().toString():'').trim();
+    if(t && t!==lastSel){ lastSel=t; push(B.selections,{ text:t.slice(0,500), at:Date.now()-B.startedAt }); }
+  };
+  ['mouseup','keyup','touchend'].forEach(ev=>document.addEventListener(ev,grabSelection,{passive:true}));
+  document.addEventListener('copy',()=>{
+    const t=(window.getSelection?window.getSelection().toString():'').trim();
+    if(t) push(B.copies,{ text:t.slice(0,500), at:Date.now()-B.startedAt });
+  });
+
+  // Window resizes (debounced)
+  let rz=null;
+  window.addEventListener('resize',()=>{
+    clearTimeout(rz);
+    rz=setTimeout(()=>push(B.resizes,{ w:window.innerWidth, h:window.innerHeight, at:Date.now()-B.startedAt }),250);
+  },{passive:true});
+
+  // Touch position and pressure
+  document.addEventListener('touchstart',e=>{
+    for(const t of e.changedTouches){
+      B.touches.count++;
+      if(B.touches.points.length<200) B.touches.points.push({ x:Math.round(t.clientX), y:Math.round(t.clientY), vw:window.innerWidth,
+        force: t.force||null, radiusX: t.radiusX||null, radiusY: t.radiusY||null, at:Date.now()-B.startedAt });
+    }
+  },{passive:true});
+
+  // Device motion / orientation, only where no permission prompt is required
+  if(B.motion.supported && !B.motion.needsPermission){
+    let lastM=0, lastO=0;
+    window.addEventListener('devicemotion',e=>{
+      const n=Date.now(); if(n-lastM<1000) return; lastM=n;
+      const a=e.accelerationIncludingGravity||{}, r=e.rotationRate||{};
+      B.motion.samples++;
+      B.motion.latest={ ax:a.x, ay:a.y, az:a.z, alpha:r.alpha, beta:r.beta, gamma:r.gamma, interval:e.interval };
+    },{passive:true});
+    window.addEventListener('deviceorientation',e=>{
+      const n=Date.now(); if(n-lastO<1000) return; lastO=n;
+      B.motion.orientation={ alpha:e.alpha, beta:e.beta, gamma:e.gamma, absolute:e.absolute };
+    },{passive:true});
+  }
+})();
+
+function buildAndRender() {
+  const p = buildProfile();
+  renderProfile(p);
+  renderSignalTable();
+  renderFingerprintBars();
+  renderCookies();
+  renderTrackers();
+  renderCases(p);
+  initEvents();
+  log('Signal collection complete — '+countSignals()+' data points captured.');
+}
+
+function countSignals() {
+  let n = 17;
+  if(S.webrtc && S.webrtc.length) n += S.webrtc.length;
+  if(S.battery) n += 3;
+  if(S.media) n += 3;
+  if(S.fonts && S.fonts.length) n += S.fonts.length;
+  return n;
+}
+
+// ── PROFILE ENGINE ──
+// ══ INFERENCE ENGINE START ══
+// Implements inference-map.md (Tier 1 rules, Tier 2 conclusions, assembly).
+// Pure: reads only its argument, never page globals or the DOM, so
+// tests/run-personas.js can run exactly this code against test visitors.
+// Statements are plain text; the renderer escapes them.
+// Profile order (devlog 053): most direct to most abstract. Time, location, internet provider, hardware, then everything else.
+const ENG_SLOTS=['time','location','provider','device','software','language','history','privacy','access'];
+const ENG_CONF_RANK={Obs:0,Strong:1,Likely:2,Weak:3};
+const ENG_MAX_WEAK=2;
+const ENG_MAX_SENT=4;   // sentences per paragraph (devlog 045)
+const ENG_ASK=/⟦([^|⟧]*)\|([^⟧]*)⟧/g;   // ⟦full|short⟧: a "sites can see this" clause, said once per profile (devlog 045)
+// Sentences, not splitting after abbreviations such as "St." or "D.C."
+function engSentences(t){ return String(t).trim().split(/(?<=[.!?…”])\s+(?=[A-Z“‘$0-9])/).reduce((out,x)=>{ if(out.length&&/\b(St|Mt|Ft|Dr|Mr|Mrs|Ms|Jr|Sr|D\.C|vs)\.$/.test(out[out.length-1])) out[out.length-1]+=' '+x; else out.push(x); return out; },[]); }
+const ENG_US_TZ=/^(America\/(New_York|Detroit|Chicago|Denver|Phoenix|Boise|Los_Angeles|Anchorage|Juneau|Sitka|Nome|Yakutat|Metlakatla|Adak|Menominee|Indiana\/.+|Kentucky\/.+|North_Dakota\/.+)|Pacific\/Honolulu)$/;
+const ENG_TZ_COUNTRY={'Europe/London':'GB','Europe/Dublin':'IE','Europe/Paris':'FR','Europe/Berlin':'DE','Europe/Madrid':'ES','Europe/Rome':'IT','Europe/Amsterdam':'NL','Europe/Brussels':'BE','Europe/Lisbon':'PT','Europe/Stockholm':'SE','Europe/Oslo':'NO','Europe/Copenhagen':'DK','Europe/Helsinki':'FI','Europe/Warsaw':'PL','Europe/Prague':'CZ','Europe/Vienna':'AT','Europe/Zurich':'CH','Europe/Athens':'GR','Europe/Istanbul':'TR','Europe/Kyiv':'UA','Europe/Moscow':'RU','America/Toronto':'CA','America/Vancouver':'CA','America/Montreal':'CA','America/Mexico_City':'MX','America/Bogota':'CO','America/Lima':'PE','America/Santiago':'CL','America/Sao_Paulo':'BR','America/Argentina/Buenos_Aires':'AR','America/Puerto_Rico':'PR','Asia/Tokyo':'JP','Asia/Seoul':'KR','Asia/Shanghai':'CN','Asia/Hong_Kong':'HK','Asia/Taipei':'TW','Asia/Kolkata':'IN','Asia/Manila':'PH','Asia/Singapore':'SG','Asia/Jakarta':'ID','Asia/Ho_Chi_Minh':'VN','Asia/Bangkok':'TH','Asia/Dubai':'AE','Asia/Jerusalem':'IL','Australia/Sydney':'AU','Australia/Melbourne':'AU','Pacific/Auckland':'NZ','Africa/Lagos':'NG','Africa/Cairo':'EG','Africa/Johannesburg':'ZA','Africa/Nairobi':'KE'};
+const ENG_CC_FONTS=['Acumin Pro','Adobe Caslon Pro','Trajan Pro','Bickham Script Pro','Kozuka Gothic Pro'];   // install with Creative Cloud apps
+const ENG_ADOBE_FONTS=['Minion Pro','Myriad Pro','Adobe Garamond Pro'];                                     // may come with Acrobat Reader too
+const ENG_DEV_FONTS=['Fira Code','JetBrains Mono','Hack','Inconsolata','IBM Plex Mono'];                     // Cascadia Code excluded (ships with Windows Terminal)
+const ENG_US_STATES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'Washington, D.C.',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',PR:'Puerto Rico'};
+// Internet provider types, matched on the lookup's organization name (first match wins, so order matters).
+// [pattern, brand name or null (use the cleaned org name), type]. Starts with major US providers; extend in the research step.
+const ENG_PROVIDERS=[
+  [/google fiber/i,'Google Fiber','home'],
+  [/space exploration|starlink|spacex/i,'Starlink','satellite'],
+  [/viasat|wildblue/i,'Viasat','satellite'],
+  [/hughes/i,'HughesNet','satellite'],
+  [/cellco|verizon wireless/i,'Verizon','mobile'],
+  [/at&t mobility|att mobility/i,'AT&T','mobile'],
+  [/t-mobile|sprint|metropcs/i,'T-Mobile','mobile'],
+  [/united states cellular|us cellular/i,'UScellular','mobile'],
+  [/dish wireless|boost/i,'Boost Mobile','mobile'],
+  [/charter|spectrum|time warner cable/i,'Spectrum','home'],
+  [/comcast/i,'Xfinity','home'],
+  [/earthlink/i,'EarthLink','home'],
+  [/^at&t|att services|at&t services|at&t corp/i,'AT&T','home'],
+  [/verizon|mci communications|uunet/i,'Verizon','home'],
+  [/cox communications/i,'Cox','home'],
+  [/cablevision|altice|csc holdings|optimum/i,'Optimum','home'],
+  [/frontier/i,'Frontier','home'],
+  [/centurylink|qwest|lumen|brightspeed/i,null,'home'],
+  [/windstream|kinetic/i,'Windstream','home'],
+  [/mediacom|wideopenwest|\bwow\b|rcn|astound|grande|wave broadband|cable one|sparklight|ziply|consolidated communications|tds telecom|cincinnati bell|altafiber|suddenlink|armstrong|metronet|breezeline|atlantic broadband/i,null,'home'],
+  [/securus|jpay|viapath|global tel\*?link|\bgtl\b|telmate|smart communications|edovo|aventiv/i,null,'corrections'],
+  [/school district|public schools|\bisd\b|unified school|board of education|\bk-?12\b|county schools|city schools/i,null,'school'],
+  [/hospital|health system|healthcare system|health care system|medical cent(er|re)|medical college|kaiser foundation|mayo clinic|cleveland clinic/i,null,'hospital'],
+  [/librar(y|ies)/i,null,'library'],
+  [/boingo|single digits|eleven wireless|hospitality network|deep blue communications|guest-?tek|airport|hotel|marriott|hilton|hyatt|wyndham/i,null,'public-wifi'],
+  [/dod network|navy network|air force systems|\bnavy\b|\barmy\b|air force|marine corps|defense information|military/i,null,'military'],
+  [/universit(y|ies)|universidad|universit[éä]|college|institute of technology|polytechnic|research and education|internet2|\bedu\b|academ/i,null,'university'],
+  [/government|department of|county of|city of|state of|federal|ministry/i,null,'government'],
+  [/akamai|fastly|cloudflare/i,null,'relay'],   // Apple iCloud Private Relay exits through these; keeps the rough region
+  [/mullvad|31173 services|nordvpn|tefincom|proton|private internet access|expressvpn|express vpn|surfshark|windscribe|ipvanish|cyberghost|hide\.me|vpn/i,null,'hosting'],
+  [/amazon|aws|google llc|google cloud|microsoft|azure|digitalocean|linode|ovh|hetzner|m247|datacamp|choopa|vultr|leaseweb|oracle|ionos|contabo|packethub|clouvider|zenlayer|psychz|cdn77|g-core|quadranet|hostinger|hosting|data ?cent(er|re)|server|colocation|cloud/i,null,'hosting'],
+  // last: names that look like a smaller internet provider, so they aren't mistaken for an employer (T2-G)
+  [/communications|telecom|telephone|broadband|internet|wireless|cable|fiber|fibre|\bnet\b|networks?\b|cooperative|\bco-?op\b|online|\bisp\b/i,null,'isp'],
+];
+function engProvider(org){
+  if(!org) return null;
+  for(const [re,brand,type] of ENG_PROVIDERS) if(re.test(org)) return {brand,type};
+  return null;
+}
+function engOrgName(org){ return String(org||'').replace(/,?\s+(Inc|LLC|L\.L\.C|Ltd|Corp|Corporation|Co|Company|S\.?A|GmbH|B\.?V|plc|LP|L\.P)\.?$/i,'').trim(); }
+function engUtcOffset(tz){ try{ const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName'); return p?p.value:null; }catch(e){ return null; } }
+
+function engTzCountry(tz){ return ENG_US_TZ.test(tz)?'US':(ENG_TZ_COUNTRY[tz]||null); }
+function engName(code,type){ try{ return new Intl.DisplayNames(['en'],{type}).of(code)||code; }catch(e){ return code; } }
+function engList(a,conj){ conj=conj||'and'; return a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' '+conj+' '+a[a.length-1]; }
+function engTime(h,m){ return `${((h+11)%12)+1}:${String(m||0).padStart(2,'0')} ${h<12?'AM':'PM'}`; }
+function engOrdinal(n){ const s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function engDuration(ms){ const s=Math.round(ms/1000); if(s<60) return s+' second'+(s===1?'':'s'); const m=Math.round(s/60); return m+' minute'+(m===1?'':'s'); }
+function engDate(sec){ return new Date(sec*1000).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}); }
+
+function profileZoneName(tz){
+  if(!tz) return '';
+  if(tz==='UTC'||tz==='Etc/UTC') return 'Coordinated Universal Time (UTC)';
+  try{
+    const part=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'longGeneric'}).formatToParts(new Date()).find(p=>p.type==='timeZoneName');
+    if(part&&!/^GMT/.test(part.value)) return part.value;
+  }catch(e){}
+  return tz;
+}
+function profileLanguageNames(langs){
+  const seen=new Set(), out=[];
+  (langs||[]).forEach(l=>{
+    const base=(l||'').split('-')[0].toLowerCase();
+    if(!base||seen.has(base)) return;
+    seen.add(base); out.push(engName(base,'language'));
+  });
+  return out;
+}
+function engGpuName(r){
+  if(!r) return '';
+  let s=String(r);
+  const m=s.match(/^ANGLE \((.*)\)$/); if(m){ const parts=m[1].split(', '); s=parts[1]||parts[0]; }
+  s=s.replace(/^ANGLE Metal Renderer: /,'').replace(/\s*\(0x[0-9a-f]+\)/ig,'').replace(/ Direct3D.*$/,'').replace(/ vs_\d.*$/,'').replace(/ OpenGL.*$/,'').replace(/\/PCIe\/SSE2$/,'').replace(/\((R|TM)\)/gi,'').replace(/\s*\([^)]*\)\s*$/,'').replace(/\s{2,}/g,' ').trim();
+  if(!s||/^Apple GPU$|SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(s)) return '';
+  return s;
+}
+// High-end graphics cards (devlog 037): NVIDIA RTX xx70 and up (20–50 series), AMD RX 7800 and up and RX 9070, workstation cards
+const ENG_GPU_HIGH=/\bRTX\s*(20|30|40|50)(70|80|90)\b|\bTITAN\b|\bQuadro\b|\bRTX\s*A\d{3,4}\b|\bRTX\s*\d{4}\s*Ada\b|\bRTX\s*PRO\b|\bRX\s*(78|79)\d0\b|\bRX\s*9070\b|\bRadeon\s*PRO\s*W\d/i;
+function engKeyboard(k){
+  if(!k) return null;
+  const q=(k.KeyQ||'').toLowerCase(), y=(k.KeyY||'').toLowerCase(), a=(k.KeyA||'').toLowerCase(), sc=(k.Semicolon||'').toLowerCase();
+  if(/[Ѐ-ӿ]/.test(q+a)) return {name:'Cyrillic', langs:['ru','uk','be','bg','sr','mk','kk']};
+  if(/[Ͱ-Ͽ]/.test(q+a)) return {name:'Greek', langs:['el']};
+  if(/[֐-׿]/.test(q+a)) return {name:'Hebrew', langs:['he']};
+  if(/[؀-ۿ]/.test(q+a)) return {name:'Arabic', langs:['ar','fa','ur']};
+  if(q==='a') return {name:'French-style AZERTY', langs:['fr']};
+  if(y==='z') return {name:'German-style QWERTZ', langs:['de','cs','sk','hu','sl','hr']};
+  if(sc==='ñ') return {name:'Spanish', langs:['es']};
+  if(sc==='ç') return {name:'Portuguese', langs:['pt']};
+  if(sc==='ò') return {name:'Italian', langs:['it']};
+  if(sc==='ş') return {name:'Turkish', langs:['tr']};
+  if(sc==='ö'||sc==='ø'||sc==='æ') return {name:'Nordic', langs:['sv','no','nb','nn','da','fi','de']};
+  return null; // US/UK-style QWERTY or unknown: nothing to say
+}
+
+// ── Area data (devlog 032): Census ACS 2020–2024 by ZIP and the state GPC list, bundled in data/ (devlog 030).
+// Passed in as D.Z by the page; when it's missing (files not loaded), every rule below that needs it stays silent.
+const ENG_US_MEDIAN_INCOME=80734;   // ACS 2020–2024, US median household income (B19013)
+const ENG_LANG_ACS={es:['spanishPct','Spanish'],fr:['frenchHaitianCajunPct','French, Haitian or Cajun'],ht:['frenchHaitianCajunPct','French, Haitian or Cajun'],
+  de:['germanWestGermanicPct','German or another West Germanic language'],nl:['germanWestGermanicPct','German or another West Germanic language'],yi:['germanWestGermanicPct','German or another West Germanic language'],
+  ru:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],pl:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],uk:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],
+  cs:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],sk:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],sr:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],
+  hr:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],bg:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],
+  ko:['koreanPct','Korean'],zh:['chinesePct','Chinese'],vi:['vietnamesePct','Vietnamese'],tl:['tagalogPct','Tagalog'],fil:['tagalogPct','Tagalog'],ar:['arabicPct','Arabic']};
+const ENG_US_LANG_PCT={spanishPct:14.35,frenchHaitianCajunPct:0.68,germanWestGermanicPct:0.46,russianPolishSlavicPct:0.7,koreanPct:0.34,chinesePct:1.11,vietnamesePct:0.49,tagalogPct:0.56,arabicPct:0.45};   // population-weighted from data/zip-language.json
+const ENG_V12_LANGS={ar:'Arabic',zh:'Chinese',hi:'Hindi',ko:'Korean',pl:'Polish',pt:'Portuguese',ru:'Russian',vi:'Vietnamese',fr:'French',de:'German',he:'Hebrew',it:'Italian',ja:'Japanese',ps:'Pashto'};   // E1-07: V12 "Communities & Languages" segments (Xandr file)
+const ENG_ASIAN_LANGS=['zh','ko','vi','tl','fil','ja','th','km','lo','hmn','my','id','ms'];
+const ENG_ASIAN_ACS=['koreanPct','chinesePct','vietnamesePct','tagalogPct','otherAsianPacificPct'];
+const engRankCache=new WeakMap();
+function engZipRow(T,zip){ const r=T&&T[zip]; if(!r||!T._fields) return null; const o={}; T._fields.forEach((f,i)=>o[f]=r[i]); return o; }
+// Share of US households (0–100) living in ZIP codes with a lower median income than `income`.
+function engIncomePct(T,income){
+  let c=engRankCache.get(T);
+  if(!c){ const rows=[]; for(const k in T){ if(k==='_fields') continue; const r=T[k]; if(r[0]&&r[4]) rows.push([r[0],r[4]]); }
+    rows.sort((a,b)=>a[0]-b[0]); const total=rows.reduce((n,r)=>n+r[1],0); let cum=0; c=rows.map(r=>{ const below=cum; cum+=r[1]; return [r[0],100*below/total]; }); engRankCache.set(T,c); }
+  let lo=0, hi=c.length;   // first ZIP whose income is ≥ this one
+  while(lo<hi){ const m=(lo+hi)>>1; if(c[m][0]<income) lo=m+1; else hi=m; }
+  return lo<c.length?c[lo][1]:100;
+}
+function engTier(pct){ const top=100-pct; return top<=10?'top 10%':top<=20?'11–20%':top<=30?'21–30%':top<=40?'31–40%':top<=50?'41–50%':'lower 50%'; }
+function engMoney(n,cap){ return '$'+(n>=cap?(cap-1).toLocaleString('en-US')+' or more':n.toLocaleString('en-US')); }
+// The visitor's area, only where the ZIP plausibly reflects where they live: a home, small-ISP or satellite
+// connection in the US, located to within 50 km. Income only when the estimate is reliable (≥200 households, MOE ≤30%, or top-coded at $250,000+).
+function engArea(Z,ipLoc,prov){
+  if(!Z||!ipLoc||ipLoc.country!=='US'||!ipLoc.postal) return null;
+  if(!prov||!['home','isp','satellite'].includes(prov.type)) return null;
+  if(ipLoc.accuracyKm!=null&&ipLoc.accuracyKm>50) return null;
+  const zip=String(ipLoc.postal).slice(0,5), inc=engZipRow(Z.income,zip), lang=engZipRow(Z.language,zip);
+  const a={zip, lang:lang&&lang.population5plus>=200?lang:null, income:null};
+  if(inc&&inc.medianHouseholdIncome&&inc.occupiedHousingUnits>=200&&(inc.medianHouseholdIncome>=250001||(inc.incomeMarginOfError!=null&&inc.incomeMarginOfError<=0.3*inc.medianHouseholdIncome))){   // top-coded incomes have no MOE
+    a.income=inc.medianHouseholdIncome; a.rent=inc.medianGrossRent; a.own=inc.ownerOccupiedPct;
+    a.pct=engIncomePct(Z.income,a.income); a.tier=engTier(a.pct);
+    a.high=a.pct>=80; a.low=a.pct<20; a.belowMedian=a.income<ENG_US_MEDIAN_INCOME;
+  }
+  return (a.income||a.lang)?a:null;
+}
+function engAreaSentence(a){
+  return `In ZIP code ${a.zip}, the median household income is ${engMoney(a.income,250001)} a year`+(a.rent?`, the median rent is ${engMoney(a.rent,3501)} a month`:'')
+    +`, and ${Math.round(a.own)}% of homes are lived in by their owners.`;
+}
+// A-02 · Berg, Burg, Gombović & Puri, RFS 2020: German e-commerce data, so the wording says so (devlog 035)
+const ENG_A02_IPHONE=' Lenders read your phone too: in a German lending study, the gap in repayment between iPhone and Android users was as large as the gap between an average credit score and a top-fifth one.', ENG_A02_ANDROID=' Lenders read your phone too: in a German lending study, Android users defaulted on payments about 1.7 times as often as iPhone users (1.79% vs. 1.07%).';
+// Area industry (devlog 037): the 13 Census sectors shared by zip-industry.json and zip-industry-earnings.json
+const ENG_SECTOR_NAMES=['agriculture, forestry, fishing and mining','construction','manufacturing','wholesale trade','retail','transportation, warehousing and utilities','information','finance, insurance and real estate','professional, scientific and management services','education and health care','arts, entertainment, hotel and food services','other services','public administration'];
+// Highest median earnings among sectors with at least 50 local workers and a reliable estimate (MOE ≤30%, filtered in the data); needs two such sectors.
+function engTopWageSector(Z,zip){
+  const ind=engZipRow(Z&&Z.industry,zip), ern=Z&&Z.earnings&&Z.earnings[zip];
+  if(!ind||!ern) return null;
+  const workers=ind.civilianWorkers16plus, shares=Z.industry[zip].slice(1), wages=ern.slice(1);
+  const ok=ENG_SECTOR_NAMES.map((n,i)=>({n,w:wages[i],count:workers*(shares[i]||0)/100})).filter(x=>x.w&&x.count>=50);
+  if(ok.length<2) return null;
+  return ok.sort((a,b)=>b.w-a.w)[0].n;
+}
+const ENG_FCC='Carriers have sold where their customers are: in 2024 the FCC fined the major US wireless carriers nearly $200 million for it, and the Supreme Court upheld the fines in 2026.';   // FCC forfeiture orders, Apr 2024 (devlog 045); E2-09 (upheld 2026)
+// Per-carrier fines (E2-09, The Record 2026): T-Mobile $80.1M + Sprint $12.2M, AT&T $57.3M, Verizon $46.9M
+const ENG_CARRIER_FINE={'T-Mobile':'T-Mobile and Sprint, now one company, were fined $92 million for selling customers’ locations without consent, and the Supreme Court upheld the fines in 2026.','AT&T':'AT&T was fined $57 million for selling customers’ locations without consent, and the Supreme Court upheld the fine in 2026.','Verizon':'Verizon was fined nearly $47 million for selling customers’ locations without consent, and the Supreme Court upheld the fine in 2026.'};
+// Round 2 (devlog 058): research-plan.md §11
+const ENG_SCAM=' Scam ads check for exactly this, a home connection and an ordinary browser, before showing a fake Microsoft warning. People reported losing $1.46 billion to tech-support scams to the FBI in 2024.';   // E0-03 (Malwarebytes 2022; FBI IC3 2024)
+const ENG_VOTER=' Political campaigns pay ad firms to match home internet connections like yours to addresses on voter lists, so their ads follow chosen households onto every device in the home.';   // E0-01, E1-22, E2-16 (El Toro; The Markup 2022)
+const ENG_PEOPLESEARCH=' The man charged with killing a Minnesota legislator in 2025 kept handwritten notes naming 11 people-search sites that sell home addresses.';   // E2-27 (FBI affidavit, US v. Boelter)
+const ENG_ICE_SUBPOENA=' Sites log addresses like this one. In 2025 ICE used a subpoena, with no judge involved, to demand a student protester’s IP addresses from Google, and Google handed over his account data without telling him.';   // E2-04 (EFF 2026; The Intercept)
+const ENG_MOBILEWALLA=' One data broker charged by the FTC in 2024 kept the details from ad auctions it didn’t even win, used them to work out protesters’ race from the churches and temples their phones visited, and passed IP addresses on “for government purposes.”';   // E2-17, E1-21 (FTC v. Mobilewalla)
+const ENG_A04='Online stores have charged people different prices based on where they connect from: when the Wall Street Journal tested Staples’ site, shoppers in lower-income areas like yours were less likely to see discounts.';   // A-04 (WSJ via WTOP)
+
+// ── T1-27 (live): attention this visit ──
+function inferLive(B){
+  B=B||{}; const out=[], mean=[];   // reflections, then what they mean (devlog 052)
+  const copies=B.copies||[];
+  if(copies.length){ let t=copies[copies.length-1].text.replace(/\s+/g,' '); if(t.length>140) t=t.slice(0,140)+'…'; out.push(`You copied: “${t}”${/[.!?…]$/.test(t)?'':'.'}`); mean.push('Pages can see exactly what you select and copy.'); }
+  const tab=B.tab||{};
+  if(tab.hiddenCount>0) out.push(`You’ve left this tab ${tab.hiddenCount===1?'once':tab.hiddenCount+' times'}, for ${engDuration(tab.awayMs||0)} in total.`);
+  const secs=Object.entries(B.sectionsMs||{}).sort((a,b)=>b[1]-a[1]);
+  if(secs.length&&secs[0][1]>=10000) out.push(`You’ve spent longest on “${secs[0][0]}” (${engDuration(secs[0][1])}).`);
+  // Targeting: A-06 FTC study, B-14 Princeton CITP 2017 (devlog 028); A-32 Parkinson's capability sentence once mouse movement is recorded (third allowed, devlog 035)
+  if(out.length) mean.push('Pricing firms studied by the FTC say they use behavior on a page, down to mouse movements, to tailor prices. Hundreds of popular sites record this same kind of activity with session-replay tools, and some recordings have captured passwords.'
+    +(B.mouse&&B.mouse.moves>=50?' Researchers have screened for Parkinson’s disease from mouse movements like the ones this page recorded.':''));
+  return { ids: out.length?['T1-27']:[], text: out.concat(mean).join(' ') };
+}
+
+function inferProfile(D){
+  const S=D.S||{}, X=D.X||{}, B=D.B||{}, C=D.cookies||{};
+  const st=[];
+  const add=(id,group,section,topic,conf,text,extra)=>st.push(Object.assign({id,group,section,topic,conf,text},extra||{}));
+  const N=D.N||{};
+  // IP data (recorder N). Not trusted for location when the provider looks like a VPN or data center.
+  const ip=N.status==='ok'?N:null, prov=ip?engProvider(ip.org):null, ipHidden=!!(prov&&(prov.type==='hosting'||prov.type==='relay'));
+  const ipLoc=ip&&!ipHidden?ip:null;
+  const Z=D.Z||null, area=engArea(Z,ipLoc,prov);   // area data (devlog 032)
+  const tz=S.tz||'', zone=profileZoneName(tz);
+  const isUS=ipLoc&&ipLoc.country?ipLoc.country==='US':ENG_US_TZ.test(tz);   // connection country when known, else time zone
+  const langTags=(S.langs&&S.langs.length?S.langs:[S.lang||'']);
+  const primary=langTags[0]||'', primaryBase=primary.split('-')[0].toLowerCase();
+  const fonts=new Set([...(S.fonts||[]), ...((X.fontsExtended&&X.fontsExtended.found)||[])]);
+  const ch=X.clientHints||null;
+  const mp=X.mediaPrefs||{};
+
+  // ── Device (D) ──
+  // Teen guard (A-15, devlog 028): 88% of US teens own an iPhone, so no income or lending reading on a school network
+  // or during school hours (weekdays 7 AM–4 PM). Extended to the Android lending sentence in devlog 036. The device facts still show.
+  const vt0=B.visitTime||{}, schoolHours=vt0.dayOfWeek>=1&&vt0.dayOfWeek<=5&&vt0.hour>=7&&vt0.hour<16;
+  const onSchoolNet=!!(N.status==='ok'&&engProvider(N.org)&&engProvider(N.org).type==='school');
+  const teenOK=!schoolHours&&!onSchoolNet, incomeOK=isUS&&teenOK;
+  const aDev=S.isAndroid&&!/Mobile/i.test(S.ua||'')?'tablet':'phone';   // Android tablets leave "Mobile" out of the user agent (devlog 051)
+  if(S.isAndroid&&ch&&ch.model) add('T1-01','D','device','device-id','Obs',`Your ${aDev} reports its model as ${ch.model}.§⟦ Any site you visit can read your model number, which| Your model number⟧ gives away roughly what you paid for your ${aDev} and how old it is.`+(teenOK?ENG_A02_ANDROID:''),{model:ch.model});   // A-02 (Berg et al. 2020, German data; devlog 035)
+  // Premium iPhone (devlog 043): an iPhone alone doesn't indicate wealth. Safari hides the model, so only screen sizes no
+  // non-premium model shares count (useyourloaf.com, iPhone 17 screen sizes): 440×956 @3x = 16/17 Pro Max; 420×912 @3x = iPhone Air.
+  const iw=Math.min(S.sw,S.sh), ih=Math.max(S.sw,S.sh);
+  const iPrem=S.isIOS&&S.pxr===3?(iw===440&&ih===956?'an iPhone 16 Pro Max or 17 Pro Max':iw===420&&ih===912?'an iPhone Air':null):null;
+  const iIncome=incomeOK&&!!iPrem;
+  if(S.isIOS&&S.isMobile) add('T1-02','D','device','device-id', iIncome?'Likely':'Obs',
+    'You’re on an iPhone.'+(iPrem?` Its screen size matches only ${iPrem}, among Apple’s highest-priced phones.`:'')
+    +'§'+(iIncome?' In the US, owning an iPhone was the single best predictor of high household income in 2016, right 69% of the time.':'')
+    +(isUS?` Advertisers ${iIncome?'also ':''}pay a premium to reach iPhone users like you.`:'')
+    +(incomeOK?ENG_A02_IPHONE:''), {premium:iIncome});   // A-02 (German data; devlog 035), withheld by the teen guard
+  const rawGpu=(X.webgl&&X.webgl.unmaskedRenderer)||'';
+  const chip=rawGpu.match(/Apple (M\d+)(?: (Pro|Max|Ultra))?/);
+  // Orbitz (T1-36, A-03) is a meaning of whichever sentence says you're on a Mac: the chip sentence when it fires, otherwise T1-36's own (devlog 054)
+  const macDesk=S.isMac&&!S.isIOS&&!S.isMobile&&!(S.touch>0), ENG_ORBITZ='Orbitz found that Mac users like you spend up to 30% more on hotels, and showed them pricier rooms first.';
+  if(chip) add('T1-04','D','device','device-id','Strong',
+    `Your Mac runs on an Apple ${chip[1]}${chip[2]?' '+chip[2]:''} chip${chip[2]?', from the higher-priced tiers of Apple’s lineup':''}.`+(macDesk?'§ '+ENG_ORBITZ:''), {premium:!!chip[2]});
+  else { const gpu=engGpuName(rawGpu)||(X.webgpu&&X.webgpu.description)||''; const hi=ENG_GPU_HIGH.test(gpu);
+    if(gpu&&!S.isMobile) add('T1-03','D','device','device-id',hi?'Likely':'Obs',`Your computer’s graphics hardware identifies itself as ${gpu}${hi?', a high-end card, which suggests disposable income and a higher socioeconomic bracket':''}.§⟦ Sites read your graphics hardware without asking.|⟧`,{premium:hi&&incomeOK}); }
+  if((mp.colorGamut==='p3'||mp.colorGamut==='rec2020')&&mp.dynamicRange==='high'&&!S.isMac&&!S.isIOS)
+    add('T1-05','D','device','display','Likely','Your screen supports wide colour and HDR, features found mostly on higher-priced displays.',{premium:true});
+  if(S.isWin&&ch&&ch.platformVersion){ const major=parseInt(ch.platformVersion,10);
+    if(major>=1&&major<13) add('T1-06','D','device','device-age','Strong','Your computer runs Windows 10, which stopped receiving free security updates on October 14, 2025.'+(isUS?' About 1 in 7 US Windows computers still runs it.':'')+'§ Every site can see you’re still on Windows 10, and Microsoft warns that PCs like yours are “at a greater risk for viruses and malware.”',{costSignal:true});   // E0-03 (Microsoft Support)
+    else if(major===0) add('T1-06','D','device','device-age','Strong','Your computer runs a version of Windows older than 10, which no longer receives security updates.§ Every site can see which version of Windows you run, and a computer without security updates is an easy target for malware.',{costSignal:true}); }
+  if(S.isAndroid&&S.ram&&S.ram<=2) add('T1-07','D','device','cost','Likely',`Your ${aDev} has ${S.ram} GB of memory, which is typical of lower-cost models.`,{lowCost:true});
+  if(S.conn&&S.conn.save) add('T1-08','D','device','data-plan','Likely','Your browser asks websites to use less data, a setting usually turned on to manage a limited data plan.',{costSignal:true});
+  if(X.screen&&X.screen.isExtended===true) add('T1-09','D','device','monitors','Obs','You’re using more than one monitor, a setup most common at a desk used for work.');
+  // T1-36 · Mac (devlog 028; A-03, company figures via ABC News 2012)
+  // T1-35 · Android phone (devlog 033). Only when T1-01 hasn't already named the model. No income reading from Android alone (B-08).
+  if(S.isAndroid&&S.isMobile&&!(ch&&ch.model)) add('T1-35','D','device','platform','Obs',`You’re on an Android ${aDev}.§`+(teenOK?ENG_A02_ANDROID:''));   // A-02 (German data; devlog 035)
+  // T1-37 · low battery (devlog 033; Chromium only). Uber sentence (A-40) added without a checked source, by the user's decision (devlog 034).
+  if(S.battery&&typeof S.battery.level==='number'&&S.battery.level<0.2&&!S.battery.charging)
+    add('T1-37','D','device','battery','Obs',`Your battery is at ${Math.round(S.battery.level*100)}% and not charging.§⟦ Chrome-based browsers let any site read your battery level without asking.|⟧ Uber’s head of economic research said a dying battery is one of the strongest signs someone will pay surge prices.`);
+  if(macDesk) add('T1-36','D','device','platform','Obs',chip?'':'You’re on a Mac.§ '+ENG_ORBITZ,{mac:true});
+
+  // ── Installed software (W) ──
+  const dev=ENG_DEV_FONTS.filter(f=>fonts.has(f));
+  if(dev.length) add('T1-18','W','software','dev-fonts','Likely',
+    `Your computer has ${engList(dev)} installed, ${dev.length>1?'programming fonts that don’t':'a programming font that doesn’t'} come with any operating system. People who install ${dev.length>1?'them':'it'} usually write code.`);
+  const cc=ENG_CC_FONTS.filter(f=>fonts.has(f)), adobe=ENG_ADOBE_FONTS.filter(f=>fonts.has(f));
+  if(cc.length) add('T1-17','W','software','adobe','Likely',`Your computer has ${engList(cc)}, ${cc.length>1?'fonts that come':'a font that comes'} with Adobe’s Creative Cloud apps, a paid subscription.`,{paidSoftware:true});
+  else if(adobe.length) add('T1-17','W','software','adobe','Obs',`Your computer has ${engList(adobe)}, ${adobe.length>1?'fonts':'a font'} distributed with Adobe software.`);
+  const voiceLangs=[...new Set((X.voicesList||[]).filter(v=>v.local).map(v=>(v.lang||'').split(/[-_]/)[0].toLowerCase()).filter(b=>b&&b!=='en'))];
+  if(S.isWin&&voiceLangs.length) add('T1-13','W','software','voices','Likely',   // Windows only: macOS/iOS/Android ship many languages by default
+    `Your computer has text-to-speech voices installed for ${engList(voiceLangs.map(b=>engName(b,'language')))}, which usually come from language packs added by the owner.`,{supportLangs:voiceLangs});
+  const kb=engKeyboard(X.keyboardLayout);
+  if(kb) add('T1-30','W','software','keyboard','Obs',`Your keyboard is set to a ${kb.name} layout, which usually reflects the language you type in every day.`,{supportLangs:kb.langs});
+
+  // ── Place (L, Z) ──
+  // T1-31 · location from IP (replaces T1-10 when it fires)
+  if(ipLoc&&(ipLoc.city||ipLoc.region||ipLoc.country)){
+    const inUS=ipLoc.country==='US';
+    const coarse=!prov||prov.type==='mobile';   // carrier IPs locate the carrier's regional gateway; organization networks geolocate poorly too (B-02): state/country only
+    const region=inUS?(ENG_US_STATES[ipLoc.region]||null):null;
+    const country=inUS?null:(ipLoc.country?engName(ipLoc.country,'region'):null);
+    const place=(coarse?[region||(inUS?'the United States':null),country]:[ipLoc.city,region,country]).filter(Boolean).join(', ');
+    const postal=!coarse&&ipLoc.postal?(inUS?` (ZIP code ${ipLoc.postal})`:` (postal code ${ipLoc.postal})`):'';
+    const km=ipLoc.accuracyKm, within=!coarse&&km&&km<=50?(inUS?`, to within about ${Math.max(1,Math.round(km*0.621))} miles`:`, to within about ${km} km`):'';
+    const home=!!(prov&&prov.type==='home');
+    const how=home
+      ?'§⟦ Any site or link you open can pin down roughly where you are from your IP address, and never has to ask.|⟧ Paid location services can often place you within a few miles of where you live, which is why domestic-violence advocates tell people at risk to use a VPN.'+ENG_PEOPLESEARCH   // R-07, E2-27
+      :'§⟦ Any site you visit can pin down roughly where you are from your IP address, and never has to ask.|⟧';
+    const who=inUS?ENG_ICE_SUBPOENA+ENG_MOBILEWALLA:'';   // round 2 (devlog 058): US connections only
+    // Area targeting (devlog 032), at most two targeting sentences with R-07: M-03 Google Ads tier, A-04 location pricing (below the US median)
+    const m03=area&&area.income?` By Census figures, your area falls in what Google Ads calls the ${area.tier} household-income tier, and advertisers pay extra to reach people there.`:'';   // M-03
+    const a04=area&&area.income&&area.belowMedian?' '+ENG_A04:'';
+    const areaT=home?(a04||m03):(m03+a04);
+    if(place) add('T1-31','I','place','location','Obs',`Your internet connection places you ${coarse||!ipLoc.city?'in':'in or near'} ${place}${postal}${within}${/\.$/.test(place+postal+within)?'':'.'}`+how+who+areaT,{city:ipLoc.city||null,a04:a04&&areaT.includes(a04)?a04:'',m03:m03&&areaT.includes(m03)?m03:''});   // M-01 (OpenRTB 2.6)
+  }
+  else if(zone) add('T1-10','Z','place','zone','Obs',`Your device’s clock is set to ${zone}.§ Combined with your language settings, your clock gives away your region before any site asks for your location.`);
+  // T1-32 · internet provider
+  if(ip&&ip.org&&!ipHidden){
+    const name=(prov&&prov.brand)||engOrgName(ip.org), type=prov?prov.type:null;
+    const T={
+      home:['Obs',`Your internet service is ${name}, a home internet provider.§ ${name} can tie everything sent from this connection to the name on the bill. ${ENG_FCC}`
+        +(area&&area.income&&area.belowMedian&&(/^(AT&T|Verizon|EarthLink)$/.test(name)||/centurylink|qwest/i.test(ip.org))?` ${name} has been caught charging the same price for much slower internet in lower-income neighborhoods: in 92% of the cities where its speeds varied, poorer areas got the worse deal.`:'')
+        +(isUS?ENG_VOTER+ENG_SCAM:'')],   // B-01 (The Markup 2022)
+      mobile:['Likely',`You’re connected through ${name}’s cellular network.§ ${ENG_CARRIER_FINE[name]||ENG_FCC}`],   // E2-09
+      satellite:['Obs',`You’re connected through ${name}, a satellite internet service.`+(name==='Starlink'?' Over 85% of Starlink’s US customers live in mostly rural areas, so you most likely live somewhere without cable or fiber.':'')],   // B-03
+      university:['Likely',`You’re connected through ${name}’s network, so you’re most likely on campus.`],
+      government:['Likely',`You’re connected through ${name}, a government network.§ Lobbyists aim ads at government workers like you, narrowing delivery down to a street address, individuals, and their friends and families. Ad-auction data has been used to target US political decision makers and has flowed to firms in Russia and China.`],   // A-10 (Washingtonian 2019; devlog 035), R-03 (ICCL 2023)
+      school:['Likely',`You’re connected through ${name}’s network, a school district, so you’re most likely a student or a member of school staff.`],
+      hospital:['Likely',`You’re connected through ${name}’s network, a hospital or health system, so you’re most likely a patient, a visitor or a member of staff.§ A third of top US hospital websites have sent visitors’ appointment details to Facebook. Data brokers have advertised lists of people with depression, anxiety and PTSD, some with names and home addresses, and no limits on what buyers do with them.`],   // A-35 (The Markup 2022), E0-02 (Duke 2023)
+      library:['Likely',`You’re connected through ${name}’s network, a public library.`],
+      'public-wifi':['Likely',`You’re on Wi-Fi run by ${name}, a company that provides networks for hotels, airports and other public places, so you’re most likely away from home.`],
+      military:['Likely',`You’re connected through ${name}, a US military network.§ Researchers bought data on US servicemembers, including home addresses, net worth and religion, for as little as 12 cents a record. In 2026 the Pentagon’s Central Command told Congress it had received “multiple threat reports” of adversaries using commercial location data to target or surveil US troops.`],   // A-11, E2-12 (replaces R-03's military part)
+      corrections:['Likely',`You’re connected through ${name}, a company that runs tablets and internet access in prisons and jails.`],
+      isp:['Obs',`Your internet service is ${name}.`],
+    }[type]||['Obs',`Your IP address is registered to ${name}.§⟦ Any site can look up who your IP address is registered to.|⟧`];
+    add('T1-32','I','place','provider',T[0],T[1],{providerType:type||'other',orgName:name,costSignal:type==='library'});
+  }
+  // T1-34 · clock vs. connection time zone
+  if(ipLoc&&ipLoc.timeZone&&tz&&tz!=='UTC'&&tz!=='Etc/UTC'){
+    const a=engUtcOffset(tz), b=engUtcOffset(ipLoc.timeZone);
+    if(a&&b&&a!==b) add('T1-34','I','place','tz-mismatch','Likely',`Your clock is set to ${zone}, but your connection is in ${profileZoneName(ipLoc.timeZone)}. Most devices set their clock automatically, so this usually means you’re connected through a VPN or your clock was set by hand. Less often, you’ve just traveled.§ Fraud-detection systems flag exactly this kind of mismatch as a sign someone is hiding their location, so anything you buy right now is more likely to be held up for extra checks.`);   // B-18
+  }
+  const names=profileLanguageNames(langTags);
+  // Round 2 (devlog 058): browser language sold as a segment (E1-01: Oracle es/ar/zh/ko), FTC Spanish example (E1-02), Android + Spanish (E1-06), scams aimed at Spanish speakers (A-23, restored)
+  const langSeg=['es','ar','zh','ko'].includes(primaryBase)?` Oracle’s ad-data arm has sold an audience of people whose browser is set to ${engName(primaryBase,'language')}, the exact setting this page just read.`:'';
+  const esMean=primaryBase==='es'?(S.isAndroid?' One data vendor sold an audience called “Android Users – Spanish Speaking”: your phone and your language.':'')
+    +(isUS?' The FTC’s own example of surveillance pricing: someone visiting a bank’s site from a US connection with Spanish as the browser language “might be offered different credit cards or money transfer.”':'')
+    +' Scammers posing as the government have sold Spanish speakers fake immigration services and false promises of student-loan forgiveness, according to the FTC.':'';
+  if(names.length>1) add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]} first, then ${engList(names.slice(1))}.§⟦ Every site sees your language settings and uses them| Sites use your language settings⟧ to decide which language, and which ads, to show you.`+langSeg+esMean);
+  else if(names.length===1&&primaryBase!=='en') add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]}.§⟦ Every site sees your language setting and uses it| Sites use your language setting⟧ to decide which language, and which ads, to show you.`+langSeg+esMean);
+  const regionM=primary.match(/-([A-Z]{2})(?:-|$)/), langRegion=regionM?regionM[1]:null, tzCountry=engTzCountry(tz);
+  const ipCountry=ipLoc&&ipLoc.country||null, here=ipCountry||tzCountry;   // connection country when known (devlog 017)
+  if(langRegion&&here&&langRegion!==here)
+    add('T1-12','L','place','lang-region','Likely',ipCountry
+      ?`Your browser’s language is set for ${engName(langRegion,'region')}, and your connection is in ${ipCountry==='US'?'the United States':engName(ipCountry,'region')}.`
+      :`Your browser’s language is set for ${engName(langRegion,'region')}, and your clock is set to ${zone}.`,{langRegion});
+  // T1-14 (clock format) removed in devlog 028: it never fired.
+
+  // ── Time (T) ──
+  const vt=B.visitTime||{}, h=vt.hour, dayName=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][vt.dayOfWeek];
+  if(typeof h==='number'){
+    if(h<5) add('T1-16','T','time','time-of-visit','Obs',`It’s ${engTime(h,vt.minute)} where you are.§ In one retailer’s survey, 39% of Americans admitted to impulse buys when shopping online late at night. Lenders watch the clock too: in German online-shopping data, orders placed between midnight and 6 AM defaulted about twice as often as average.`);   // A-41 (CouponFollow 2026); A-02 (German data; devlog 035)
+    else add('T1-15','T','time','time-of-visit','Obs',`It’s ${engTime(h,vt.minute)} on a ${dayName} where you are.`,
+      {atWork:!S.isMobile&&vt.dayOfWeek>=1&&vt.dayOfWeek<=5&&h>=9&&h<17});
+  }
+  if(X.webdriver===true) add('T1-19','T','time','automation','Strong','This page is being read by automated software, not directly by a person.');
+
+  // ── History (H) ──
+  // T1-26 (return visits) removed in devlog 037: the page's cookies are session cookies, so there is no visit history.
+  if(S.histLen>1) add('T1-28','H','history','tab-history','Obs',
+    (S.histLen>=50?'This tab had at least 49 pages in its history before you arrived.':`This tab had ${S.histLen-1} ${S.histLen-1===1?'page':'pages'} in its history before you arrived.`)+'§⟦ Any page can read how many pages are in a tab’s history, though not the pages themselves.| This page can’t see what those earlier pages were.⟧');
+  const refHost=S.ref?(S.ref.split('/')[2]||''):'';
+  // Nothing is said when there is no referrer (unavailable data is left out).
+  const refNote=' The site you came from passed that along automatically, stitching this visit to what you were doing a moment ago.';
+  if(S.ref&&/(^|\.)google\./.test(refHost)) add('T1-29','H','history','referrer','Obs','You arrived from a Google search.§'+refNote);
+  else if(S.ref){
+    // B-26 (Pew 2026, US adults 18–29 vs. 65+). Adults only: nothing is said about under-18s (devlog 021)
+    const skew=[[/(^|\.)reddit\.com$/,'Reddit',40,6],[/(^|\.)tiktok\.com$/,'TikTok',65,11],[/(^|\.)instagram\.com$/,'Instagram',79,21]].find(x=>x[0].test(refHost));
+    add('T1-29','H','history','referrer','Obs',`You arrived from ${refHost}.§`+refNote+(skew?` ${skew[1]} skews young: ${skew[2]}% of US adults under 30 use it, vs. ${skew[3]}% of those over 65.`:''));
+  }
+
+  // ── Privacy (P) ──
+  const canvasBlocked=S.canvas==='blocked', canvasRandom=!canvasBlocked&&S.canvasStable===false;
+  const audioBlocked=S.audio==='blocked', audioRandom=!audioBlocked&&X.audioCheck&&X.audioCheck.stable===false&&X.audioCheck.read2&&X.audioCheck.read2!=='blocked';
+  const fp=[], fpSignals=[]; let fpMean='';
+  if(canvasBlocked){ fp.push('Your browser refused to let this page read back a hidden drawing, which blocks canvas fingerprinting.'); fpSignals.push('canvas fingerprint'); }
+  else if(canvasRandom){ fp.push('Asked to draw the same hidden image twice, your browser gave two different answers. It is disguising your device.'); fpSignals.push('canvas fingerprint'); }
+  else if(S.canvas){ fp.push(`This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it${!audioBlocked&&!audioRandom&&S.audio?', and does the same with a silent sound':''}. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.`); fpMean=' That fingerprint follows you from site to site, even after you clear your cookies and browsing history.'; }
+  if(audioBlocked){ fp.push('Your browser also blocked the audio fingerprint.'); fpSignals.push('audio fingerprint'); }
+  else if(audioRandom){ fp.push('Its audio fingerprint also changed between two reads.'); fpSignals.push('audio fingerprint'); }
+  else if(S.audio&&(canvasBlocked||canvasRandom)) fp.push('It did measure how your device processes a silent sound, which still varies between devices and browsers.');
+  if(fp.length) add('T1-21','P','privacy','fingerprint', fpSignals.length?'Strong':'Obs', fp.join(' ')+'§'+fpMean+' Since February 2025, Google no longer bars advertisers using its ad products from fingerprinting you. The UK’s privacy regulator called the change “irresponsible.”', {blocking:fpSignals});   // E3-11 (Google policy, Feb 2025; ICO)
+  if(S.adblock){ // GA-blocked check removed with GA (devlog 011)
+    const notStopped=[]; if(!canvasBlocked&&!canvasRandom&&S.canvas) notStopped.push('the canvas fingerprint'); if(!audioBlocked&&!audioRandom&&S.audio) notStopped.push('the audio result');
+    const t=['An ad blocker is active in your browser.'];
+    if(notStopped.length) t.push(`It did not stop ${notStopped.join(' or ')}, because fingerprinting runs inside the page instead of loading anything from a tracker’s servers.`);
+    t.push('§Blocking ads puts you on a list of its own: Acxiom sells an audience of people who “Use Plug-In or Extension” to block ads. About a third of Americans use one, and advertisers’ research describes ad-blocker users worldwide as mostly young, educated men.');   // E1-26 (Xandr file), A-39 (GWI)
+    add('T1-20','P','privacy','blockers','Obs',t.join(' '),{blocking:['ads']});
+  }
+  const utc=tz==='UTC'||tz==='Etc/UTC', letterbox=S.vw%200===0&&S.vh%100===0;
+  if(utc&&primaryBase==='en'&&(letterbox||canvasRandom))
+    add('T1-22','P','privacy','tor','Strong', letterbox
+      ?'Your browser reports UTC time and a rounded window size, the pattern produced by Tor Browser’s protections.'
+      :'Your browser reports UTC time and disguises its fingerprint, the pattern of Tor Browser or Firefox’s strictest privacy mode.',
+      {blocking:['your real time zone'].concat(letterbox?['your window size']:[]), tor:true});
+  { const t22=st.find(s=>s.id==='T1-22'); if(t22) t22.text+='§ Leaked NSA rules marked people who simply searched for or visited the sites of privacy tools like Tails.'; }   // B-24 (Schneier 2014)
+  if(ipHidden&&prov.type==='relay') add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${engOrgName(ip.org)}, not a home or mobile provider. You’re most likely using a privacy relay such as Apple’s iCloud Private Relay, which hides your exact location but keeps your rough region.§ Fraud-scoring services rate every visitor from 0 to 100 using their IP address, browser and language, and flag VPN connections. One recommends “flagging or blocking” anyone who scores 90 or more.`,{blocking:['your exact location'],relay:true});
+  else if(ipHidden) add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${(prov&&prov.brand)||engOrgName(ip.org)}, a data-center or VPN company, not a home or mobile provider. You’re most likely using a VPN, which hides your real location from this page.§ Fraud-scoring services rate every visitor from 0 to 100 using their IP address, browser and language, and flag VPN connections. One recommends “flagging or blocking” anyone who scores 90 or more.`,{blocking:['your real location']});   // E1-19 (IPQualityScore docs)
+  const req=[], reqM=[]; if(S.dnt==='1'){ req.push('You’ve asked websites not to track you (Do Not Track).'); reqM.push('Most sites ignore Do Not Track, and because so few browsers send it, it actually makes yours easier to single out.'); }   // B-22
+  if(X.gpc===true){
+    // B-23 (devlog 032): the state sentence when the connection is in a state whose law requires honoring the signal (data/gpc-states.json)
+    const g=ip&&!ipHidden&&ip.country==='US'&&Z&&Z.gpc&&Z.gpc[ip.region], today=new Date().toISOString().slice(0,10);
+    if(g&&g.requiredFrom<=today){ req.push('Your browser sends Global Privacy Control, an opt-out signal.'); reqM.push(ip.region==='CA'
+      ?'In California, sites are legally required to treat Global Privacy Control as an opt-out of selling or sharing your data. Sephora paid $1.2 million in 2022 for ignoring it.'   // California AG 2022
+      :`In ${g.state}, sites covered by the state’s privacy law are legally required to treat Global Privacy Control as an opt-out of selling your data and of targeted advertising.`); }
+    else req.push('Your browser sends Global Privacy Control, an opt-out signal recognized under California law and in several other states.');
+  }
+  if(req.length) add('T1-23','P','privacy','requests','Obs',req.join(' ')+(reqM.length?'§ '+reqM.join(' '):''),{requests:req.length});
+
+  // ── Accessibility (A) ──
+  const acc=[], vis2=[];
+  if(mp.forcedColors===true){ acc.push('force high-contrast colours'); vis2.push('forced'); }
+  if(mp.contrast==='more'){ acc.push('increase contrast'); vis2.push('contrast'); }
+  if(mp.invertedColors===true){ acc.push('invert colours'); vis2.push('inverted'); }
+  if(S.reducedMotion) acc.push('reduce motion');
+  if(acc.length) add('T1-24','A','access','a11y-settings','Obs',`Your device is set to ${engList(acc)}.§⟦ Sites can read accessibility settings without asking.|⟧`,{visual:vis2});
+  const rf=['OpenDyslexic','Atkinson Hyperlegible'].filter(f=>fonts.has(f));
+  if(rf.length) add('T1-25','A','access','a11y-fonts','Likely',
+    `You’ve installed ${engList(rf)}, ${rf.length>1?'typefaces':'a typeface'} designed for ${rf.includes('OpenDyslexic')&&rf.includes('Atkinson Hyperlegible')?'readers with dyslexia and low vision':rf[0]==='OpenDyslexic'?'readers with dyslexia':'readers with low vision'}.`,{readingFonts:rf});
+
+  // ── Tier 2 ──
+  const get=id=>st.find(s=>s.id===id), concl=[], suppressed=[];
+  const premium=st.filter(s=>s.premium), paid=st.filter(s=>s.paidSoftware);
+  const areaInc=area&&area.income?area:null, hasT31=!!get('T1-31');
+  // T2-A · income: premium device + (paid software, or a high-income ZIP: top 20% of US households by area income).
+  // A premium device in a low-income ZIP (bottom 20%) draws no conclusion (devlog 032). Area figures are stated as the area's, not the visitor's.
+  if(isUS&&premium.length&&(paid.length||(areaInc&&areaInc.high))){
+    if(areaInc&&areaInc.low) suppressed.push({id:'T2-A',reason:'premium device in a low-income ZIP; no conclusion'});
+    else concl.push({id:'T2-A',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id).concat(areaInc&&hasT31?['T1-31']:[]),
+      text:(paid.length?'Your equipment and software are consistent with a higher-income household.':'Your device is consistent with a higher-income household, and so is the area you’re connecting from.')
+        +(areaInc?' '+engAreaSentence(areaInc):'')});
+  }
+  // T2-B · tight budget: low-cost phone + a cost setting, a library network, or (devlog 032) a low-income ZIP
+  const low=get('T1-07'), costs=st.filter(s=>s.costSignal), lowZip=!!(areaInc&&areaInc.low);
+  if(low&&(costs.length||lowZip))
+    concl.push({id:'T2-B',conf:'Likely',absorbs:[low.id,...costs.map(s=>s.id)].concat(lowZip&&hasT31?['T1-31']:[]),
+      text:`Taken together, your ${aDev}${costs.length?' and its settings':''}${lowZip?(costs.length?', and the area you’re connecting from,':' and the area you’re connecting from'):''} suggest you’re managing costs carefully.`
+        +(lowZip?' '+engAreaSentence(areaInc):'')
+        +'§ Data brokers sell households like this on lists named “Hard Times”, “Rural and Barely Making It” and “Credit Crunched: City Families”, and grade people as “Underbanked Customers – Highly Likely” or “Payday Prospects”. Cash-advance apps have aimed ads at people living “paycheck to paycheck”. One broker, Epsilon, sold data on more than 30 million consumers to fraud schemes and paid $150 million to settle Justice Department charges.'});   // + E1-11 (Xandr: Epsilon, Claritas), E2-29 (DOJ 2021, verified)   // A-08 (US Senate 2013), M-07 (Media Matters 2022), R-06 (DOJ 2021; third targeting sentence allowed, devlog 035)
+  // T2-C · language at home: support from installed software (W) or (devlog 032) the ZIP's share of speakers (I)
+  const support=st.filter(s=>s.supportLangs&&s.supportLangs.includes(primaryBase));
+  const acs=ENG_LANG_ACS[primaryBase], zipShare=acs&&area&&area.lang?area.lang[acs[0]]:null;
+  const zipSupport=zipShare!=null&&zipShare>=Math.max(5,2*ENG_US_LANG_PCT[acs[0]]);
+  if(isUS&&primaryBase&&primaryBase!=='en'&&get('T1-11')&&(support.length||zipSupport)){
+    const ln=engName(primaryBase,'language');
+    const asianShare=area&&area.lang?ENG_ASIAN_ACS.reduce((n,k)=>n+(area.lang[k]||0),0):0;
+    concl.push({id:'T2-C',conf:'Likely',absorbs:['T1-11',...(get('T1-12')?['T1-12']:[]),...support.map(s=>s.id)].concat(zipSupport&&hasT31?['T1-31']:[]),
+      text:`You most likely speak ${ln} at home.`
+        +(zipSupport?(acs[1]===ln?` So do ${Math.round(zipShare)}% of people in your ZIP code`:` In your ZIP code, ${Math.round(zipShare)}% of people speak ${acs[1]} at home`)+`, against ${ENG_US_LANG_PCT[acs[0]]<1?'under 1':Math.round(ENG_US_LANG_PCT[acs[0]])}% nationally.`:'')   // ACS C16001
+        +'§'+(primaryBase==='es'?' About 93% of Spanish speakers in the US are Hispanic or Latino.':'')   // A-22 (Pew, 2011 ACS; people who speak Spanish at home)
+        +(primaryBase==='es'?' Marketers sell Hispanic Americans in tiers, down to one labeled “Least Acculturated Hispanic and Spanish Dominant Language”, and by generation in the US and by country of origin.':'')   // M-05 reworded (devlog 058): E1-03 (Claritas), E1-05 (Adsmovil); no claim that browser language feeds these
+        +(primaryBase==='es'||ENG_ASIAN_LANGS.includes(primaryBase)?' Facebook sorted users into “Ethnic Affinity” groups based on pages they liked, and a housing ad excluding Hispanic, African-American and Asian-American users was approved in 15 minutes.':'')   // A-24 restored (ProPublica 2016), E0-11
+        +(primaryBase!=='es'?' Data brokers have sold “Foreign Language Household” labels for languages like Russian, Hindi, Tagalog or Cantonese, and some rate how “assimilated” to English a household is.'
+          +(ENG_V12_LANGS[primaryBase]?` Data vendors have sold lists of “${ENG_V12_LANGS[primaryBase]} Speakers”.`:''):'')   // E0-05, E1-04 (FTC 2014), E1-07 (V12 via Oracle)
+        +(ENG_ASIAN_LANGS.includes(primaryBase)&&asianShare>=10?' The Princeton Review priced its online tutoring by ZIP code, and customers in areas with many Asian residents were 1.8 times as likely to be offered a higher price.':'')});   // A-05 (ProPublica 2015)
+  }
+  const m1=get('T1-01'), m12=get('T1-12');
+  const samsung=m1&&m1.model.match(/^SM-[A-Z]\d{3,4}([A-Z0-9]{0,3})$/i);
+  if(isUS&&m12&&samsung&&samsung[1]&&!/^(U|W)/i.test(samsung[1]))
+    concl.push({id:'T2-D',conf:'Likely',absorbs:['T1-01','T1-12'],
+      text:`Your ${aDev}’s model number marks it as an international version, not one sold by US carriers. Your device was most likely bought or set up outside the US.`
+        +'§ ICE has bought access to Webloc, a tool that can watch the phones in a chosen neighborhood and follow their owners home or to work. ICE’s own legal analysis says its data “can be queried without a warrant”. Webloc’s records listed device model, IP address and language: details this page just read.'});   // E2-01 (Citizen Lab 2026; 404 Media), replaces R-05
+  const a24=get('T1-24'), a25=get('T1-25');
+  // T2-E narrowed (devlog 037): low vision only, from the settings with a base rate (A-30). Forced colors alone, or increased
+  // contrast plus one other visual setting (inverted colors, Atkinson Hyperlegible). No dyslexia conclusion; T1-25 still shows.
+  const visE=(a24&&a24.visual)||[], hyper=!!(a25&&a25.readingFonts.includes('Atkinson Hyperlegible'));
+  if(visE.includes('forced')||(visE.includes('contrast')&&(visE.includes('inverted')||hyper)))
+    concl.push({id:'T2-E',conf:'Likely',absorbs:[a24,hyper?a25:null].filter(Boolean).map(s=>s.id),text:'Your settings indicate you likely have low vision.§ Data brokers have sold categories like interest in “Disabilities” and use of corrective lenses, and the FTC has warned that insurers could use brokers’ health categories to rate people as higher risk.'});   // E0-04 (FTC 2014)
+  const pst=st.filter(s=>s.group==='P');
+  const blocked=[...new Set(pst.flatMap(s=>s.blocking||[]))], requests=pst.reduce((n,s)=>n+(s.requests||0),0);
+  if(blocked.length&&blocked.length+requests>=2){
+    const tor=pst.some(s=>s.tor);
+    const visible=[ipLoc?'your approximate location and internet provider':(pst.some(s=>s.relay)?'your rough region':null),tor?null:'your time zone',tor?null:'screen size','language settings','what you do on this page'].filter(Boolean);
+    concl.push({id:'T2-F',conf:'Strong',absorbs:pst.filter(s=>(s.blocking&&s.blocking.length)||s.requests).map(s=>s.id),
+      text:`You’re actively hiding from trackers, and it’s partly working. This page can still see ${engList(visible)}.§ Even privacy tools have sold their users out: Avast paid $16.5 million after selling browsing data from its own privacy software.`});   // E2-30 (FTC 2024)
+  }
+
+  // ── Assembly ──
+  if(concl.some(c=>c.id==='T2-A')&&concl.some(c=>c.id==='T2-B')){
+    for(const id of ['T2-A','T2-B']){ concl.splice(concl.findIndex(c=>c.id===id),1); suppressed.push({id,reason:'contradicts '+(id==='T2-A'?'T2-B':'T2-A')+'; facts shown instead'}); }
+  }
+  // T2-G · at work at [employer]: unrecognized organization (I) + weekday working hours on a computer (T)
+  const p32=get('T1-32'), t15=get('T1-15'), t16=get('T1-16');
+  if(p32&&p32.providerType==='other'&&t15&&t15.atWork)
+    concl.push({id:'T2-G',conf:'Likely',absorbs:['T1-32','T1-15'],
+      text:`You’re most likely at work, and ${p32.orgName} is probably your employer.§ About three in four US employers log the websites their staff visit, so yours can likely see you came here, and when. Sales software runs this same lookup on visitors to other sites, naming the company behind each visit so a sales team can follow up.`});   // R-02 (ExpressVPN survey via Jibble), A-09
+  // T2-H · living on campus: university network (I) + middle of the night (T)
+  if(p32&&p32.providerType==='university'&&t16)
+    concl.push({id:'T2-H',conf:'Likely',absorbs:['T1-32','T1-16'],
+      text:`Being on campus at this hour suggests you live there, which usually means you’re a student.`});
+  // T2-I · away from home country: language region (L) and clock (Z) agree on one country; the connection (I) is in another
+  const homeCC=langRegion&&tzCountry&&langRegion===tzCountry?langRegion:null;
+  if(homeCC&&ipCountry&&ipCountry!==homeCC){
+    const cn=c=>c==='US'?'the United States':engName(c,'region');
+    concl.push({id:'T2-I',conf:'Likely',absorbs:['T1-12','T1-34'].filter(id=>get(id)),
+      text:`You’re most likely visiting from ${cn(homeCC)}, or using a VPN this page couldn’t identify.§ Hotel and travel sites have been found to change prices depending on where you connect from.`});   // A-37
+  }
+  // T2-J · likely industry from the network (devlog 028, C-06): network type (I) + weekday working hours on a computer (T)
+  // School districts (devlog 035): computer + weekday working hours only, and never a conclusion about a student
+  const IND={hospital:'healthcare',university:'higher education',government:'government',military:'the armed forces',school:'education'};
+  if(p32&&IND[p32.providerType]&&t15&&t15.atWork)
+    concl.push({id:'T2-J',conf:'Likely',absorbs:['T1-32','T1-15'],
+      text:p32.providerType==='university'
+        ?`Together, these suggest you work or study in higher education.`
+        :`Together, these suggest you work in ${IND[p32.providerType]}.`});
+  // T2-J area path (devlog 037, option B with the user's wording): premium device or professional software on a home connection
+  // in a low-income ZIP. No claim about the visitor's job; the advertiser sentence is unsourced, kept by the user's decision.
+  if(!concl.some(c=>c.id==='T2-J')&&areaInc&&areaInc.low&&(premium.length||paid.length||get('T1-18'))){
+    const top=engTopWageSector(Z,areaInc.zip);
+    if(top) concl.push({id:'T2-J',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id).concat(get('T1-18')?['T1-18']:[],hasT31?['T1-31']:[]),
+      text:`Your equipment is well above what’s typical for the area you’re connecting from, where the median household income is ${engMoney(areaInc.income,250001)} a year. The highest wages in this ZIP code are in the ${top} industry.§ Advertisers can target you on exactly this gap between your equipment and your neighborhood.`});
+  }
+  // T2-L · how you'd be priced right now (devlog 028, C-03): documented practices from two or more groups
+  const t36=get('T1-36'), t34=get('T1-34'), price=[];
+  if(t36) price.push(['D','your Mac']);   // T1-36's Orbitz sentence is absorbed into this paragraph
+  else if(S.isMobile) price.push(['D',`your ${S.isAndroid?aDev:'phone'}`]);   // A-37
+  if(t34) price.push(['Z','the mismatch between your clock and connection']);   // B-18
+  if(areaInc&&areaInc.belowMedian) price.push(['I','your area, where online stores have offered fewer discounts']);   // A-04 (devlog 032)
+  if(new Set(price.map(x=>x[0])).size>=2){
+    concl.push({id:'T2-L',conf:'Strong',absorbs:t36?['T1-36']:[],
+      text:`§Sites that adjust prices would weigh these together: ${price.length>2?price.slice(0,-1).map(x=>x[1]).join(', ')+', and '+price[price.length-1][1]:price.map(x=>x[1]).join(' and ')}.`
+        +(!t36&&S.isMobile?` Some shopping sites have shown ${aDev==='tablet'&&S.isAndroid?'mobile':'phone'} users different products.`:'')});   // A-37
+    const t31p=get('T1-31'); if(t31p&&t31p.a04&&price.some(x=>x[0]==='I')) t31p.text=t31p.text.replace(t31p.a04,'');   // said once, here
+  }
+  // T2-M · your ad profile (devlog 028, M-10): labels from two or more groups
+  const fT2F=concl.some(c=>c.id==='T2-F'), labels=[];
+  if(get('T1-02')&&isUS) labels.push(['D','iPhone user']);   // M-02
+  if(p32&&p32.providerType==='other') labels.push(['I',`on ${p32.orgName}’s network`]);   // A-09
+  else if(areaInc) labels.push(['I',`Google Ads income tier: ${areaInc.tier}`]);   // M-03 (devlog 032; ACS income by ZIP)
+  if(primaryBase==='es'&&concl.some(c=>c.id==='T2-C')) labels.push(['L','Spanish speaker: Hispanic audience segments']);   // M-05 (devlog 035)
+  if(fT2F) labels.push(['P','blocks trackers: harder to reach']);
+  if(new Set(labels.map(x=>x[0])).size>=2){
+    const t31m=get('T1-31'); if(t31m&&t31m.m03&&labels.some(x=>/^Google Ads income tier/.test(x[1]))) t31m.text=t31m.text.replace(t31m.m03,'');   // said once, in T2-M (devlog 037)
+    concl.push({id:'T2-M',conf:'Strong',absorbs:[],
+      text:`§Here’s roughly how an ad system would file you: ${labels.map(x=>x[1]).join(' · ')}. Brokers’ versions of labels like these are often wrong (in one test, their income guesses were right only 30–46% of the time), and they’re sold and used anyway.`});
+  }
+  // T2-N · servicemember under financial strain (devlog 034, R-09; wording by the user): military network (I) + a tight-budget signal on a phone (D)
+  const t07=get('T1-07'), t08=get('T1-08');
+  if(p32&&p32.providerType==='military'&&S.isMobile&&(t07||t08))
+    concl.push({id:'T2-N',conf:'Likely',absorbs:['T1-32',...[t07,t08].filter(Boolean).map(s=>s.id)],
+      text:`§On a military network, with a ${aDev} and settings that suggest you’re watching costs: this makes you a target for predatory organizations, like lenders and for-profit colleges. Payday-loan lead data sold to advertisers carries a flag: “In Military”.`});   // E1-16 (Xandr: Datastream); ~ CFPB (for-profit colleges ✓; lenders unverified)
+  // T2-O · narrowed to a few people (devlog 028, R-01): organization network + city + a distinctive device or language
+  const t31=get('T1-31'), m01=get('T1-01');
+  const distinct=m01?`a ${aDev} that reports itself as ${m01.model}`:(primaryBase&&primaryBase!=='en'?`a browser set to ${engName(primaryBase,'language')}`:null);
+  if(p32&&p32.providerType==='other'&&t31&&t31.city&&distinct)
+    concl.push({id:'T2-O',conf:'Likely',absorbs:[],
+      text:`${p32.orgName}’s network, your city and ${distinct} together narrow you to very few people.§ Matching this against a staff directory could be enough to name you.`});
+  // US only (devlog 043): conclusions are for visitors currently in the US (connection country when known, else clock).
+  // Outside the US the provider table and area data don't apply, so no conclusion fires; the facts still show.
+  if(!isUS){ concl.forEach(c=>suppressed.push({id:c.id,reason:'outside the US; no conclusion'})); concl.length=0; }
+  // one statement per topic (highest confidence wins)
+  const byTopic={};
+  st.forEach(s=>{ const cur=byTopic[s.topic]; if(!cur||ENG_CONF_RANK[s.conf]<ENG_CONF_RANK[cur.conf]){ if(cur) suppressed.push({id:cur.id,reason:'duplicate topic '+s.topic}); byTopic[s.topic]=s; } else suppressed.push({id:s.id,reason:'duplicate topic '+s.topic}); });
+  let kept=st.filter(s=>byTopic[s.topic]===s);
+  // weak cap
+  let weak=0; kept=kept.filter(s=>{ if(s.conf!=='Weak') return true; if(++weak<=ENG_MAX_WEAK) return true; suppressed.push({id:s.id,reason:'weak cap'}); return false; });
+  // conclusions absorb their facts (each fact goes to the first conclusion that claims it)
+  // Paragraphs (devlog 045): grouped by subject (place splits into network and language). A conclusion's supporting
+  // facts and the conclusion itself are separate groups.
+  const slot=s=>s.section==='place'?(['languages','lang-region'].includes(s.topic)?'language':s.topic==='provider'?'provider':'location')
+    :s.topic==='vpn'?'provider':s.section;
+  const used=new Set(), groups=[];
+  // A conclusion shares its facts' paragraph (devlog 052) and sits at the slot of its earliest fact; one without facts goes last (devlog 053).
+  const conclGroups=concl.map(c=>{ const facts=c.absorbs.filter(id=>!used.has(id)).map(id=>kept.find(s=>s.id===id)).filter(Boolean); facts.forEach(s=>used.add(s.id));
+    facts.sort((x,y)=>ENG_SLOTS.indexOf(slot(x))-ENG_SLOTS.indexOf(slot(y)));   // facts follow the profile order too
+    const at=facts.length?Math.min(...facts.map(s=>ENG_SLOTS.indexOf(slot(s)))):ENG_SLOTS.length;
+    return {at,group:{subject:'conclusion',items:facts.map(s=>({id:s.id,text:s.text})).concat([{id:c.id,text:c.text}])}}; });
+  ENG_SLOTS.concat(['end']).forEach((sl,i)=>{
+    const it=kept.filter(s=>!used.has(s.id)&&slot(s)===sl);
+    if(it.length) groups.push({subject:sl,items:it.map(s=>({id:s.id,text:s.text}))});
+    conclGroups.filter(c=>c.at===i).forEach(c=>groups.push(c.group)); });
+  // Paragraph shape (devlog 052): a statement's text is "reflection§meaning". Within a paragraph, all reflections come first, then all meanings.
+  // "Sites can see this without asking" is said once (devlog 045): the first ⟦full|short⟧ clause in reading order keeps its full wording.
+  let saidAsk=false;
+  const sents=t=>engSentences(t.replace(ENG_ASK,(m,full,short)=>{ if(saidAsk) return short; saidAsk=true; return full; })).filter(x=>x.trim());
+  // At most four sentences a paragraph. A longer group splits where its reflections end and its meanings begin, then into near-equal parts.
+  const paragraphs=[], chunk=a=>{ const out=[]; if(!a.length) return out; const size=Math.ceil(a.length/Math.ceil(a.length/ENG_MAX_SENT)); for(let i=0;i<a.length;i+=size) out.push(a.slice(i,i+size)); return out; };
+  groups.forEach(g=>{
+    const items=g.items.map(it=>{ const i=it.text.indexOf('§'); return {id:it.id,r:i<0?it.text:it.text.slice(0,i),m:i<0?'':it.text.slice(i+1).replace(/§/g,'')}; });
+    const R=[], M=[];
+    items.forEach(it=>sents(it.r).forEach(t=>R.push({id:it.id,t})));
+    items.forEach(it=>sents(it.m).forEach(t=>M.push({id:it.id,t})));
+    const parts=R.length+M.length<=ENG_MAX_SENT?[R.concat(M)]:chunk(R).concat(chunk(M));
+    parts.filter(c=>c.length).forEach(c=>paragraphs.push({section:g.subject,ids:[...new Set(c.map(x=>x.id))],text:c.map(x=>x.t).join(' ')})); });
+  return { paragraphs, zoneName:zone, refHost,
+    fired:st.map(s=>s.id), conclusions:concl.map(c=>c.id), suppressed,
+    statements:st.map(s=>({id:s.id,group:s.group,conf:s.conf,text:s.text.replace(ENG_ASK,'$1').replace(/§/g,'')})) };
+}
+// ══ INFERENCE ENGINE END ══
+
+// ── PROFILE (page glue around the inference engine) ──
+let profileShown=false;
+function engineInput(){ return { S, X, B, N, Z, cookies:{ vis } }; }
+function escHtml(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function buildProfile() {
+  const p=inferProfile(engineInput());
+  // Still used by renderCases() (Part Three); not shown in the profile. See inference-map.md Part 1, "Also affected".
+  const tz=S.tz;
+  p.isEUtz=tz.startsWith('Europe/'); p.isUStz=tz.startsWith('America/');
+  p.isSouthernUS=['Chicago','Dallas','Austin','Houston','Nashville','Atlanta','Phoenix'].some(c=>tz.includes(c));
+  return p;
+}
+
+function renderProfile(p) {
+  const live=inferLive(B);
+  document.getElementById('profileText').innerHTML=
+    p.paragraphs.map(par=>`<p>${escHtml(par.text)}</p>`).join('')+
+    `<p id="profileLive"${live.text?'':' hidden'}>${escHtml(live.text)}</p>`+
+    `<p>No form. No account. No interaction. Scroll down to see the raw data behind this profile.</p>`;
+
+  const conf=[
+    {label:'Time zone', val:p.zoneName||'Unknown'},
+    {label:'Device', val:S.isMobile?'Mobile':'Desktop — '+(S.isLinux?'Linux':S.isMac?'Mac':S.isWin?'Windows':'Other')},
+    {label:'Fingerprint', val:S.canvas==='blocked'?'Blocked':(S.canvasStable===false?'Randomized':'Captured')},
+    {label:'Ad blocker', val:S.adblock?'Active':'Not detected'},
+    {label:'Fonts found', val:S.fonts?(S.fonts.length+' installed'):'—'},
+  ];
+  document.getElementById('confRow').innerHTML=conf.map(c=>
+    `<div class="conf-item"><strong>${c.val}</strong><span>${c.label}</span></div>`
+  ).join('');
+
+  if(!profileShown){
+    profileShown=true;
+    setInterval(()=>{ // live attention statements (T1-27)
+      const el=document.getElementById('profileLive'); if(!el) return;
+      const l=inferLive(B); el.textContent=l.text; el.hidden=!l.text;
+    },3000);
+  }
+}
+
+// Re-run once the extended signals (X) finish collecting.
+function refreshProfile(){ if(profileShown) renderProfile(buildProfile()); }
+
+// ── UNIFIED SIGNAL TABLE ──
+function renderSignalTable() {
+  const rows=[
+    ['IP Address','(server-side — reveals city, ISP, VPN status)'],
+    ['WebRTC local IP', S.webrtc&&S.webrtc.length?S.webrtc.join(', '):'Not leaked'],
+    ['User Agent', S.ua.substring(0,72)+'…'],
+    ['Platform', S.platform||'Unknown'],
+    ['Language', S.lang],
+    ['All languages', S.langs.join(', ')],
+    ['Timezone', S.tz],
+    ['Local time', new Date().toLocaleString()],
+    ['Clock skew', S.clockSkew+'ms from true UTC'],
+    ['Screen resolution', S.sw+'×'+S.sh],
+    ['Viewport', S.vw+'×'+S.vh],
+    ['Device pixel ratio', S.pxr.toFixed(1)+'×'],
+    ['Colour depth', S.cd+'-bit'],
+    ['Color gamut', S.colorGamut],
+    ['HDR display', S.hdr?'Yes':'No'],
+    ['Refresh rate', S.refreshRate?S.refreshRate+'Hz':'Unknown'],
+    ['CPU threads', S.cores+' cores'],
+    ['RAM', S.ram?S.ram+'GB (approx)':'Not exposed'],
+    ['Battery', S.battery?Math.round(S.battery.level*100)+'% — '+(S.battery.charging?'charging':'discharging'):'Not exposed'],
+    ['Connection', S.conn?S.conn.type+' / '+S.conn.downlink+'Mbps / RTT '+S.conn.rtt+'ms':'Not exposed'],
+    ['Save-Data mode', S.conn&&S.conn.save?'Enabled (limited data plan inferred)':'Not set'],
+    ['Touch points', S.touch],
+    ['Media devices', S.media?S.media.cameras+' cameras, '+S.media.mics+' mics, '+S.media.speakers+' speakers':'Not exposed'],
+    ['Dark mode', S.darkMode?'Enabled':'Not set'],
+    ['Reduced motion', S.reducedMotion?'Enabled':'Not set'],
+    ['High contrast', S.highContrast?'Enabled':'Not set'],
+    ['Do Not Track', S.dnt==='1'?'Enabled (industry stopped honoring this in 2019)':'Not set'],
+    ['Ad blocker', S.adblock?'Active':'Not detected'],
+    ['Developer tools', S.devtools?'Detected open':'Not detected'],
+    ['Cookies enabled', S.cookies?'Yes':'No'],
+    ['localStorage', S.localStore?'Available':'Blocked'],
+    ['IndexedDB', S.idb?'Available':'Not available'],
+    ['SharedArrayBuffer', S.sharedBuf?'Available (secure context)':'Unavailable'],
+    ['Browser plugins', S.plugins+' detected'],
+    ['Speech voices', S.voices?S.voices+' voices installed':'Not exposed'],
+    ['History length', S.histLen+' entries this session'],
+    ['Bluetooth API', S.bluetooth?'Available':'Not available'],
+    ['WebXR/VR', S.webxr?'Available':'Not available'],
+    ['WebAssembly', S.wasm?'Supported':'Not supported'],
+    ['Canvas fingerprint', S.canvas&&S.canvas!=='blocked'?'Captured (token: '+S.canvas.slice(0,8)+'…)':'Blocked'],
+    ['Audio fingerprint', S.audio&&S.audio!=='blocked'?'Captured (sig: '+S.audio.slice(0,10)+'…)':'Blocked'],
+    ['Installed fonts', S.fonts&&S.fonts.length?S.fonts.join(', '):'None detected'],
+  ];
+  const tbl=document.getElementById('signalTable');
+  rows.forEach(([k,v])=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td>${k}</td><td>${v}</td>`;
+    tbl.appendChild(tr);
+  });
+}
+
+// ── FINGERPRINT BARS ──
+function renderFingerprintBars() {
+  // Based on what was measured this visit: stable = identifying; varies between reads = randomized; blocked.
+  const canvasScore = !S.canvas||S.canvas==='blocked' ? 5 : (S.canvasStable ? 94 : 25);
+  const audioScore = S.audio&&S.audio!=='blocked' ? 96 : 15;
+  const fontScore = S.fonts ? Math.min(50 + S.fonts.length * 2, 88) : 40;
+  const traits=[
+    ['Screen dimensions',82], ['Timezone match',73], ['CPU core count',61],
+    ['Canvas fingerprint', canvasScore], ['WebGL renderer',89],
+    ['Audio fingerprint', audioScore], ['Font profile', fontScore],
+    ['Combined signal',99]
+  ];
+  const fp=document.getElementById('fpSection');
+  fp.innerHTML=traits.map(([l,pct])=>
+    `<div class="fp-row"><div class="fp-label">${l}</div><div class="fp-track"><div class="fp-fill" id="fp_${l.replace(/\W/g,'_')}" style="width:0%"></div></div><div class="fp-pct">${pct}%</div></div>`
+  ).join('');
+  setTimeout(()=>traits.forEach(([l,pct])=>{
+    const el=document.getElementById('fp_'+l.replace(/\W/g,'_'));
+    if(el) el.style.width=pct+'%';
+  }),300);
+}
+
+// ── COOKIES ──
+function renderCookies() {
+  const cks=[
+    {n:'Browser ID',t:'Deleted when you close your browser',v:uid,i:'On a commercial site, a cookie like this usually lasts a year or more and links every visit you make to a single continuous record. This page deletes it when your browser closes.'},
+    {n:'Session ID',t:'Deleted when you close your browser',v:sid,i:'Maps the sequence of this specific visit: which sections you read, how long you spent on each.'},
+    {n:'Page-load counter',t:'Deleted when you close your browser',v:vis+' load(s) this session',i:'On a commercial site, a counter like this tracks how many times you return, and return visits command higher prices in advertising auctions. This one resets when your browser closes.'},
+    {n:'Referrer',t:'Deleted when you close your browser',v:document.referrer||'direct',i:'Records where you came from. Sold back to advertisers as attribution data.'},
+  ];
+  document.getElementById('cookieSection').innerHTML=cks.map(c=>
+    `<div class="cookie-card"><div class="cookie-name">${c.n}</div><div class="cookie-type">${c.t}</div><div class="cookie-id">Your ID: ${c.v}</div><div class="cookie-impact">${c.i}</div></div>`
+  ).join('');
+}
+
+// ── TRACKERS ──
+function renderTrackers() {
+  const gaFields=[
+    ['Your tracking ID',uid],['This session',sid],
+    ['Page visited',window.location.href.slice(0,38)+'…'],
+    ['Where you came from',document.referrer||'(none)'],
+    ['Your screen',S.sw+'×'+S.sh],['Your language',S.lang],
+    ['Canvas fingerprint',S.canvas!=='blocked'?'captured':'blocked'],
+    ['Scroll depth','tracked continuously'],['Time on page','tracked continuously'],
+  ];
+  document.getElementById('gaItems').innerHTML=gaFields.map(([k,v])=>
+    `<div class="tracker-item"><span class="tracker-key">${k}</span><span class="tracker-val">${v}</span></div>`
+  ).join('');
+
+  const fbFields=[
+    ['Your tracking ID','_fbp_'+Math.random().toString(36).slice(2,8)+'…'],
+    ['Event type','PageView'],['Page visited',window.location.href.slice(0,38)+'…'],
+    ['Where you came from',document.referrer||'(none)'],
+    ['Your browser',S.ua.substring(0,28)+'…'],
+    ['Your screen',S.vw+'×'+S.vh],
+    ['Timestamp',new Date().toISOString().slice(0,19)],
+  ];
+  document.getElementById('pixelItems').innerHTML=fbFields.map(([k,v])=>
+    `<div class="tracker-item"><span class="tracker-key">${k}</span><span class="tracker-val">${v}</span></div>`
+  ).join('');
+}
+
+// ── CASES ──
+function renderCases(p) {
+  const allCases={
+    ice:{score:p.isUStz?15:2,label:'United States — Immigration Enforcement',stat:'$100M+',statLabel:'spent by ICE on commercial surveillance contracts',title:"ICE, Palantir, and the data you didn't consent to share",body:"Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on contracts with commercial data aggregators to construct searchable profiles of undocumented immigrants without obtaining warrants. The software draws connections across disparate records, identifying individuals from the cumulative pattern of an ordinary digital life: the IP addresses their phones have used, the locations their apps have reported, the purchase records their loyalty cards have generated."},
+    dobbs:{score:p.isSouthernUS?18:(p.isUStz?10:2),label:'United States — Reproductive Rights',stat:'$160',statLabel:"cost to purchase a person's clinic visit history",title:'Location data and abortion access after Dobbs',body:"In the weeks following the Supreme Court's Dobbs decision in June 2022, researchers demonstrated that location data showing visits to reproductive health clinics was available for purchase from commercial data brokers for as little as $160 per dataset. The data had been collected not by healthcare providers but by weather applications, retail loyalty programs, and navigation services — apps that users had granted location access for purposes entirely unrelated to their medical decisions."},
+    lavender:{score:(S.isLinux||(S.isMac&&S.highEnd))?14:(p.isEUtz?10:4),label:'Gaza, 2023–present',stat:'37,000',statLabel:'AI-generated targets — averaging 20 seconds of human review each',title:'Lavender: AI targeting built on mass surveillance data',body:"In April 2024, reporting by +972 Magazine described an Israeli military AI system called Lavender, trained on mass surveillance data, that had generated a list of as many as 37,000 Palestinians identified as potential bombing targets. The human review assigned to each name averaged twenty seconds. The categories of data that fed the system — who a person communicated with, where they traveled, what they posted — are not meaningfully different from the categories any commercial website is capable of collecting."},
+    cambridge:{score:(p.refHost.includes('facebook')||p.refHost.includes('twitter')||p.isEUtz)?14:6,label:'United States / United Kingdom — Electoral Manipulation',stat:'87M',statLabel:"profiles harvested without consent — $5B fine, no criminal charges",title:"Cambridge Analytica used Facebook's tools as designed",body:"In 2018, it emerged that Cambridge Analytica had harvested the profile data of approximately 87 million Facebook users without their knowledge and had used psychographic models derived from that data to deliver targeted political content to voters in the 2016 US presidential election and the Brexit referendum. Facebook was fined $5 billion by the FTC. No individual executives faced criminal prosecution. The targeting infrastructure was not dismantled."},
+    grindr:{score:7,label:'Global — LGBTQ+ Communities',stat:'60+',statLabel:'countries where homosexuality is criminalized — and this data is accessible',title:'Grindr, data brokers, and exposure in hostile jurisdictions',body:"In 2018, researchers found that Grindr was sharing users' precise GPS coordinates and HIV status with third-party advertising partners. In more than sixty countries, homosexuality remains a criminal offense, and the commercial data infrastructure that enables targeted advertising — location histories, behavioral profiles, device identifiers — has become a practical tool for finding people whose physical safety depends on not being found."},
+  };
+  const sorted=Object.values(allCases).sort((a,b)=>b.score-a.score).slice(0,3);
+  document.getElementById('casesSection').innerHTML=sorted.map(c=>
+    `<div class="case"><div class="case-label">${c.label}</div><div class="case-stat">${c.stat}</div><div class="case-stat-label">${c.statLabel}</div><h3>${c.title}</h3><p>${c.body}</p></div>`
+  ).join('');
+}
+
+// ── EVENT TRACKING ──
+function initEvents() {
+  log('Page loaded — '+countSignals()+' device signals captured before first scroll.');
+  log('Tracking ID set for this browser session.');
+  log((S.canvas&&S.canvas!=='blocked' ? 'Canvas fingerprint captured, token '+S.canvas.slice(0,8)+'.' : 'Canvas fingerprint blocked.')
+    +' '+(S.audio&&S.audio!=='blocked' ? 'Audio fingerprint captured, signature '+S.audio.slice(0,10)+'.' : 'Audio fingerprint blocked.'));
+  if(S.webrtc&&S.webrtc.length) log('WebRTC IP leak: '+S.webrtc.join(', '));
+  if(S.adblock) log('Ad blocker detected — fingerprinting unaffected.');
+
+  const scrollMilestones=new Set();
+  let maxS=0;
+  window.addEventListener('scroll',()=>{
+    const pct=Math.round((window.scrollY/(document.body.scrollHeight-window.innerHeight))*100);
+    if(pct>maxS+9){maxS=pct; log(`Scroll depth ${pct}% — engagement milestone recorded.`);}
+    [25,50,75,100].forEach(m=>{
+      if(pct>=m&&!scrollMilestones.has(m)){scrollMilestones.add(m); gtag('event','scroll_depth',{depth_percentage:m});}
+    });
+  },{passive:true});
+
+  let clicks=0;
+  document.addEventListener('click',e=>{
+    clicks++;
+    log(`Click #${clicks} at (${e.clientX}, ${e.clientY}).`);
+    gtag('event','page_click',{click_number:clicks,x:e.clientX,y:e.clientY});
+  });
+
+  let lm=0;
+  document.addEventListener('mousemove',()=>{
+    const n=Date.now(); if(n-lm>7000){lm=n; log('Cursor movement sampled — dwell patterns updated.');}
+  },{passive:true});
+
+  document.addEventListener('copy',()=>log('Text copied — content selection recorded.'));
+  document.addEventListener('visibilitychange',()=>log('Tab visibility changed — attention gap recorded.'));
+
+  const sectionObserver=new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const h=entry.target.querySelector('h1,h2');
+        const label=h?h.textContent.trim().slice(0,60):'section';
+        gtag('event','section_viewed',{section_name:label});
+        sectionObserver.unobserve(entry.target);
+      }
+    });
+  },{threshold:0.3});
+  document.querySelectorAll('.section,.hero').forEach(s=>sectionObserver.observe(s));
+
+  [[30000,'30s'],[60000,'60s'],[180000,'3min'],[300000,'5min']].forEach(([ms,label])=>{
+    setTimeout(()=>gtag('event','time_on_page',{milestone:label}),ms);
+  });
+}
+
+// ── INITIAL SYNC LOG ENTRIES ──
+log('Collecting signals — running '+(navigator.hardwareConcurrency||2)+' parallel collectors…');
+</script>
+</body>
+</html>

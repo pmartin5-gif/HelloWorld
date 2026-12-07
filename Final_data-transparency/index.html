@@ -907,7 +907,8 @@ function countSignals() {
 // tests/run-personas.js can run exactly this code against test visitors.
 // Statements are plain text; the renderer escapes them.
 // Profile order (devlog 053): most direct to most abstract. Time, location, internet provider, hardware, then everything else.
-const ENG_SLOTS=['time','location','provider','device','software','language','history','privacy','access'];
+// Round 1 narrative pass (devlog 064): the clock mismatch gets its own paragraph after location; software shares the device paragraph.
+const ENG_SLOTS=['time','location','clock','provider','device','language','history','privacy','access'];
 const ENG_CONF_RANK={Obs:0,Strong:1,Likely:2,Weak:3};
 const ENG_MAX_WEAK=2;
 const ENG_MAX_SENT=4;   // sentences per paragraph (devlog 045)
@@ -965,6 +966,7 @@ function engProvider(org){
 function engOrgName(org){ return String(org||'').replace(/,?\s+(Inc|LLC|L\.L\.C|Ltd|Corp|Corporation|Co|Company|S\.?A|GmbH|B\.?V|plc|LP|L\.P)\.?$/i,'').trim(); }
 function engUtcOffset(tz){ try{ const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'shortOffset'}).formatToParts(new Date()).find(x=>x.type==='timeZoneName'); return p?p.value:null; }catch(e){ return null; } }
 
+const ENG_ZONE_PLACE={'America/Los_Angeles':'the Pacific Coast','America/Denver':'the Mountain West','America/Phoenix':'Arizona','America/Chicago':'the Central US','America/New_York':'the East Coast','America/Detroit':'the East Coast','America/Anchorage':'Alaska','Pacific/Honolulu':'Hawaii'};   // T1-34 wording (devlog 064)
 function engTzCountry(tz){ return ENG_US_TZ.test(tz)?'US':(ENG_TZ_COUNTRY[tz]||null); }
 function engName(code,type){ try{ return new Intl.DisplayNames(['en'],{type}).of(code)||code; }catch(e){ return code; } }
 function engList(a,conj){ conj=conj||'and'; return a.length<=1?a.join(''):a.slice(0,-1).join(', ')+' '+conj+' '+a[a.length-1]; }
@@ -1021,6 +1023,7 @@ function engKeyboard(k){
 // ── Area data (devlog 032): Census ACS 2020–2024 by ZIP and the state GPC list, bundled in data/ (devlog 030).
 // Passed in as D.Z by the page; when it's missing (files not loaded), every rule below that needs it stays silent.
 const ENG_US_MEDIAN_INCOME=80734;   // ACS 2020–2024, US median household income (B19013)
+const ENG_US_TOP20_INCOME=162235;   // ACS 2020–2024, lower limit of the top fifth of US household incomes (B19080, 4th quintile upper limit; devlog 064)
 const ENG_LANG_ACS={es:['spanishPct','Spanish'],fr:['frenchHaitianCajunPct','French, Haitian or Cajun'],ht:['frenchHaitianCajunPct','French, Haitian or Cajun'],
   de:['germanWestGermanicPct','German or another West Germanic language'],nl:['germanWestGermanicPct','German or another West Germanic language'],yi:['germanWestGermanicPct','German or another West Germanic language'],
   ru:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],pl:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],uk:['russianPolishSlavicPct','Russian, Polish or another Slavic language'],
@@ -1042,7 +1045,6 @@ function engIncomePct(T,income){
   while(lo<hi){ const m=(lo+hi)>>1; if(c[m][0]<income) lo=m+1; else hi=m; }
   return lo<c.length?c[lo][1]:100;
 }
-function engTier(pct){ const top=100-pct; return top<=10?'top 10%':top<=20?'11–20%':top<=30?'21–30%':top<=40?'31–40%':top<=50?'41–50%':'lower 50%'; }
 function engMoney(n,cap){ return '$'+(n>=cap?(cap-1).toLocaleString('en-US')+' or more':n.toLocaleString('en-US')); }
 // The visitor's area, only where the ZIP plausibly reflects where they live: a home, small-ISP or satellite
 // connection in the US, located to within 50 km. Income only when the estimate is reliable (≥200 households, MOE ≤30%, or top-coded at $250,000+).
@@ -1054,18 +1056,19 @@ function engArea(Z,ipLoc,prov){
   const a={zip, lang:lang&&lang.population5plus>=200?lang:null, income:null};
   if(inc&&inc.medianHouseholdIncome&&inc.occupiedHousingUnits>=200&&(inc.medianHouseholdIncome>=250001||(inc.incomeMarginOfError!=null&&inc.incomeMarginOfError<=0.3*inc.medianHouseholdIncome))){   // top-coded incomes have no MOE
     a.income=inc.medianHouseholdIncome; a.rent=inc.medianGrossRent; a.own=inc.ownerOccupiedPct;
-    a.pct=engIncomePct(Z.income,a.income); a.tier=engTier(a.pct);
-    a.high=a.pct>=80; a.low=a.pct<20; a.belowMedian=a.income<ENG_US_MEDIAN_INCOME;
+    a.pct=engIncomePct(Z.income,a.income);
+    a.high=a.income>=ENG_US_TOP20_INCOME;   // the ZIP's median is in the top fifth of US household incomes (devlog 064)
+    a.low=a.pct<20; a.belowMedian=a.income<ENG_US_MEDIAN_INCOME;
   }
   return (a.income||a.lang)?a:null;
 }
+// Round 1 (devlog 064): income only, in the location paragraph; a poor area is said plainly.
 function engAreaSentence(a){
-  return `In ZIP code ${a.zip}, the median household income is ${engMoney(a.income,250001)} a year`+(a.rent?`, the median rent is ${engMoney(a.rent,3501)} a month`:'')
-    +`, and ${Math.round(a.own)}% of homes are lived in by their owners.`;
+  return `The median household income in your area is ${engMoney(a.income,250001)} a year.`
+    +(a.low?' That’s significantly below the national median, which means you live in a poor area.':'');
 }
-// A-02 · Berg, Burg, Gombović & Puri, RFS 2020: German e-commerce data, so the wording says so (devlog 035)
-const ENG_A02_IPHONE=' Lenders read your phone too: in a German lending study, the gap in repayment between iPhone and Android users was as large as the gap between an average credit score and a top-fifth one.', ENG_A02_ANDROID=' Lenders read your phone too: in a German lending study, Android users defaulted on payments about 1.7 times as often as iPhone users (1.79% vs. 1.07%).';
 // Area industry (devlog 037): the 13 Census sectors shared by zip-industry.json and zip-industry-earnings.json
+const ENG_ICE100='Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on data like this to construct profiles of undocumented immigrants.';   // the page's ICE case card (devlogs 064, 066; the user's wording)
 const ENG_SECTOR_NAMES=['agriculture, forestry, fishing and mining','construction','manufacturing','wholesale trade','retail','transportation, warehousing and utilities','information','finance, insurance and real estate','professional, scientific and management services','education and health care','arts, entertainment, hotel and food services','other services','public administration'];
 // Highest median earnings among sectors with at least 50 local workers and a reliable estimate (MOE ≤30%, filtered in the data); needs two such sectors.
 function engTopWageSector(Z,zip){
@@ -1076,31 +1079,12 @@ function engTopWageSector(Z,zip){
   if(ok.length<2) return null;
   return ok.sort((a,b)=>b.w-a.w)[0].n;
 }
-const ENG_FCC='Carriers have sold where their customers are: in 2024 the FCC fined the major US wireless carriers nearly $200 million for it, and the Supreme Court upheld the fines in 2026.';   // FCC forfeiture orders, Apr 2024 (devlog 045); E2-09 (upheld 2026)
+const ENG_FCC='Carriers have sold where their customers are: in 2024 the FCC fined the major US wireless carriers nearly $200 million for it.';   // devlog 065: Supreme Court clause dropped   // FCC forfeiture orders, Apr 2024 (devlog 045); E2-09 (upheld 2026)
 // Per-carrier fines (E2-09, The Record 2026): T-Mobile $80.1M + Sprint $12.2M, AT&T $57.3M, Verizon $46.9M
-const ENG_CARRIER_FINE={'T-Mobile':'T-Mobile and Sprint, now one company, were fined $92 million for selling customers’ locations without consent, and the Supreme Court upheld the fines in 2026.','AT&T':'AT&T was fined $57 million for selling customers’ locations without consent, and the Supreme Court upheld the fine in 2026.','Verizon':'Verizon was fined nearly $47 million for selling customers’ locations without consent, and the Supreme Court upheld the fine in 2026.'};
-// Round 2 (devlog 058): research-plan.md §11
-const ENG_SCAM=' Scam ads check for exactly this, a home connection and an ordinary browser, before showing a fake Microsoft warning. People reported losing $1.46 billion to tech-support scams to the FBI in 2024.';   // E0-03 (Malwarebytes 2022; FBI IC3 2024)
-const ENG_VOTER=' Political campaigns pay ad firms to match home internet connections like yours to addresses on voter lists, so their ads follow chosen households onto every device in the home.';   // E0-01, E1-22, E2-16 (El Toro; The Markup 2022)
-const ENG_PEOPLESEARCH=' The man charged with killing a Minnesota legislator in 2025 kept handwritten notes naming 11 people-search sites that sell home addresses.';   // E2-27 (FBI affidavit, US v. Boelter)
-const ENG_ICE_SUBPOENA=' Sites log addresses like this one. In 2025 ICE used a subpoena, with no judge involved, to demand a student protester’s IP addresses from Google, and Google handed over his account data without telling him.';   // E2-04 (EFF 2026; The Intercept)
-const ENG_MOBILEWALLA=' One data broker charged by the FTC in 2024 kept the details from ad auctions it didn’t even win, used them to work out protesters’ race from the churches and temples their phones visited, and passed IP addresses on “for government purposes.”';   // E2-17, E1-21 (FTC v. Mobilewalla)
-const ENG_A04='Online stores have charged people different prices based on where they connect from: when the Wall Street Journal tested Staples’ site, shoppers in lower-income areas like yours were less likely to see discounts.';   // A-04 (WSJ via WTOP)
+const ENG_CARRIER_FINE={'T-Mobile':'T-Mobile and Sprint, now one company, were fined $92 million for selling customers’ locations without consent.','AT&T':'AT&T was fined $57 million for selling customers’ locations without consent.','Verizon':'Verizon was fined nearly $47 million for selling customers’ locations without consent.'};
+// Round 2 (devlog 058): research-plan.md §11. Most of its sentences were removed in devlog 064; see archive/removed-engine-copy.md.
 
-// ── T1-27 (live): attention this visit ──
-function inferLive(B){
-  B=B||{}; const out=[], mean=[];   // reflections, then what they mean (devlog 052)
-  const copies=B.copies||[];
-  if(copies.length){ let t=copies[copies.length-1].text.replace(/\s+/g,' '); if(t.length>140) t=t.slice(0,140)+'…'; out.push(`You copied: “${t}”${/[.!?…]$/.test(t)?'':'.'}`); mean.push('Pages can see exactly what you select and copy.'); }
-  const tab=B.tab||{};
-  if(tab.hiddenCount>0) out.push(`You’ve left this tab ${tab.hiddenCount===1?'once':tab.hiddenCount+' times'}, for ${engDuration(tab.awayMs||0)} in total.`);
-  const secs=Object.entries(B.sectionsMs||{}).sort((a,b)=>b[1]-a[1]);
-  if(secs.length&&secs[0][1]>=10000) out.push(`You’ve spent longest on “${secs[0][0]}” (${engDuration(secs[0][1])}).`);
-  // Targeting: A-06 FTC study, B-14 Princeton CITP 2017 (devlog 028); A-32 Parkinson's capability sentence once mouse movement is recorded (third allowed, devlog 035)
-  if(out.length) mean.push('Pricing firms studied by the FTC say they use behavior on a page, down to mouse movements, to tailor prices. Hundreds of popular sites record this same kind of activity with session-replay tools, and some recordings have captured passwords.'
-    +(B.mouse&&B.mouse.moves>=50?' Researchers have screened for Parkinson’s disease from mouse movements like the ones this page recorded.':''));
-  return { ids: out.length?['T1-27']:[], text: out.concat(mean).join(' ') };
-}
+// T1-27 (live attention) and T1-28 (tab history) removed from the engine in devlog 066; archived. Recorder B still collects them.
 
 function inferProfile(D){
   const S=D.S||{}, X=D.X||{}, B=D.B||{}, C=D.cookies||{};
@@ -1126,7 +1110,7 @@ function inferProfile(D){
   const onSchoolNet=!!(N.status==='ok'&&engProvider(N.org)&&engProvider(N.org).type==='school');
   const teenOK=!schoolHours&&!onSchoolNet, incomeOK=isUS&&teenOK;
   const aDev=S.isAndroid&&!/Mobile/i.test(S.ua||'')?'tablet':'phone';   // Android tablets leave "Mobile" out of the user agent (devlog 051)
-  if(S.isAndroid&&ch&&ch.model) add('T1-01','D','device','device-id','Obs',`Your ${aDev} reports its model as ${ch.model}.§⟦ Any site you visit can read your model number, which| Your model number⟧ gives away roughly what you paid for your ${aDev} and how old it is.`+(teenOK?ENG_A02_ANDROID:''),{model:ch.model});   // A-02 (Berg et al. 2020, German data; devlog 035)
+  if(S.isAndroid&&ch&&ch.model) add('T1-01','D','device','device-id','Obs',`Your ${aDev} reports its model as ${ch.model}.`,{model:ch.model});
   // Premium iPhone (devlog 043): an iPhone alone doesn't indicate wealth. Safari hides the model, so only screen sizes no
   // non-premium model shares count (useyourloaf.com, iPhone 17 screen sizes): 440×956 @3x = 16/17 Pro Max; 420×912 @3x = iPhone Air.
   const iw=Math.min(S.sw,S.sh), ih=Math.max(S.sw,S.sh);
@@ -1135,44 +1119,40 @@ function inferProfile(D){
   if(S.isIOS&&S.isMobile) add('T1-02','D','device','device-id', iIncome?'Likely':'Obs',
     'You’re on an iPhone.'+(iPrem?` Its screen size matches only ${iPrem}, among Apple’s highest-priced phones.`:'')
     +'§'+(iIncome?' In the US, owning an iPhone was the single best predictor of high household income in 2016, right 69% of the time.':'')
-    +(isUS?` Advertisers ${iIncome?'also ':''}pay a premium to reach iPhone users like you.`:'')
-    +(incomeOK?ENG_A02_IPHONE:''), {premium:iIncome});   // A-02 (German data; devlog 035), withheld by the teen guard
+    , {premium:iIncome});
   const rawGpu=(X.webgl&&X.webgl.unmaskedRenderer)||'';
   const chip=rawGpu.match(/Apple (M\d+)(?: (Pro|Max|Ultra))?/);
-  // Orbitz (T1-36, A-03) is a meaning of whichever sentence says you're on a Mac: the chip sentence when it fires, otherwise T1-36's own (devlog 054)
-  const macDesk=S.isMac&&!S.isIOS&&!S.isMobile&&!(S.touch>0), ENG_ORBITZ='Orbitz found that Mac users like you spend up to 30% more on hotels, and showed them pricier rooms first.';
+  // "Nice rig." on premium hardware: a Pro, Max or Ultra chip, or a high-end graphics card (devlog 064)
+  const macDesk=S.isMac&&!S.isIOS&&!S.isMobile&&!(S.touch>0);
   if(chip) add('T1-04','D','device','device-id','Strong',
-    `Your Mac runs on an Apple ${chip[1]}${chip[2]?' '+chip[2]:''} chip${chip[2]?', from the higher-priced tiers of Apple’s lineup':''}.`+(macDesk?'§ '+ENG_ORBITZ:''), {premium:!!chip[2]});
+    `You’re visiting this page on a Mac running an Apple ${chip[1]}${chip[2]?' '+chip[2]:''} chip.${chip[2]?' Nice rig.':''}`, {premium:!!chip[2]});
   else { const gpu=engGpuName(rawGpu)||(X.webgpu&&X.webgpu.description)||''; const hi=ENG_GPU_HIGH.test(gpu);
-    if(gpu&&!S.isMobile) add('T1-03','D','device','device-id',hi?'Likely':'Obs',`Your computer’s graphics hardware identifies itself as ${gpu}${hi?', a high-end card, which suggests disposable income and a higher socioeconomic bracket':''}.§⟦ Sites read your graphics hardware without asking.|⟧`,{premium:hi&&incomeOK}); }
+    if(gpu&&!S.isMobile) add('T1-03','D','device','device-id',hi?'Likely':'Obs',`Your computer’s graphics hardware identifies itself as ${gpu}${hi?', a high-end card, which suggests disposable income and a higher socioeconomic bracket. Nice rig':''}.`+(hi?'§⟦ Sites read your graphics hardware without asking.|⟧':''),{premium:hi&&incomeOK}); }
   if((mp.colorGamut==='p3'||mp.colorGamut==='rec2020')&&mp.dynamicRange==='high'&&!S.isMac&&!S.isIOS)
     add('T1-05','D','device','display','Likely','Your screen supports wide colour and HDR, features found mostly on higher-priced displays.',{premium:true});
-  if(S.isWin&&ch&&ch.platformVersion){ const major=parseInt(ch.platformVersion,10);
-    if(major>=1&&major<13) add('T1-06','D','device','device-age','Strong','Your computer runs Windows 10, which stopped receiving free security updates on October 14, 2025.'+(isUS?' About 1 in 7 US Windows computers still runs it.':'')+'§ Every site can see you’re still on Windows 10, and Microsoft warns that PCs like yours are “at a greater risk for viruses and malware.”',{costSignal:true});   // E0-03 (Microsoft Support)
-    else if(major===0) add('T1-06','D','device','device-age','Strong','Your computer runs a version of Windows older than 10, which no longer receives security updates.§ Every site can see which version of Windows you run, and a computer without security updates is an easy target for malware.',{costSignal:true}); }
-  if(S.isAndroid&&S.ram&&S.ram<=2) add('T1-07','D','device','cost','Likely',`Your ${aDev} has ${S.ram} GB of memory, which is typical of lower-cost models.`,{lowCost:true});
+  // T1-06 (Windows 10 and older) removed in devlog 064; archived.
+  const lowRam=S.isAndroid&&S.ram&&S.ram<=2, t35=S.isAndroid&&S.isMobile&&!(ch&&ch.model);
+  if(lowRam) add('T1-07','D','device','cost','Likely',t35?'':`Your ${aDev} has ${S.ram} GB of memory, which is typical of lower-cost models.`,{lowCost:true});   // said in T1-35's sentence when that fires (devlog 064)
   if(S.conn&&S.conn.save) add('T1-08','D','device','data-plan','Likely','Your browser asks websites to use less data, a setting usually turned on to manage a limited data plan.',{costSignal:true});
   if(X.screen&&X.screen.isExtended===true) add('T1-09','D','device','monitors','Obs','You’re using more than one monitor, a setup most common at a desk used for work.');
   // T1-36 · Mac (devlog 028; A-03, company figures via ABC News 2012)
   // T1-35 · Android phone (devlog 033). Only when T1-01 hasn't already named the model. No income reading from Android alone (B-08).
-  if(S.isAndroid&&S.isMobile&&!(ch&&ch.model)) add('T1-35','D','device','platform','Obs',`You’re on an Android ${aDev}.§`+(teenOK?ENG_A02_ANDROID:''));   // A-02 (German data; devlog 035)
-  // T1-37 · low battery (devlog 033; Chromium only). Uber sentence (A-40) added without a checked source, by the user's decision (devlog 034).
-  if(S.battery&&typeof S.battery.level==='number'&&S.battery.level<0.2&&!S.battery.charging)
-    add('T1-37','D','device','battery','Obs',`Your battery is at ${Math.round(S.battery.level*100)}% and not charging.§⟦ Chrome-based browsers let any site read your battery level without asking.|⟧ Uber’s head of economic research said a dying battery is one of the strongest signs someone will pay surge prices.`);
-  if(macDesk) add('T1-36','D','device','platform','Obs',chip?'':'You’re on a Mac.§ '+ENG_ORBITZ,{mac:true});
+  if(t35) add('T1-35','D','device','platform','Obs',lowRam?`You’re visiting on an Android ${aDev} with ${S.ram} GB of memory, which is typical of lower-cost models.`:`You’re on an Android ${aDev}.`);
+  // T1-37 (low battery) removed in devlog 064; archived.
+  if(macDesk) add('T1-36','D','device','platform','Obs',chip?'':'You’re visiting this page on a Mac.',{mac:true});
 
   // ── Installed software (W) ──
   const dev=ENG_DEV_FONTS.filter(f=>fonts.has(f));
   if(dev.length) add('T1-18','W','software','dev-fonts','Likely',
     `Your computer has ${engList(dev)} installed, ${dev.length>1?'programming fonts that don’t':'a programming font that doesn’t'} come with any operating system. People who install ${dev.length>1?'them':'it'} usually write code.`);
   const cc=ENG_CC_FONTS.filter(f=>fonts.has(f)), adobe=ENG_ADOBE_FONTS.filter(f=>fonts.has(f));
-  if(cc.length) add('T1-17','W','software','adobe','Likely',`Your computer has ${engList(cc)}, ${cc.length>1?'fonts that come':'a font that comes'} with Adobe’s Creative Cloud apps, a paid subscription.`,{paidSoftware:true});
+  if(cc.length) add('T1-17','W','software','adobe','Likely','You have custom fonts installed from Adobe’s Creative Cloud, which means you work in or adjacent to design.',{paidSoftware:true});
   else if(adobe.length) add('T1-17','W','software','adobe','Obs',`Your computer has ${engList(adobe)}, ${adobe.length>1?'fonts':'a font'} distributed with Adobe software.`);
   const voiceLangs=[...new Set((X.voicesList||[]).filter(v=>v.local).map(v=>(v.lang||'').split(/[-_]/)[0].toLowerCase()).filter(b=>b&&b!=='en'))];
   if(S.isWin&&voiceLangs.length) add('T1-13','W','software','voices','Likely',   // Windows only: macOS/iOS/Android ship many languages by default
-    `Your computer has text-to-speech voices installed for ${engList(voiceLangs.map(b=>engName(b,'language')))}, which usually come from language packs added by the owner.`,{supportLangs:voiceLangs});
+    `Your computer has text-to-speech voices installed for ${engList(voiceLangs.map(b=>engName(b,'language')))}.`,{supportLangs:voiceLangs});
   const kb=engKeyboard(X.keyboardLayout);
-  if(kb) add('T1-30','W','software','keyboard','Obs',`Your keyboard is set to a ${kb.name} layout, which usually reflects the language you type in every day.`,{supportLangs:kb.langs});
+  if(kb) add('T1-30','W','software','keyboard','Obs',`Your keyboard is set to a ${kb.name} layout.`,{supportLangs:kb.langs});
 
   // ── Place (L, Z) ──
   // T1-31 · location from IP (replaces T1-10 when it fires)
@@ -1184,52 +1164,39 @@ function inferProfile(D){
     const place=(coarse?[region||(inUS?'the United States':null),country]:[ipLoc.city,region,country]).filter(Boolean).join(', ');
     const postal=!coarse&&ipLoc.postal?(inUS?` (ZIP code ${ipLoc.postal})`:` (postal code ${ipLoc.postal})`):'';
     const km=ipLoc.accuracyKm, within=!coarse&&km&&km<=50?(inUS?`, to within about ${Math.max(1,Math.round(km*0.621))} miles`:`, to within about ${km} km`):'';
-    const home=!!(prov&&prov.type==='home');
-    const how=home
-      ?'§⟦ Any site or link you open can pin down roughly where you are from your IP address, and never has to ask.|⟧ Paid location services can often place you within a few miles of where you live, which is why domestic-violence advocates tell people at risk to use a VPN.'+ENG_PEOPLESEARCH   // R-07, E2-27
-      :'§⟦ Any site you visit can pin down roughly where you are from your IP address, and never has to ask.|⟧';
-    const who=inUS?ENG_ICE_SUBPOENA+ENG_MOBILEWALLA:'';   // round 2 (devlog 058): US connections only
-    // Area targeting (devlog 032), at most two targeting sentences with R-07: M-03 Google Ads tier, A-04 location pricing (below the US median)
-    const m03=area&&area.income?` By Census figures, your area falls in what Google Ads calls the ${area.tier} household-income tier, and advertisers pay extra to reach people there.`:'';   // M-03
-    const a04=area&&area.income&&area.belowMedian?' '+ENG_A04:'';
-    const areaT=home?(a04||m03):(m03+a04);
-    if(place) add('T1-31','I','place','location','Obs',`Your internet connection places you ${coarse||!ipLoc.city?'in':'in or near'} ${place}${postal}${within}${/\.$/.test(place+postal+within)?'':'.'}`+how+who+areaT,{city:ipLoc.city||null,a04:a04&&areaT.includes(a04)?a04:'',m03:m03&&areaT.includes(m03)?m03:''});   // M-01 (OpenRTB 2.6)
+    if(place) add('T1-31','I','place','location','Obs',`Your IP address places you ${coarse||!ipLoc.city?'in':'in or near'} ${place}${postal}${within}${/\.$/.test(place+postal+within)?'':'.'}`,{city:ipLoc.city||null});   // M-01 (OpenRTB 2.6)
   }
-  else if(zone) add('T1-10','Z','place','zone','Obs',`Your device’s clock is set to ${zone}.§ Combined with your language settings, your clock gives away your region before any site asks for your location.`);
+  else if(zone) add('T1-10','Z','place','zone','Obs',`Your device’s clock is set to ${zone}. Combined with your language settings, your clock gives away your region before any site asks for your location.`);
   // T1-32 · internet provider
   if(ip&&ip.org&&!ipHidden){
     const name=(prov&&prov.brand)||engOrgName(ip.org), type=prov?prov.type:null;
     const T={
-      home:['Obs',`Your internet service is ${name}, a home internet provider.§ ${name} can tie everything sent from this connection to the name on the bill. ${ENG_FCC}`
-        +(area&&area.income&&area.belowMedian&&(/^(AT&T|Verizon|EarthLink)$/.test(name)||/centurylink|qwest/i.test(ip.org))?` ${name} has been caught charging the same price for much slower internet in lower-income neighborhoods: in 92% of the cities where its speeds varied, poorer areas got the worse deal.`:'')
-        +(isUS?ENG_VOTER+ENG_SCAM:'')],   // B-01 (The Markup 2022)
+      home:['Obs',`Your current internet service provider is ${name} – which means you’re likely connected at home.`],   // devlog 064
       mobile:['Likely',`You’re connected through ${name}’s cellular network.§ ${ENG_CARRIER_FINE[name]||ENG_FCC}`],   // E2-09
       satellite:['Obs',`You’re connected through ${name}, a satellite internet service.`+(name==='Starlink'?' Over 85% of Starlink’s US customers live in mostly rural areas, so you most likely live somewhere without cable or fiber.':'')],   // B-03
       university:['Likely',`You’re connected through ${name}’s network, so you’re most likely on campus.`],
       government:['Likely',`You’re connected through ${name}, a government network.§ Lobbyists aim ads at government workers like you, narrowing delivery down to a street address, individuals, and their friends and families. Ad-auction data has been used to target US political decision makers and has flowed to firms in Russia and China.`],   // A-10 (Washingtonian 2019; devlog 035), R-03 (ICCL 2023)
       school:['Likely',`You’re connected through ${name}’s network, a school district, so you’re most likely a student or a member of school staff.`],
-      hospital:['Likely',`You’re connected through ${name}’s network, a hospital or health system, so you’re most likely a patient, a visitor or a member of staff.§ A third of top US hospital websites have sent visitors’ appointment details to Facebook. Data brokers have advertised lists of people with depression, anxiety and PTSD, some with names and home addresses, and no limits on what buyers do with them.`],   // A-35 (The Markup 2022), E0-02 (Duke 2023)
+      hospital:['Likely',`You’re connected through a network administered by ${name.replace(/^The /,'the ')} – a hospital. You’re either visiting, a member of staff, or a patient – in which case we wish you a healthy recovery.§ A third of top US hospital websites have sent visitors’ appointment details to Facebook. Data brokers have advertised lists of people with depression, anxiety and PTSD, some with names and home addresses, and no limits on what buyers do with them.`],   // A-35 (The Markup 2022), E0-02 (Duke 2023)
       library:['Likely',`You’re connected through ${name}’s network, a public library.`],
-      'public-wifi':['Likely',`You’re on Wi-Fi run by ${name}, a company that provides networks for hotels, airports and other public places, so you’re most likely away from home.`],
+      'public-wifi':['Likely',`You’re on Wi-Fi run by ${name}, a company that provides networks for hotels, airports and other public places.`],
       military:['Likely',`You’re connected through ${name}, a US military network.§ Researchers bought data on US servicemembers, including home addresses, net worth and religion, for as little as 12 cents a record. In 2026 the Pentagon’s Central Command told Congress it had received “multiple threat reports” of adversaries using commercial location data to target or surveil US troops.`],   // A-11, E2-12 (replaces R-03's military part)
-      corrections:['Likely',`You’re connected through ${name}, a company that runs tablets and internet access in prisons and jails.`],
+      corrections:['Likely',`You’re connected through ${name}, a company that runs tablets and internet access in prisons and jails. You’re likely a corrections officer, or have secured access to a tablet as a prisoner. You can be sure this information is being collected and relayed to interested parties.`],   // devlog 066, the user's wording and decision (no source checked)
       isp:['Obs',`Your internet service is ${name}.`],
     }[type]||['Obs',`Your IP address is registered to ${name}.§⟦ Any site can look up who your IP address is registered to.|⟧`];
     add('T1-32','I','place','provider',T[0],T[1],{providerType:type||'other',orgName:name,costSignal:type==='library'});
   }
+  // Area income (devlog 064): in the location paragraph, after the provider. T2-C may add the ZIP's language share.
+  if(area) add('T1-31','I','place','area','Obs',area.income?engAreaSentence(area):'');
   // T1-34 · clock vs. connection time zone
   if(ipLoc&&ipLoc.timeZone&&tz&&tz!=='UTC'&&tz!=='Etc/UTC'){
     const a=engUtcOffset(tz), b=engUtcOffset(ipLoc.timeZone);
-    if(a&&b&&a!==b) add('T1-34','I','place','tz-mismatch','Likely',`Your clock is set to ${zone}, but your connection is in ${profileZoneName(ipLoc.timeZone)}. Most devices set their clock automatically, so this usually means you’re connected through a VPN or your clock was set by hand. Less often, you’ve just traveled.§ Fraud-detection systems flag exactly this kind of mismatch as a sign someone is hiding their location, so anything you buy right now is more likely to be held up for extra checks.`);   // B-18
+    if(a&&b&&a!==b) add('T1-34','I','place','tz-mismatch','Likely',`Your clock is set to ${zone}, despite connecting from ${ENG_ZONE_PLACE[ipLoc.timeZone]||'a place on '+profileZoneName(ipLoc.timeZone)}.`);
   }
   const names=profileLanguageNames(langTags);
   // Round 2 (devlog 058): browser language sold as a segment (E1-01: Oracle es/ar/zh/ko), FTC Spanish example (E1-02), Android + Spanish (E1-06), scams aimed at Spanish speakers (A-23, restored)
-  const langSeg=['es','ar','zh','ko'].includes(primaryBase)?` Oracle’s ad-data arm has sold an audience of people whose browser is set to ${engName(primaryBase,'language')}, the exact setting this page just read.`:'';
-  const esMean=primaryBase==='es'?(S.isAndroid?' One data vendor sold an audience called “Android Users – Spanish Speaking”: your phone and your language.':'')
-    +(isUS?' The FTC’s own example of surveillance pricing: someone visiting a bank’s site from a US connection with Spanish as the browser language “might be offered different credit cards or money transfer.”':'')
-    +' Scammers posing as the government have sold Spanish speakers fake immigration services and false promises of student-loan forgiveness, according to the FTC.':'';
-  if(names.length>1) add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]} first, then ${engList(names.slice(1))}.§⟦ Every site sees your language settings and uses them| Sites use your language settings⟧ to decide which language, and which ads, to show you.`+langSeg+esMean);
-  else if(names.length===1&&primaryBase!=='en') add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]}.§⟦ Every site sees your language setting and uses it| Sites use your language setting⟧ to decide which language, and which ads, to show you.`+langSeg+esMean);
+  if(names.length>1) add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]} first, then ${engList(names.slice(1))}.`);
+  else if(names.length===1&&primaryBase!=='en') add('T1-11','L','place','languages','Obs',`Your browser is set to ${names[0]}.`);
   const regionM=primary.match(/-([A-Z]{2})(?:-|$)/), langRegion=regionM?regionM[1]:null, tzCountry=engTzCountry(tz);
   const ipCountry=ipLoc&&ipLoc.country||null, here=ipCountry||tzCountry;   // connection country when known (devlog 017)
   if(langRegion&&here&&langRegion!==here)
@@ -1241,25 +1208,16 @@ function inferProfile(D){
   // ── Time (T) ──
   const vt=B.visitTime||{}, h=vt.hour, dayName=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][vt.dayOfWeek];
   if(typeof h==='number'){
-    if(h<5) add('T1-16','T','time','time-of-visit','Obs',`It’s ${engTime(h,vt.minute)} where you are.§ In one retailer’s survey, 39% of Americans admitted to impulse buys when shopping online late at night. Lenders watch the clock too: in German online-shopping data, orders placed between midnight and 6 AM defaulted about twice as often as average.`);   // A-41 (CouponFollow 2026); A-02 (German data; devlog 035)
-    else add('T1-15','T','time','time-of-visit','Obs',`It’s ${engTime(h,vt.minute)} on a ${dayName} where you are.`,
+    // Opening (devlog 064): "Your local time is 8:15 PM. It’s Wednesday." A greeting only at remarkable hours.
+    const opening=`Your local time is ${engTime(h,vt.minute)}. It’s ${dayName}.`;
+    if(h<5) add('T1-16','T','time','time-of-visit','Obs',`${opening} ${h<2?'You’re up late.':'Trouble sleeping?'}`);   // devlog 066: impulse-buy and lender sentences archived
+    else add('T1-15','T','time','time-of-visit','Obs',opening+(h<7?' Early riser.':h<10?' Good morning.':''),
       {atWork:!S.isMobile&&vt.dayOfWeek>=1&&vt.dayOfWeek<=5&&h>=9&&h<17});
   }
-  if(X.webdriver===true) add('T1-19','T','time','automation','Strong','This page is being read by automated software, not directly by a person.');
+  // T1-19 (automated browser) removed in devlog 066; archived.
 
-  // ── History (H) ──
-  // T1-26 (return visits) removed in devlog 037: the page's cookies are session cookies, so there is no visit history.
-  if(S.histLen>1) add('T1-28','H','history','tab-history','Obs',
-    (S.histLen>=50?'This tab had at least 49 pages in its history before you arrived.':`This tab had ${S.histLen-1} ${S.histLen-1===1?'page':'pages'} in its history before you arrived.`)+'§⟦ Any page can read how many pages are in a tab’s history, though not the pages themselves.| This page can’t see what those earlier pages were.⟧');
   const refHost=S.ref?(S.ref.split('/')[2]||''):'';
-  // Nothing is said when there is no referrer (unavailable data is left out).
-  const refNote=' The site you came from passed that along automatically, stitching this visit to what you were doing a moment ago.';
-  if(S.ref&&/(^|\.)google\./.test(refHost)) add('T1-29','H','history','referrer','Obs','You arrived from a Google search.§'+refNote);
-  else if(S.ref){
-    // B-26 (Pew 2026, US adults 18–29 vs. 65+). Adults only: nothing is said about under-18s (devlog 021)
-    const skew=[[/(^|\.)reddit\.com$/,'Reddit',40,6],[/(^|\.)tiktok\.com$/,'TikTok',65,11],[/(^|\.)instagram\.com$/,'Instagram',79,21]].find(x=>x[0].test(refHost));
-    add('T1-29','H','history','referrer','Obs',`You arrived from ${refHost}.§`+refNote+(skew?` ${skew[1]} skews young: ${skew[2]}% of US adults under 30 use it, vs. ${skew[3]}% of those over 65.`:''));
-  }
+  // T1-29 (referrer) removed in devlog 064; archived. refHost is still returned for the page's case cards.
 
   // ── Privacy (P) ──
   const canvasBlocked=S.canvas==='blocked', canvasRandom=!canvasBlocked&&S.canvasStable===false;
@@ -1267,16 +1225,13 @@ function inferProfile(D){
   const fp=[], fpSignals=[]; let fpMean='';
   if(canvasBlocked){ fp.push('Your browser refused to let this page read back a hidden drawing, which blocks canvas fingerprinting.'); fpSignals.push('canvas fingerprint'); }
   else if(canvasRandom){ fp.push('Asked to draw the same hidden image twice, your browser gave two different answers. It is disguising your device.'); fpSignals.push('canvas fingerprint'); }
-  else if(S.canvas){ fp.push(`This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it${!audioBlocked&&!audioRandom&&S.audio?', and does the same with a silent sound':''}. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.`); fpMean=' That fingerprint follows you from site to site, even after you clear your cookies and browsing history.'; }
+  else if(S.canvas){ fp.push(`⁂Web developers have discovered ways to circumvent privacy software like yours. This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it${!audioBlocked&&!audioRandom&&S.audio?', and does the same with a silent sound':''}. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.`); fpMean=' Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web.'; }
   if(audioBlocked){ fp.push('Your browser also blocked the audio fingerprint.'); fpSignals.push('audio fingerprint'); }
   else if(audioRandom){ fp.push('Its audio fingerprint also changed between two reads.'); fpSignals.push('audio fingerprint'); }
   else if(S.audio&&(canvasBlocked||canvasRandom)) fp.push('It did measure how your device processes a silent sound, which still varies between devices and browsers.');
-  if(fp.length) add('T1-21','P','privacy','fingerprint', fpSignals.length?'Strong':'Obs', fp.join(' ')+'§'+fpMean+' Since February 2025, Google no longer bars advertisers using its ad products from fingerprinting you. The UK’s privacy regulator called the change “irresponsible.”', {blocking:fpSignals});   // E3-11 (Google policy, Feb 2025; ICO)
+  if(fp.length) add('T1-21','P','privacy','fingerprint', fpSignals.length?'Strong':'Obs', fp.join(' ')+'§'+fpMean, {blocking:fpSignals});
   if(S.adblock){ // GA-blocked check removed with GA (devlog 011)
-    const notStopped=[]; if(!canvasBlocked&&!canvasRandom&&S.canvas) notStopped.push('the canvas fingerprint'); if(!audioBlocked&&!audioRandom&&S.audio) notStopped.push('the audio result');
-    const t=['An ad blocker is active in your browser.'];
-    if(notStopped.length) t.push(`It did not stop ${notStopped.join(' or ')}, because fingerprinting runs inside the page instead of loading anything from a tracker’s servers.`);
-    t.push('§Blocking ads puts you on a list of its own: Acxiom sells an audience of people who “Use Plug-In or Extension” to block ads. About a third of Americans use one, and advertisers’ research describes ad-blocker users worldwide as mostly young, educated men.');   // E1-26 (Xandr file), A-39 (GWI)
+    const t=['An ad blocker is active in your browser.','§Data brokers can learn about you just because you use an ad blocker. About a third of Americans use one, and advertisers’ research describes ad-blocker users worldwide as mostly young, educated men.'];   // E1-26 (Xandr file: Acxiom), A-39 (GWI)
     add('T1-20','P','privacy','blockers','Obs',t.join(' '),{blocking:['ads']});
   }
   const utc=tz==='UTC'||tz==='Etc/UTC', letterbox=S.vw%200===0&&S.vh%100===0;
@@ -1285,19 +1240,13 @@ function inferProfile(D){
       ?'Your browser reports UTC time and a rounded window size, the pattern produced by Tor Browser’s protections.'
       :'Your browser reports UTC time and disguises its fingerprint, the pattern of Tor Browser or Firefox’s strictest privacy mode.',
       {blocking:['your real time zone'].concat(letterbox?['your window size']:[]), tor:true});
-  { const t22=st.find(s=>s.id==='T1-22'); if(t22) t22.text+='§ Leaked NSA rules marked people who simply searched for or visited the sites of privacy tools like Tails.'; }   // B-24 (Schneier 2014)
-  if(ipHidden&&prov.type==='relay') add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${engOrgName(ip.org)}, not a home or mobile provider. You’re most likely using a privacy relay such as Apple’s iCloud Private Relay, which hides your exact location but keeps your rough region.§ Fraud-scoring services rate every visitor from 0 to 100 using their IP address, browser and language, and flag VPN connections. One recommends “flagging or blocking” anyone who scores 90 or more.`,{blocking:['your exact location'],relay:true});
-  else if(ipHidden) add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${(prov&&prov.brand)||engOrgName(ip.org)}, a data-center or VPN company, not a home or mobile provider. You’re most likely using a VPN, which hides your real location from this page.§ Fraud-scoring services rate every visitor from 0 to 100 using their IP address, browser and language, and flag VPN connections. One recommends “flagging or blocking” anyone who scores 90 or more.`,{blocking:['your real location']});   // E1-19 (IPQualityScore docs)
-  const req=[], reqM=[]; if(S.dnt==='1'){ req.push('You’ve asked websites not to track you (Do Not Track).'); reqM.push('Most sites ignore Do Not Track, and because so few browsers send it, it actually makes yours easier to single out.'); }   // B-22
-  if(X.gpc===true){
-    // B-23 (devlog 032): the state sentence when the connection is in a state whose law requires honoring the signal (data/gpc-states.json)
-    const g=ip&&!ipHidden&&ip.country==='US'&&Z&&Z.gpc&&Z.gpc[ip.region], today=new Date().toISOString().slice(0,10);
-    if(g&&g.requiredFrom<=today){ req.push('Your browser sends Global Privacy Control, an opt-out signal.'); reqM.push(ip.region==='CA'
-      ?'In California, sites are legally required to treat Global Privacy Control as an opt-out of selling or sharing your data. Sephora paid $1.2 million in 2022 for ignoring it.'   // California AG 2022
-      :`In ${g.state}, sites covered by the state’s privacy law are legally required to treat Global Privacy Control as an opt-out of selling your data and of targeted advertising.`); }
-    else req.push('Your browser sends Global Privacy Control, an opt-out signal recognized under California law and in several other states.');
-  }
-  if(req.length) add('T1-23','P','privacy','requests','Obs',req.join(' ')+(reqM.length?'§ '+reqM.join(' '):''),{requests:req.length});
+  { const t22=st.find(s=>s.id==='T1-22'); if(t22) t22.text+='§ Using privacy protections like these sends its own kind of signal. Leaked NSA rules marked people who simply searched for or visited the sites of privacy tools like Tails.'; }   // B-24 (Schneier 2014)
+  if(ipHidden&&prov.type==='relay') add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${engOrgName(ip.org)}, not a home or mobile provider. You’re most likely using a privacy relay such as Apple’s iCloud Private Relay, which hides your exact location but keeps your rough region.`,{blocking:['your exact location'],relay:true,orgName:engOrgName(ip.org)});
+  else if(ipHidden) add('T1-33','P','privacy','vpn','Likely',`Your connection comes from ${(prov&&prov.brand)||engOrgName(ip.org)}, a data-center or VPN company, not a home or mobile provider. You’re most likely using a VPN, which hides your real location from this page.`,{blocking:['your real location'],orgName:(prov&&prov.brand)||engOrgName(ip.org)});
+  // T1-23 (Do Not Track, GPC) removed from the profile in devlog 064 (archived). The signals still count toward T2-F.
+  const reqCount=(S.dnt==='1'?1:0)+(X.gpc===true?1:0);
+  // The fingerprint paragraph shows only to visitors using privacy tools (devlog 064)
+  { const t21=st.find(s=>s.id==='T1-21'); if(t21&&!(t21.blocking.length||st.some(s=>['T1-20','T1-22','T1-33'].includes(s.id)))) st.splice(st.indexOf(t21),1); }
 
   // ── Accessibility (A) ──
   const acc=[], vis2=[];
@@ -1318,17 +1267,16 @@ function inferProfile(D){
   // A premium device in a low-income ZIP (bottom 20%) draws no conclusion (devlog 032). Area figures are stated as the area's, not the visitor's.
   if(isUS&&premium.length&&(paid.length||(areaInc&&areaInc.high))){
     if(areaInc&&areaInc.low) suppressed.push({id:'T2-A',reason:'premium device in a low-income ZIP; no conclusion'});
-    else concl.push({id:'T2-A',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id).concat(areaInc&&hasT31?['T1-31']:[]),
-      text:(paid.length?'Your equipment and software are consistent with a higher-income household.':'Your device is consistent with a higher-income household, and so is the area you’re connecting from.')
-        +(areaInc?' '+engAreaSentence(areaInc):'')});
+    else concl.push({id:'T2-A',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id),   // devlog 064: area income is said in the location paragraph
+      text:'§'+(areaInc&&areaInc.high?'You’re likely in the top 20% of earners and have disposable income.':'You likely have disposable income.')+' Advertisers pay more to reach you.'});
   }
   // T2-B · tight budget: low-cost phone + a cost setting, a library network, or (devlog 032) a low-income ZIP
   const low=get('T1-07'), costs=st.filter(s=>s.costSignal), lowZip=!!(areaInc&&areaInc.low);
   if(low&&(costs.length||lowZip))
-    concl.push({id:'T2-B',conf:'Likely',absorbs:[low.id,...costs.map(s=>s.id)].concat(lowZip&&hasT31?['T1-31']:[]),
-      text:`Taken together, your ${aDev}${costs.length?' and its settings':''}${lowZip?(costs.length?', and the area you’re connecting from,':' and the area you’re connecting from'):''} suggest you’re managing costs carefully.`
-        +(lowZip?' '+engAreaSentence(areaInc):'')
-        +'§ Data brokers sell households like this on lists named “Hard Times”, “Rural and Barely Making It” and “Credit Crunched: City Families”, and grade people as “Underbanked Customers – Highly Likely” or “Payday Prospects”. Cash-advance apps have aimed ads at people living “paycheck to paycheck”. One broker, Epsilon, sold data on more than 30 million consumers to fraud schemes and paid $150 million to settle Justice Department charges.'});   // + E1-11 (Xandr: Epsilon, Claritas), E2-29 (DOJ 2021, verified)   // A-08 (US Senate 2013), M-07 (Media Matters 2022), R-06 (DOJ 2021; third targeting sentence allowed, devlog 035)
+    concl.push({id:'T2-B',conf:'Likely',absorbs:[low.id,...(get('T1-35')?['T1-35']:[]),...costs.map(s=>s.id)],
+      lead:lowZip?'You may be an exception but your device says you’re likely not.':'',   // devlog 064
+      text:(lowZip?'':`Taken together, your ${aDev}${costs.length?' and its settings':''} suggest you’re struggling financially.`)
+        +'§ Data brokers sell households like yours on lists named “Hard Times”, “Rural and Barely Making It” and “Credit Crunched: City Families”, and grade people as “Underbanked Customers – Highly Likely” or “Payday Prospects”. Cash-advance apps have aimed ads at people living “paycheck to paycheck”.'});   // E1-11 (Xandr: Claritas), A-08 (US Senate 2013), M-07 (Media Matters 2022)
   // T2-C · language at home: support from installed software (W) or (devlog 032) the ZIP's share of speakers (I)
   const support=st.filter(s=>s.supportLangs&&s.supportLangs.includes(primaryBase));
   const acs=ENG_LANG_ACS[primaryBase], zipShare=acs&&area&&area.lang?area.lang[acs[0]]:null;
@@ -1336,35 +1284,42 @@ function inferProfile(D){
   if(isUS&&primaryBase&&primaryBase!=='en'&&get('T1-11')&&(support.length||zipSupport)){
     const ln=engName(primaryBase,'language');
     const asianShare=area&&area.lang?ENG_ASIAN_ACS.reduce((n,k)=>n+(area.lang[k]||0),0):0;
-    concl.push({id:'T2-C',conf:'Likely',absorbs:['T1-11',...(get('T1-12')?['T1-12']:[]),...support.map(s=>s.id)].concat(zipSupport&&hasT31?['T1-31']:[]),
-      text:`You most likely speak ${ln} at home.`
-        +(zipSupport?(acs[1]===ln?` So do ${Math.round(zipShare)}% of people in your ZIP code`:` In your ZIP code, ${Math.round(zipShare)}% of people speak ${acs[1]} at home`)+`, against ${ENG_US_LANG_PCT[acs[0]]<1?'under 1':Math.round(ENG_US_LANG_PCT[acs[0]])}% nationally.`:'')   // ACS C16001
+    const traveler=!!(langRegion&&tzCountry&&langRegion===tzCountry&&ipCountry&&ipCountry!==langRegion);
+    const t2d=!!(get('T1-12')&&get('T1-01')&&/^SM-[A-Z]\d{3,4}([A-Z0-9]{0,3})$/i.test(get('T1-01').model));   // T2-D says the language region itself
+    // devlog 064: with a ZIP figure, the area paragraph says it ("82% of people in your ZIP code speak Spanish at home. So do you.")
+    if(zipSupport){ const ar=st.find(s=>s.topic==='area'); const n=Math.round(zipShare);
+      if(ar) ar.text+=(ar.text?' ':'')+(acs[1]===ln?`${n}% of people in your ZIP code speak ${ln} at home. So do you.`:`In your ZIP code, ${n}% of people speak ${acs[1]} at home. You most likely speak ${ln}.`); }
+    concl.push({id:'T2-C',conf:'Likely',absorbs:['T1-11',...(get('T1-12')&&!t2d?['T1-12']:[]),...support.map(s=>s.id)],first:['T1-11'],
+      text:(zipSupport?'':`You most likely speak ${ln} at home.`)
         +'§'+(primaryBase==='es'?' About 93% of Spanish speakers in the US are Hispanic or Latino.':'')   // A-22 (Pew, 2011 ACS; people who speak Spanish at home)
-        +(primaryBase==='es'?' Marketers sell Hispanic Americans in tiers, down to one labeled “Least Acculturated Hispanic and Spanish Dominant Language”, and by generation in the US and by country of origin.':'')   // M-05 reworded (devlog 058): E1-03 (Claritas), E1-05 (Adsmovil); no claim that browser language feeds these
-        +(primaryBase==='es'||ENG_ASIAN_LANGS.includes(primaryBase)?' Facebook sorted users into “Ethnic Affinity” groups based on pages they liked, and a housing ad excluding Hispanic, African-American and Asian-American users was approved in 15 minutes.':'')   // A-24 restored (ProPublica 2016), E0-11
-        +(primaryBase!=='es'?' Data brokers have sold “Foreign Language Household” labels for languages like Russian, Hindi, Tagalog or Cantonese, and some rate how “assimilated” to English a household is.'
-          +(ENG_V12_LANGS[primaryBase]?` Data vendors have sold lists of “${ENG_V12_LANGS[primaryBase]} Speakers”.`:''):'')   // E0-05, E1-04 (FTC 2014), E1-07 (V12 via Oracle)
+        +(primaryBase==='es'&&!(t2d&&!traveler)?' '+ENG_ICE100:'')   // said by T2-D instead when it fires for a recent arrival
         +(ENG_ASIAN_LANGS.includes(primaryBase)&&asianShare>=10?' The Princeton Review priced its online tutoring by ZIP code, and customers in areas with many Asian residents were 1.8 times as likely to be offered a higher price.':'')});   // A-05 (ProPublica 2015)
   }
   const m1=get('T1-01'), m12=get('T1-12');
   const samsung=m1&&m1.model.match(/^SM-[A-Z]\d{3,4}([A-Z0-9]{0,3})$/i);
   if(isUS&&m12&&samsung&&samsung[1]&&!/^(U|W)/i.test(samsung[1]))
-    concl.push({id:'T2-D',conf:'Likely',absorbs:['T1-01','T1-12'],
-      text:`Your ${aDev}’s model number marks it as an international version, not one sold by US carriers. Your device was most likely bought or set up outside the US.`
-        +'§ ICE has bought access to Webloc, a tool that can watch the phones in a chosen neighborhood and follow their owners home or to work. ICE’s own legal analysis says its data “can be queried without a warrant”. Webloc’s records listed device model, IP address and language: details this page just read.'});   // E2-01 (Citizen Lab 2026; 404 Media), replaces R-05
+    concl.push({id:'T2-D',conf:'Likely',absorbs:['T1-01','T1-12'],blank:true,at:ENG_SLOTS.indexOf('language'),   // devlog 064: one sentence replaces both facts; after the browser language (devlog 066)
+      text:`Your browser’s language is set for ${engName(m12.langRegion,'region')}, and your ${aDev} (model ${m1.model}) is not sold by US carriers.`
+        +(langRegion&&tzCountry&&langRegion===tzCountry&&ipCountry&&ipCountry!==langRegion?'':' Your device was most likely bought or set up outside the US, which suggests you are a recent arrival.§ '+ENG_ICE100)});   // the traveler conclusion (T2-I) says it otherwise
   const a24=get('T1-24'), a25=get('T1-25');
   // T2-E narrowed (devlog 037): low vision only, from the settings with a base rate (A-30). Forced colors alone, or increased
   // contrast plus one other visual setting (inverted colors, Atkinson Hyperlegible). No dyslexia conclusion; T1-25 still shows.
   const visE=(a24&&a24.visual)||[], hyper=!!(a25&&a25.readingFonts.includes('Atkinson Hyperlegible'));
   if(visE.includes('forced')||(visE.includes('contrast')&&(visE.includes('inverted')||hyper)))
-    concl.push({id:'T2-E',conf:'Likely',absorbs:[a24,hyper?a25:null].filter(Boolean).map(s=>s.id),text:'Your settings indicate you likely have low vision.§ Data brokers have sold categories like interest in “Disabilities” and use of corrective lenses, and the FTC has warned that insurers could use brokers’ health categories to rate people as higher risk.'});   // E0-04 (FTC 2014)
+    concl.push({id:'T2-E',conf:'Likely',absorbs:[a24,hyper?a25:null].filter(Boolean).map(s=>s.id),text:'§ Data brokers have sold categories like interest in “Disabilities” and use of corrective lenses, and the FTC has warned that insurers could use brokers’ health categories to rate people as higher risk.'});   // E0-04 (FTC 2014)
   const pst=st.filter(s=>s.group==='P');
-  const blocked=[...new Set(pst.flatMap(s=>s.blocking||[]))], requests=pst.reduce((n,s)=>n+(s.requests||0),0);
+  const blocked=[...new Set(pst.flatMap(s=>s.blocking||[]))], requests=reqCount;
   if(blocked.length&&blocked.length+requests>=2){
     const tor=pst.some(s=>s.tor);
-    const visible=[ipLoc?'your approximate location and internet provider':(pst.some(s=>s.relay)?'your rough region':null),tor?null:'your time zone',tor?null:'screen size','language settings','what you do on this page'].filter(Boolean);
-    concl.push({id:'T2-F',conf:'Strong',absorbs:pst.filter(s=>(s.blocking&&s.blocking.length)||s.requests).map(s=>s.id),
-      text:`You’re actively hiding from trackers, and it’s partly working. This page can still see ${engList(visible)}.§ Even privacy tools have sold their users out: Avast paid $16.5 million after selling browsing data from its own privacy software.`});   // E2-30 (FTC 2024)
+    // devlog 064: the tools first, then what they miss. Relay/VPN facts shorten to the company name.
+    const tools=[pst.some(s=>s.id==='T1-20')?'an ad blocker':null,pst.some(s=>s.relay)?'some type of privacy relay':(pst.some(s=>s.id==='T1-33')?'a VPN':null),tor?'Tor Browser':null,
+      pst.some(s=>s.id==='T1-21'&&s.blocking.length)?'fingerprint protection':null].filter(Boolean);
+    if(isUS){   // conclusions are US only (below); elsewhere the facts keep their full wording
+      pst.filter(s=>s.id==='T1-33').forEach(s=>{ s.text=`Your connection is associated with ${s.orgName}.`; });
+      pst.filter(s=>s.id==='T1-20').forEach(s=>{ s.text=s.text.slice(s.text.indexOf('§')); }); }
+    concl.push({id:'T2-F',conf:'Strong',absorbs:pst.filter(s=>(s.blocking&&s.blocking.length)).map(s=>s.id),at:ENG_SLOTS.indexOf('device'),leadAt:0,   // the tools open the profile; the rest follows the device
+      lead:`You’re using ${engList(tools)}. It’s blocking some data, but far from all of it.`,
+      text:'§ There are documented cases of privacy software providers, such as Avast, selling customer data themselves.'});   // E2-30 (FTC 2024)
   }
 
   // ── Assembly ──
@@ -1374,24 +1329,25 @@ function inferProfile(D){
   // T2-G · at work at [employer]: unrecognized organization (I) + weekday working hours on a computer (T)
   const p32=get('T1-32'), t15=get('T1-15'), t16=get('T1-16');
   if(p32&&p32.providerType==='other'&&t15&&t15.atWork)
-    concl.push({id:'T2-G',conf:'Likely',absorbs:['T1-32','T1-15'],
+    concl.push({id:'T2-G',conf:'Likely',absorbs:['T1-32'],
       text:`You’re most likely at work, and ${p32.orgName} is probably your employer.§ About three in four US employers log the websites their staff visit, so yours can likely see you came here, and when. Sales software runs this same lookup on visitors to other sites, naming the company behind each visit so a sales team can follow up.`});   // R-02 (ExpressVPN survey via Jibble), A-09
   // T2-H · living on campus: university network (I) + middle of the night (T)
   if(p32&&p32.providerType==='university'&&t16)
-    concl.push({id:'T2-H',conf:'Likely',absorbs:['T1-32','T1-16'],
+    concl.push({id:'T2-H',conf:'Likely',absorbs:['T1-32'],
       text:`Being on campus at this hour suggests you live there, which usually means you’re a student.`});
   // T2-I · away from home country: language region (L) and clock (Z) agree on one country; the connection (I) is in another
   const homeCC=langRegion&&tzCountry&&langRegion===tzCountry?langRegion:null;
   if(homeCC&&ipCountry&&ipCountry!==homeCC){
     const cn=c=>c==='US'?'the United States':engName(c,'region');
-    concl.push({id:'T2-I',conf:'Likely',absorbs:['T1-12','T1-34'].filter(id=>get(id)),
-      text:`You’re most likely visiting from ${cn(homeCC)}, or using a VPN this page couldn’t identify.§ Hotel and travel sites have been found to change prices depending on where you connect from.`});   // A-37
+    concl.push({id:'T2-I',conf:'Likely',absorbs:[],   // devlog 064: its facts keep their own paragraphs; this goes last
+      text:`Clearly, you are traveling from ${cn(homeCC)}. Welcome to the US. We hope you enjoy it here.`});
+    const t11=get('T1-11'); if(t11&&!concl.some(c=>c.id==='T2-C')) t11.text='';   // the language region already says it
   }
   // T2-J · likely industry from the network (devlog 028, C-06): network type (I) + weekday working hours on a computer (T)
   // School districts (devlog 035): computer + weekday working hours only, and never a conclusion about a student
-  const IND={hospital:'healthcare',university:'higher education',government:'government',military:'the armed forces',school:'education'};
+  const IND={university:'higher education',government:'government',military:'the armed forces'};   // hospitals (devlog 064) and schools (devlog 066) excluded
   if(p32&&IND[p32.providerType]&&t15&&t15.atWork)
-    concl.push({id:'T2-J',conf:'Likely',absorbs:['T1-32','T1-15'],
+    concl.push({id:'T2-J',conf:'Likely',absorbs:['T1-32'],
       text:p32.providerType==='university'
         ?`Together, these suggest you work or study in higher education.`
         :`Together, these suggest you work in ${IND[p32.providerType]}.`});
@@ -1399,38 +1355,15 @@ function inferProfile(D){
   // in a low-income ZIP. No claim about the visitor's job; the advertiser sentence is unsourced, kept by the user's decision.
   if(!concl.some(c=>c.id==='T2-J')&&areaInc&&areaInc.low&&(premium.length||paid.length||get('T1-18'))){
     const top=engTopWageSector(Z,areaInc.zip);
-    if(top) concl.push({id:'T2-J',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id).concat(get('T1-18')?['T1-18']:[],hasT31?['T1-31']:[]),
-      text:`Your equipment is well above what’s typical for the area you’re connecting from, where the median household income is ${engMoney(areaInc.income,250001)} a year. The highest wages in this ZIP code are in the ${top} industry.§ Advertisers can target you on exactly this gap between your equipment and your neighborhood.`});
+    if(top) concl.push({id:'T2-J',conf:'Likely',absorbs:[...premium,...paid].map(s=>s.id).concat(get('T1-18')?['T1-18']:[]),
+      text:`Your equipment is well above what’s typical for the area you’re connecting from. The highest wages in this ZIP code are in the ${top} industry.§ Advertisers can target you on exactly this gap between your equipment and your neighborhood.`});
   }
-  // T2-L · how you'd be priced right now (devlog 028, C-03): documented practices from two or more groups
-  const t36=get('T1-36'), t34=get('T1-34'), price=[];
-  if(t36) price.push(['D','your Mac']);   // T1-36's Orbitz sentence is absorbed into this paragraph
-  else if(S.isMobile) price.push(['D',`your ${S.isAndroid?aDev:'phone'}`]);   // A-37
-  if(t34) price.push(['Z','the mismatch between your clock and connection']);   // B-18
-  if(areaInc&&areaInc.belowMedian) price.push(['I','your area, where online stores have offered fewer discounts']);   // A-04 (devlog 032)
-  if(new Set(price.map(x=>x[0])).size>=2){
-    concl.push({id:'T2-L',conf:'Strong',absorbs:t36?['T1-36']:[],
-      text:`§Sites that adjust prices would weigh these together: ${price.length>2?price.slice(0,-1).map(x=>x[1]).join(', ')+', and '+price[price.length-1][1]:price.map(x=>x[1]).join(' and ')}.`
-        +(!t36&&S.isMobile?` Some shopping sites have shown ${aDev==='tablet'&&S.isAndroid?'mobile':'phone'} users different products.`:'')});   // A-37
-    const t31p=get('T1-31'); if(t31p&&t31p.a04&&price.some(x=>x[0]==='I')) t31p.text=t31p.text.replace(t31p.a04,'');   // said once, here
-  }
-  // T2-M · your ad profile (devlog 028, M-10): labels from two or more groups
-  const fT2F=concl.some(c=>c.id==='T2-F'), labels=[];
-  if(get('T1-02')&&isUS) labels.push(['D','iPhone user']);   // M-02
-  if(p32&&p32.providerType==='other') labels.push(['I',`on ${p32.orgName}’s network`]);   // A-09
-  else if(areaInc) labels.push(['I',`Google Ads income tier: ${areaInc.tier}`]);   // M-03 (devlog 032; ACS income by ZIP)
-  if(primaryBase==='es'&&concl.some(c=>c.id==='T2-C')) labels.push(['L','Spanish speaker: Hispanic audience segments']);   // M-05 (devlog 035)
-  if(fT2F) labels.push(['P','blocks trackers: harder to reach']);
-  if(new Set(labels.map(x=>x[0])).size>=2){
-    const t31m=get('T1-31'); if(t31m&&t31m.m03&&labels.some(x=>/^Google Ads income tier/.test(x[1]))) t31m.text=t31m.text.replace(t31m.m03,'');   // said once, in T2-M (devlog 037)
-    concl.push({id:'T2-M',conf:'Strong',absorbs:[],
-      text:`§Here’s roughly how an ad system would file you: ${labels.map(x=>x[1]).join(' · ')}. Brokers’ versions of labels like these are often wrong (in one test, their income guesses were right only 30–46% of the time), and they’re sold and used anyway.`});
-  }
+  // T2-L (price summary) and T2-M (ad profile) removed in devlog 064; archived.
   // T2-N · servicemember under financial strain (devlog 034, R-09; wording by the user): military network (I) + a tight-budget signal on a phone (D)
   const t07=get('T1-07'), t08=get('T1-08');
   if(p32&&p32.providerType==='military'&&S.isMobile&&(t07||t08))
     concl.push({id:'T2-N',conf:'Likely',absorbs:['T1-32',...[t07,t08].filter(Boolean).map(s=>s.id)],
-      text:`§On a military network, with a ${aDev} and settings that suggest you’re watching costs: this makes you a target for predatory organizations, like lenders and for-profit colleges. Payday-loan lead data sold to advertisers carries a flag: “In Military”.`});   // E1-16 (Xandr: Datastream); ~ CFPB (for-profit colleges ✓; lenders unverified)
+      text:`§You’re on a military network, with a ${aDev} and settings that suggest you’re watching costs: this makes you a target for predatory organizations, like lenders and for-profit colleges. Payday-loan lead data sold to advertisers carries a flag: “In Military”.`});   // E1-16 (Xandr: Datastream); ~ CFPB (for-profit colleges ✓; lenders unverified)
   // T2-O · narrowed to a few people (devlog 028, R-01): organization network + city + a distinctive device or language
   const t31=get('T1-31'), m01=get('T1-01');
   const distinct=m01?`a ${aDev} that reports itself as ${m01.model}`:(primaryBase&&primaryBase!=='en'?`a browser set to ${engName(primaryBase,'language')}`:null);
@@ -1440,6 +1373,13 @@ function inferProfile(D){
   // US only (devlog 043): conclusions are for visitors currently in the US (connection country when known, else clock).
   // Outside the US the provider table and area data don't apply, so no conclusion fires; the facts still show.
   if(!isUS){ concl.forEach(c=>suppressed.push({id:c.id,reason:'outside the US; no conclusion'})); concl.length=0; }
+  // devlog 066: the fingerprint opens "But most significantly, web…" only after the privacy-tools paragraph
+  { const t21=get('T1-21'); if(t21) t21.text=t21.text.replace('⁂Web',concl.some(c=>c.id==='T2-F')?'But most significantly, web':'Web'); }
+  // devlog 066: on a phone or tablet, the device sentence opens the network paragraph ("You’re on an Android tablet. It’s connected through…")
+  { const p=get('T1-32'), dv=['T1-35','T1-02','T1-01'].map(get).find(x=>x&&x.text&&!(x.id==='T1-01'&&concl.some(c=>c.id==='T2-D')));
+    if(p&&dv&&/^You’re (connected through|on Wi-Fi run by) /.test(p.text)&&!['home','isp','satellite'].includes(p.providerType)){
+      const k=dv.text.indexOf('§'), r=k<0?dv.text:dv.text.slice(0,k);
+      p.text=r+' '+p.text.replace(/^You’re /,'It’s '); dv.text=k<0?'':dv.text.slice(k); } }
   // one statement per topic (highest confidence wins)
   const byTopic={};
   st.forEach(s=>{ const cur=byTopic[s.topic]; if(!cur||ENG_CONF_RANK[s.conf]<ENG_CONF_RANK[cur.conf]){ if(cur) suppressed.push({id:cur.id,reason:'duplicate topic '+s.topic}); byTopic[s.topic]=s; } else suppressed.push({id:s.id,reason:'duplicate topic '+s.topic}); });
@@ -1449,14 +1389,20 @@ function inferProfile(D){
   // conclusions absorb their facts (each fact goes to the first conclusion that claims it)
   // Paragraphs (devlog 045): grouped by subject (place splits into network and language). A conclusion's supporting
   // facts and the conclusion itself are separate groups.
-  const slot=s=>s.section==='place'?(['languages','lang-region'].includes(s.topic)?'language':s.topic==='provider'?'provider':'location')
-    :s.topic==='vpn'?'provider':s.section;
+  // devlog 064: home-type providers and the area income join the location paragraph; the clock mismatch has its own; software joins the device paragraph.
+  const slot=s=>s.section==='place'?(['languages','lang-region'].includes(s.topic)?'language':s.topic==='tz-mismatch'?'clock'
+      :s.topic==='provider'?(['home','isp','satellite'].includes(s.providerType)?'location':'provider'):'location')
+    :s.topic==='vpn'?'provider':s.section==='software'?'device':s.section;
   const used=new Set(), groups=[];
   // A conclusion shares its facts' paragraph (devlog 052) and sits at the slot of its earliest fact; one without facts goes last (devlog 053).
   const conclGroups=concl.map(c=>{ const facts=c.absorbs.filter(id=>!used.has(id)).map(id=>kept.find(s=>s.id===id)).filter(Boolean); facts.forEach(s=>used.add(s.id));
-    facts.sort((x,y)=>ENG_SLOTS.indexOf(slot(x))-ENG_SLOTS.indexOf(slot(y)));   // facts follow the profile order too
-    const at=facts.length?Math.min(...facts.map(s=>ENG_SLOTS.indexOf(slot(s)))):ENG_SLOTS.length;
-    return {at,group:{subject:'conclusion',items:facts.map(s=>({id:s.id,text:s.text})).concat([{id:c.id,text:c.text}])}}; });
+    const rank=s=>(c.first||[]).includes(s.id)?-1:ENG_SLOTS.indexOf(slot(s));
+    facts.sort((x,y)=>rank(x)-rank(y));   // facts follow the profile order too, except any the conclusion puts first
+    const at=c.at!=null?c.at:facts.length?Math.min(...facts.map(s=>ENG_SLOTS.indexOf(slot(s)))):ENG_SLOTS.length;
+    // devlog 064: an optional lead sentence comes before the facts; "blank" conclusions replace their facts' text with their own
+    if(c.lead&&c.leadAt!=null) return [{at:c.leadAt,group:{subject:'conclusion',items:[{id:c.id,text:c.lead}]}},
+      {at,group:{subject:'conclusion',items:facts.map(s=>({id:s.id,text:c.blank?'':s.text})).concat([{id:c.id,text:c.text}])}}];
+    return {at,group:{subject:'conclusion',items:(c.lead?[{id:c.id,text:c.lead}]:[]).concat(facts.map(s=>({id:s.id,text:c.blank?'':s.text})),[{id:c.id,text:c.text}])}}; }).flat();
   ENG_SLOTS.concat(['end']).forEach((sl,i)=>{
     const it=kept.filter(s=>!used.has(s.id)&&slot(s)===sl);
     if(it.length) groups.push({subject:sl,items:it.map(s=>({id:s.id,text:s.text}))});
@@ -1465,17 +1411,17 @@ function inferProfile(D){
   // "Sites can see this without asking" is said once (devlog 045): the first ⟦full|short⟧ clause in reading order keeps its full wording.
   let saidAsk=false;
   const sents=t=>engSentences(t.replace(ENG_ASK,(m,full,short)=>{ if(saidAsk) return short; saidAsk=true; return full; })).filter(x=>x.trim());
-  // At most four sentences a paragraph. A longer group splits where its reflections end and its meanings begin, then into near-equal parts.
+  // At most four sentences a paragraph. Reflections and meanings are separate paragraphs; a longer part splits into near-equal parts.
   const paragraphs=[], chunk=a=>{ const out=[]; if(!a.length) return out; const size=Math.ceil(a.length/Math.ceil(a.length/ENG_MAX_SENT)); for(let i=0;i<a.length;i+=size) out.push(a.slice(i,i+size)); return out; };
   groups.forEach(g=>{
     const items=g.items.map(it=>{ const i=it.text.indexOf('§'); return {id:it.id,r:i<0?it.text:it.text.slice(0,i),m:i<0?'':it.text.slice(i+1).replace(/§/g,'')}; });
     const R=[], M=[];
     items.forEach(it=>sents(it.r).forEach(t=>R.push({id:it.id,t})));
     items.forEach(it=>sents(it.m).forEach(t=>M.push({id:it.id,t})));
-    const parts=R.length+M.length<=ENG_MAX_SENT?[R.concat(M)]:chunk(R).concat(chunk(M));
+    const parts=chunk(R).concat(chunk(M));   // devlog 064: what we see and what it means are always separate paragraphs
     parts.filter(c=>c.length).forEach(c=>paragraphs.push({section:g.subject,ids:[...new Set(c.map(x=>x.id))],text:c.map(x=>x.t).join(' ')})); });
   return { paragraphs, zoneName:zone, refHost,
-    fired:st.map(s=>s.id), conclusions:concl.map(c=>c.id), suppressed,
+    fired:[...new Set(st.map(s=>s.id))], conclusions:concl.map(c=>c.id), suppressed,
     statements:st.map(s=>({id:s.id,group:s.group,conf:s.conf,text:s.text.replace(ENG_ASK,'$1').replace(/§/g,'')})) };
 }
 // ══ INFERENCE ENGINE END ══
@@ -1495,10 +1441,9 @@ function buildProfile() {
 }
 
 function renderProfile(p) {
-  const live=inferLive(B);
+  // Live attention (T1-27) removed from the profile in devlog 066; recorder B still collects it for a later section.
   document.getElementById('profileText').innerHTML=
     p.paragraphs.map(par=>`<p>${escHtml(par.text)}</p>`).join('')+
-    `<p id="profileLive"${live.text?'':' hidden'}>${escHtml(live.text)}</p>`+
     `<p>No form. No account. No interaction. Scroll down to see the raw data behind this profile.</p>`;
 
   const conf=[
@@ -1512,13 +1457,7 @@ function renderProfile(p) {
     `<div class="conf-item"><strong>${c.val}</strong><span>${c.label}</span></div>`
   ).join('');
 
-  if(!profileShown){
-    profileShown=true;
-    setInterval(()=>{ // live attention statements (T1-27)
-      const el=document.getElementById('profileLive'); if(!el) return;
-      const l=inferLive(B); el.textContent=l.text; el.hidden=!l.text;
-    },3000);
-  }
+  profileShown=true;
 }
 
 // Re-run once the extended signals (X) finish collecting.
