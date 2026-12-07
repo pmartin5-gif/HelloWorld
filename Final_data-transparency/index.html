@@ -2,220 +2,85 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>You Are Being Watched</title>
+<!--
+  Terminal front end (devlog 070), built from "Data Transparency – Design & Copy Notes.md".
+  The previous page is in archive/index-v1.html. The logic layer (collectors, simGA, X, N, Z, B,
+  inference engine) is carried over unchanged; only the presentation below the engine is new.
+  Typeface: Courier Prime Regular with a thin outline; Cutive Mono kept as the alternative (switch with --font).
+  Both SIL Open Font License 1.1 (fonts/LICENSE-*-OFL.txt; devlogs 071–075).
+  Served from this folder, so no outside service is contacted.
+-->
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@400;500&display=swap');
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#1a1a2e;--bg2:#16213e;--accent:#e94560;--accent2:#f5a623;
-  --ink:#f0ece4;--ink-mid:#b8b0a4;--ink-muted:#7a7068;
-  --rule:rgba(240,236,228,0.1);--rule-strong:rgba(240,236,228,0.22);
-  --mono-bg:rgba(0,0,0,0.35);
+@font-face{
+  font-family:'Courier Prime';
+  font-weight:400;
+  src:url('fonts/CourierPrime-Regular.ttf') format('truetype');
+  font-display:block;
 }
-html,body{background:var(--bg);color:var(--ink);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.7}
+@font-face{
+  font-family:'Cutive Mono';
+  font-weight:400;
+  src:url('fonts/CutiveMono-Regular.ttf') format('truetype');
+  font-display:block;
+}
+:root{
+  --font:'Courier Prime';   /* typeface: 'Courier Prime' or 'Cutive Mono' (only the one in use is downloaded) */
+  --weight:.012em;          /* text weight: the outline added to the font (0 = the font as drawn) */
+}
+html,body{margin:0;background:#000;color:#fff}
+body{
+  font-family:var(--font),'Courier New',Courier,monospace;
+  font-weight:400;
+  -webkit-text-stroke:var(--weight) currentColor;
+  font-size:16px;line-height:1.25;
+  -webkit-text-size-adjust:100%;
+}
+@media (min-width:1000px){ body{font-size:24px} }
+::selection{background:#fff;color:#000}
 
-.masthead{padding:1.25rem 2.5rem;border-bottom:1px solid var(--rule-strong);display:flex;justify-content:space-between;align-items:center;font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted)}
-.masthead-brand{color:var(--accent);letter-spacing:0.15em}
+#term{max-width:80ch;margin:0;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) 0 env(safe-area-inset-left,0)}   /* flush top left; phones keep the safe area (devlog 073) */
+.section{margin-bottom:2.5em}
+.section[hidden]{display:none}
+.out p{margin:0 0 1.25em;white-space:pre-wrap;overflow-wrap:anywhere}
+.out p.tight{margin-bottom:0}
+.cascade p{margin:0}
+.cascade{margin-bottom:1.25em}
 
-#livePanel{position:fixed;top:1.5rem;right:1.5rem;z-index:100;width:240px;background:rgba(22,33,62,0.97);border:1px solid var(--rule-strong);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:0.45rem 0.9rem 0.5rem}
-#livePanel .live-tag{margin-bottom:0.3rem;font-size:0.6rem}
-#livePanelLog .log-line{padding:1px 0;border-bottom:1px solid rgba(240,236,228,0.04)}
-#livePanelLog .log-line:last-child{border-bottom:none}
-@media(max-width:600px){#livePanel{width:180px;top:1rem;right:1rem;padding:0.4rem 0.75rem}}
-#livePanel{display:none}   /* hidden for now (devlog 049); the log keeps running underneath */
+.cursor{display:inline-block;width:1ch;height:1em;margin-left:1px;background:#fff;vertical-align:-.15em;animation:blink 1.06s steps(1) infinite}
+.cursor.solid{animation:none}
+@keyframes blink{50%{opacity:0}}
 
-.hero{min-height:96vh;display:flex;flex-direction:column;justify-content:center;padding:5rem 2.5rem;border-bottom:1px solid var(--rule-strong);background:radial-gradient(ellipse at 65% 40%,rgba(233,69,96,0.07) 0%,transparent 60%)}
-.hero-eyebrow{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:2.5rem;display:flex;align-items:center;gap:0.75rem}
-.hero-eyebrow::before{content:'';width:2rem;height:1px;background:var(--accent)}
-.hero h1{font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,5.5vw,4rem);line-height:1.05;letter-spacing:-0.015em;max-width:820px;margin-bottom:3.5rem}
-.hero h1 em{font-style:italic;color:var(--accent)}
+.continue{display:block;margin:0 0 1.25em;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:0}   /* plain text, like the rest (devlog 076) */
+.continue:focus,.continue:focus-visible{outline:none}
+.continue{-webkit-tap-highlight-color:transparent}   /* no box in any state (devlog 076) */
 
-.profile-block{border-top:1px solid var(--rule-strong);padding-top:2.5rem;max-width:820px}
-.profile-label{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.5rem}
-.profile-label::before{content:'';width:1rem;height:1px;background:var(--ink-muted)}
-.profile-text{font-size:0.95rem;line-height:1.88;color:var(--ink-mid);max-width:720px}
-.profile-text p{margin-bottom:1.1rem}
-.profile-text p:last-child{margin-bottom:0;color:var(--ink-muted);font-family:'DM Mono',monospace;font-size:0.72rem}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#spacer{height:100vh}
 
-.confidence-row{display:flex;gap:1.5rem;flex-wrap:wrap;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--rule)}
-.conf-item{font-family:'DM Mono',monospace;font-size:0.63rem;color:var(--ink-muted);display:flex;flex-direction:column;gap:3px}
-.conf-item strong{color:var(--ink-mid);font-size:0.72rem}
-
-.section{padding:5rem 2.5rem;border-bottom:1px solid var(--rule)}
-.section-inner{max-width:860px;margin:0 auto}
-.section-num{font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem}
-.section-num::before{content:'';width:1.5rem;height:1px;background:var(--ink-muted)}
-.section h2{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.05;letter-spacing:-0.015em;margin-bottom:0.6rem;max-width:680px}
-.section-sub{font-size:0.82rem;color:var(--ink-muted);font-family:'DM Mono',monospace;letter-spacing:0.04em;margin-bottom:3rem;padding-bottom:2.5rem;border-bottom:1px solid var(--rule)}
-
-.prose{font-size:0.92rem;line-height:1.88;color:var(--ink-mid);max-width:640px}
-.prose+.prose{margin-top:1.1rem}
-.prose strong{color:var(--ink);font-weight:500}
-
-.cols-eq{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:start}
-@media(max-width:680px){.cols-eq{grid-template-columns:1fr}}
-
-.pullquote{font-family:'DM Serif Display',serif;font-style:italic;font-size:clamp(1.2rem,2.6vw,1.5rem);line-height:1.35;color:var(--ink);padding:2.5rem 0;border-top:2px solid var(--accent);margin:3rem 0;max-width:660px}
-.pullquote cite{display:block;font-family:'DM Mono',monospace;font-style:normal;font-size:0.63rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink-muted);margin-top:1rem}
-
-.live-tag{display:inline-flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
-.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
-
-.data-table{width:100%;border-collapse:collapse;font-size:0.8rem}
-.data-table tr{border-bottom:1px solid var(--rule)}
-.data-table tr:last-child{border-bottom:none}
-.data-table td{padding:0.45rem 0;vertical-align:top}
-.data-table td:first-child{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--ink-muted);width:44%;padding-right:1rem}
-.data-table td:last-child{color:var(--ink);font-size:0.78rem}
-.data-table tr.async-pending td:last-child{color:var(--ink-muted);font-style:italic}
-.data-table tr.async-ready td:last-child{color:var(--accent2)}
-
-.fp-wrap{margin-top:2rem}
-.fp-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.fp-label{font-family:'DM Mono',monospace;font-size:0.66rem;color:var(--ink-muted);width:155px;flex-shrink:0}
-.fp-track{flex:1;height:2px;background:rgba(240,236,228,0.08)}
-.fp-fill{height:100%;background:var(--accent);transition:width 1.4s cubic-bezier(.4,0,.2,1)}
-.fp-pct{font-family:'DM Mono',monospace;font-size:0.63rem;color:var(--ink-muted);width:30px;text-align:right}
-
-.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--rule-strong);margin:2.5rem 0}
-.stat-card{background:var(--bg2);padding:2rem 1.5rem}
-.stat-num{font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);color:var(--ink);line-height:1;margin-bottom:0.6rem}
-.stat-num em{font-style:normal;color:var(--accent)}
-.stat-label{font-family:'DM Mono',monospace;font-size:0.67rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);line-height:1.55}
-
-.subsection-rule{border:none;border-top:1px solid var(--rule);margin:3rem 0}
-
-.tracker-cols{display:grid;grid-template-columns:1fr 1fr;gap:3rem}
-@media(max-width:600px){.tracker-cols{grid-template-columns:1fr}}
-.tracker-block h4{font-family:'DM Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink);margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--rule)}
-.tracker-item{display:flex;justify-content:space-between;align-items:baseline;padding:0.4rem 0;border-bottom:1px solid var(--rule);gap:1rem}
-.tracker-item:last-child{border-bottom:none}
-.tracker-key{font-size:0.78rem;color:var(--ink-muted)}
-.tracker-val{font-family:'DM Mono',monospace;font-size:0.72rem;color:var(--accent2);text-align:right;flex-shrink:0}
-
-.cookie-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--rule);margin:2rem 0}
-@media(max-width:600px){.cookie-grid{grid-template-columns:1fr}}
-.cookie-card{background:var(--bg);padding:1.5rem}
-.cookie-name{font-family:'DM Mono',monospace;font-size:0.75rem;font-weight:500;color:var(--ink);margin-bottom:0.2rem}
-.cookie-type{font-family:'DM Mono',monospace;font-size:0.62rem;color:var(--ink-muted);margin-bottom:0.75rem}
-.cookie-id{font-family:'DM Mono',monospace;font-size:0.67rem;background:var(--mono-bg);padding:3px 8px;border-radius:2px;display:inline-block;color:var(--accent2);margin-bottom:0.65rem}
-.cookie-impact{font-size:0.8rem;line-height:1.7;color:var(--ink-mid)}
-
-.case{padding:2.5rem 0;border-top:1px solid var(--rule)}
-.case:last-child{border-bottom:1px solid var(--rule)}
-.case-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem}
-.case-label::before{content:'';width:1rem;height:1px;background:var(--accent)}
-.case h3{font-family:'DM Serif Display',serif;font-size:1.35rem;line-height:1.15;margin-bottom:0.75rem;max-width:560px}
-.case p{font-size:0.87rem;line-height:1.88;color:var(--ink-mid);max-width:640px}
-.case-stat{display:inline-block;font-family:'DM Serif Display',serif;font-size:2rem;color:var(--accent);line-height:1;margin-bottom:0.2rem}
-.case-stat-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-muted);margin-bottom:1.25rem}
-
-footer{padding:2.5rem;font-family:'DM Mono',monospace;font-size:0.63rem;letter-spacing:0.06em;color:var(--ink-muted);border-top:1px solid var(--rule-strong);text-align:center;line-height:2}
+@media (prefers-reduced-motion:reduce){ .cursor{animation:none} }
 </style>
 </head>
 <body>
 
-<div id="livePanel">
-  <div class="live-tag"><span class="dot"></span> Live record — logged while you read</div>
-  <div id="livePanelLog"></div>
-</div>
-
-<div class="masthead">
-  <div class="masthead-brand">Data Transparency Project</div>
-  <div id="mdate"></div>
-</div>
-
-<div class="hero">
-  <div class="hero-eyebrow">Profile complete</div>
-  <h1>This page knows more about you<br>than you shared <em>with anyone</em><br>today.</h1>
-  <div class="profile-block">
-    <div class="profile-label">Inferred — not provided</div>
-    <div class="profile-text" id="profileText"><p style="color:var(--ink-muted);font-family:'DM Mono',monospace;font-size:0.78rem">Collecting signals…</p></div>
-    <div class="confidence-row" id="confRow"></div>
-  </div>
-</div>
-
-<div class="section" style="background:var(--bg)">
-<div class="section-inner">
-  <div class="section-num">Part One</div>
-  <h2>What your device broadcast the moment you arrived</h2>
-  <div class="section-sub">Every item below was transmitted automatically. You authorized none of it.</div>
-  <div class="cols-eq">
-    <div>
-      <div class="live-tag"><span class="dot"></span> Captured on arrival</div>
-      <table class="data-table" id="signalTable"></table>
-    </div>
-    <div>
-      <div class="live-tag"><span class="dot"></span> How uniquely identifiable you are</div>
-      <p class="prose" style="font-size:0.8rem;margin-bottom:0.5rem">Each bar shows the percentage of internet users whose device differs from yours on that trait. The combined fingerprint persists across incognito mode, cookie-clearing, and browser restarts.</p>
-      <div class="fp-wrap" id="fpSection"></div>
-    </div>
-  </div>
-</div>
-</div>
-
-<div class="section" style="background:var(--bg2)">
-<div class="section-inner">
-  <div class="section-num">Part Two</div>
-  <h2>The surveillance that runs on every website you visit</h2>
-  <div class="section-sub">This page set four cookies. The average commercial website sets 43. We disclosed ours.</div>
-
-  <div class="stat-grid">
-    <div class="stat-card"><div class="stat-num"><em>56%</em></div><div class="stat-label">of all websites run<br>Google Analytics</div></div>
-    <div class="stat-card"><div class="stat-num"><em>10M</em></div><div class="stat-label">sites with Meta Pixel<br>installed and firing</div></div>
-    <div class="stat-card"><div class="stat-num"><em>43</em></div><div class="stat-label">average cookies set<br>per commercial website</div></div>
-    <div class="stat-card"><div class="stat-num"><em>1,500</em></div><div class="stat-label">data points held on the<br>average American adult</div></div>
-  </div>
-
-  <p class="prose" style="margin-bottom:1rem">Google Analytics is installed on more than half of all websites on the internet, and Meta's Pixel on roughly ten million. Both are offered to website operators at no cost. The reason is straightforward: the product being sold is not the analytics software but the behavioral data of everyone who visits the sites running it.</p>
-  <p class="prose" style="margin-bottom:3rem">When this page loaded, four cookies were written to your browser. On a commercial site, these same mechanisms would be linking this visit to every prior session tied to your device, building a record that includes which articles you read, how far you scrolled, how long you paused, and what you searched before you arrived. That record is then packaged and sold, typically within milliseconds of your arrival, through automated auctions you cannot see and have no practical mechanism to opt out of.</p>
-
-  <hr class="subsection-rule">
-  <div class="live-tag" style="margin-bottom:1.5rem"><span class="dot"></span> Cookies set on this page</div>
-  <div class="cookie-grid" id="cookieSection"></div>
-
-  <hr class="subsection-rule">
-  <div class="live-tag" style="margin-bottom:1.5rem"><span class="dot"></span> What each tracker transmitted on page load</div>
-  <div class="tracker-cols">
-    <div class="tracker-block"><h4>Google Analytics</h4><div id="gaItems"></div></div>
-    <div class="tracker-block"><h4>Meta Pixel</h4><div id="pixelItems"></div></div>
-  </div>
-  <div class="pullquote">"A cookie banner is not consent. It is the performance of consent."<cite>— Max Schrems, founder of noyb</cite></div>
-</div>
-</div>
-
-<div class="section" style="background:var(--bg)">
-<div class="section-inner">
-  <div class="section-num">Part Three</div>
-  <h2>What happens when this data reaches the wrong hands</h2>
-  <div class="section-sub">These are not hypotheticals. Each case is documented. The cases shown were selected based on the signals detected from your device.</div>
-  <p class="prose" style="margin-bottom:3rem">The commercial surveillance infrastructure described in this page was built for advertising. Its data, however, has no inherent use restriction — once collected and sold into the broker market, it can be acquired by anyone with a commercial account and a budget.</p>
-  <div id="casesSection"></div>
-  <div class="pullquote" style="margin-top:3rem">"The question is not whether the data will be misused. The question is by whom, against whom, and whether there will be any warning."<cite>— Shoshana Zuboff, The Age of Surveillance Capitalism</cite></div>
-</div>
-</div>
-
-<footer>
-  <div style="opacity:0.5">Data Transparency Project · No third-party ad trackers</div>
-</footer>
+<main id="term">
+  <!-- Each section keeps a (visually hidden) h2: recorder B names its reading-time entries from it. -->
+  <section class="section" id="s-intro" hidden><h2 class="vh">Introduction</h2><div class="out"></div></section>
+  <section class="section" id="s-data" hidden><h2 class="vh">What your browser sends</h2><div class="out"></div></section>
+  <section class="section" id="s-infer" hidden><h2 class="vh">What can be inferred</h2><div class="out"></div></section>
+  <section class="section" id="s-google" hidden><h2 class="vh">The Google Advertising Engine</h2><div class="out"></div></section>
+  <section class="section" id="s-meta" hidden><h2 class="vh">Facebook &amp; Tracking Pixels</h2><div class="out"></div></section>
+  <section class="section" id="s-danger" hidden><h2 class="vh">The danger is not hypothetical</h2><div class="out"></div></section>
+  <section class="section" id="s-end" hidden><h2 class="vh">What you did on this page</h2><div class="out"></div></section>
+</main>
+<div id="spacer" aria-hidden="true"></div>
+<noscript><p style="padding:2em">This page runs in your browser and needs JavaScript to show you what it collects.</p></noscript>
 
 <script>
 'use strict';
 const t0 = performance.now();
-document.getElementById('mdate').textContent = new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
 
-// ── LIVE LOG ──
-const logEl = document.getElementById('livePanelLog');
-const logEvents = [];
-function log(t) {
-  const ts = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
-  logEvents.unshift({ts,t});
-  logEl.innerHTML = logEvents.slice(0,3).map(e =>
-    `<div class="log-line"><span class="log-t">${e.ts}</span><span class="log-e">${e.t}</span></div>`
-  ).join('');
-}
 // PROJECT RULE: local recorders (simGA, X, B, N) keep nothing beyond a single session.
 // They live in page memory only; never write their data to cookies, storage or a server.
 //
@@ -879,27 +744,6 @@ const B = (()=>{
   }
 })();
 
-function buildAndRender() {
-  const p = buildProfile();
-  renderProfile(p);
-  renderSignalTable();
-  renderFingerprintBars();
-  renderCookies();
-  renderTrackers();
-  renderCases(p);
-  initEvents();
-  log('Signal collection complete — '+countSignals()+' data points captured.');
-}
-
-function countSignals() {
-  let n = 17;
-  if(S.webrtc && S.webrtc.length) n += S.webrtc.length;
-  if(S.battery) n += 3;
-  if(S.media) n += 3;
-  if(S.fonts && S.fonts.length) n += S.fonts.length;
-  return n;
-}
-
 // ── PROFILE ENGINE ──
 // ══ INFERENCE ENGINE START ══
 // Implements inference-map.md (Tier 1 rules, Tier 2 conclusions, assembly).
@@ -1428,227 +1272,460 @@ function inferProfile(D){
 }
 // ══ INFERENCE ENGINE END ══
 
-// ── PROFILE (page glue around the inference engine) ──
-let profileShown=false;
-function engineInput(){ return { S, X, B, N, Z, cookies:{ vis } }; }
-function escHtml(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+// ══════════════════════════════════════════════════════════════
+// ── TERMINAL FRONT END (devlog 070) ──
+// Built from "Data Transparency – Design & Copy Notes.md". Everything above this
+// line is the logic layer carried over unchanged from archive/index-v1.html.
+// ══════════════════════════════════════════════════════════════
 
-function buildProfile() {
-  const p=inferProfile(engineInput());
-  // Still used by renderCases() (Part Three); not shown in the profile. See inference-map.md Part 1, "Also affected".
-  const tz=S.tz;
-  p.isEUtz=tz.startsWith('Europe/'); p.isUStz=tz.startsWith('America/');
-  p.isSouthernUS=['Chicago','Dallas','Austin','Houston','Nashville','Atlanta','Phoenix'].some(c=>tz.includes(c));
+// Called by the collectors when new data arrives. The terminal reads the data
+// when it reaches each section instead, so there is nothing to refresh.
+function refreshProfile(){}
+function engineInput(){ return { S, X, B, N, Z, cookies:{ vis } }; }
+
+// ── Pacing (tune here) ──
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // reduced motion: every section appears in full
+const SPEED = {      // characters per second
+  intro: 12,         // the opening lines: slow
+  lead: 15,          // lead-ins, headings, quotes and attributions, the chat log and its reveal (devlog 087)
+  body: 45,          // the inference readout and every section after it (devlogs 085–086)
+};
+const CASCADE_LINES_PER_FRAME = 4;   // about 240 lines a second
+const PAUSE = { blank:2500, line:1800, beat:900, chat:1100, reveal:2200,
+  prompt:1500,       // before "Click to continue..." appears, every section (devlogs 079–080)
+  paraBlink:2120,    // between inference paragraphs: two cursor blinks (one blink = 1.06 s) (devlogs 085–086)
+  paraBlinkLater:1378,   // between paragraphs in the sections after the inference: 35% shorter (devlog 088)
+  quoteBlink:1060,
+  sentence:500,      // between sentences in body text, inference onward (devlogs 090–091)
+  afterQuote:3180,   // after an attribution, before the prose that follows: three blinks (devlog 089)   // after each sentence of a quote: one blink (devlog 088)
+  afterClick:250,    // after the click, before the next text starts (devlogs 079–083)
+};
+const FRAME_TOP = 0.2;      // framed sections start this far down the screen
+const FRAME_CURSOR = 0.55;  // …and the typing line never goes below this point
+const FOLLOW_MARGIN = 2;
+const GLIDE_MS = 600;       // the scroll to each new section (devlog 084)    // unframed: keep the cursor this many lines above the bottom edge
+
+// P: how the visitor moved through the terminal (skips, waits at Continue, scrolling back), for the ending.
+// PROJECT RULE: page memory only, like the other recorders.
+const P = { skips:0, waits:[], scrollUps:0 };
+
+// ── State ──
+let out = null;              // the current section's output element
+let mode = 'free';           // 'frame' | 'follow' | 'free'
+let animating = false;       // the screen is captive while text is typing
+let skipping = false;        // a click finished the current passage
+let continueResolve = null;
+const skipWaiters = new Set();
+const cursor = document.createElement('span');
+cursor.className = 'cursor';
+cursor.setAttribute('aria-hidden','true');
+
+// ── Primitives ──
+function line(cls, text){
+  const p = document.createElement('p');
+  if(cls) p.className = cls;
+  p.append(document.createTextNode(text||''), cursor);
+  out.append(p);
   return p;
 }
-
-function renderProfile(p) {
-  // Live attention (T1-27) removed from the profile in devlog 066; recorder B still collects it for a later section.
-  document.getElementById('profileText').innerHTML=
-    p.paragraphs.map(par=>`<p>${escHtml(par.text)}</p>`).join('')+
-    `<p>No form. No account. No interaction. Scroll down to see the raw data behind this profile.</p>`;
-
-  const conf=[
-    {label:'Time zone', val:p.zoneName||'Unknown'},
-    {label:'Device', val:S.isMobile?'Mobile':'Desktop — '+(S.isLinux?'Linux':S.isMac?'Mac':S.isWin?'Windows':'Other')},
-    {label:'Fingerprint', val:S.canvas==='blocked'?'Blocked':(S.canvasStable===false?'Randomized':'Captured')},
-    {label:'Ad blocker', val:S.adblock?'Active':'Not detected'},
-    {label:'Fonts found', val:S.fonts?(S.fonts.length+' installed'):'—'},
-  ];
-  document.getElementById('confRow').innerHTML=conf.map(c=>
-    `<div class="conf-item"><strong>${c.val}</strong><span>${c.label}</span></div>`
-  ).join('');
-
-  profileShown=true;
+function say(text, cls){ line(cls, text); keepInView(); }
+function type(text, cps, cls, prefix){   // prefix appears instantly, then text types (devlog 087)
+  prefix = prefix || '';
+  const p = line(cls, prefix), tn = p.firstChild;
+  text = prefix + text;
+  if(skipping || RM){ tn.data = text; keepInView(); return Promise.resolve(); }
+  return new Promise(res=>{
+    const start = performance.now();
+    cursor.classList.add('solid');
+    const done = ()=>{ tn.data = text; keepInView(); cursor.classList.remove('solid'); res(); };
+    (function step(now){
+      if(skipping) return done();
+      const n = Math.min(text.length, prefix.length + Math.floor((now-start)/1000*cps));
+      if(n !== tn.data.length){ tn.data = text.slice(0,n); keepInView(); }
+      if(n >= text.length) return done();
+      requestAnimationFrame(step);
+    })(start);
+  });
 }
-
-// Re-run once the extended signals (X) finish collecting.
-function refreshProfile(){ if(profileShown) renderProfile(buildProfile()); }
-
-// ── UNIFIED SIGNAL TABLE ──
-function renderSignalTable() {
-  const rows=[
-    ['IP Address','(server-side — reveals city, ISP, VPN status)'],
-    ['WebRTC local IP', S.webrtc&&S.webrtc.length?S.webrtc.join(', '):'Not leaked'],
-    ['User Agent', S.ua.substring(0,72)+'…'],
-    ['Platform', S.platform||'Unknown'],
-    ['Language', S.lang],
-    ['All languages', S.langs.join(', ')],
-    ['Timezone', S.tz],
-    ['Local time', new Date().toLocaleString()],
-    ['Clock skew', S.clockSkew+'ms from true UTC'],
-    ['Screen resolution', S.sw+'×'+S.sh],
-    ['Viewport', S.vw+'×'+S.vh],
-    ['Device pixel ratio', S.pxr.toFixed(1)+'×'],
-    ['Colour depth', S.cd+'-bit'],
-    ['Color gamut', S.colorGamut],
-    ['HDR display', S.hdr?'Yes':'No'],
-    ['Refresh rate', S.refreshRate?S.refreshRate+'Hz':'Unknown'],
-    ['CPU threads', S.cores+' cores'],
-    ['RAM', S.ram?S.ram+'GB (approx)':'Not exposed'],
-    ['Battery', S.battery?Math.round(S.battery.level*100)+'% — '+(S.battery.charging?'charging':'discharging'):'Not exposed'],
-    ['Connection', S.conn?S.conn.type+' / '+S.conn.downlink+'Mbps / RTT '+S.conn.rtt+'ms':'Not exposed'],
-    ['Save-Data mode', S.conn&&S.conn.save?'Enabled (limited data plan inferred)':'Not set'],
-    ['Touch points', S.touch],
-    ['Media devices', S.media?S.media.cameras+' cameras, '+S.media.mics+' mics, '+S.media.speakers+' speakers':'Not exposed'],
-    ['Dark mode', S.darkMode?'Enabled':'Not set'],
-    ['Reduced motion', S.reducedMotion?'Enabled':'Not set'],
-    ['High contrast', S.highContrast?'Enabled':'Not set'],
-    ['Do Not Track', S.dnt==='1'?'Enabled (industry stopped honoring this in 2019)':'Not set'],
-    ['Ad blocker', S.adblock?'Active':'Not detected'],
-    ['Developer tools', S.devtools?'Detected open':'Not detected'],
-    ['Cookies enabled', S.cookies?'Yes':'No'],
-    ['localStorage', S.localStore?'Available':'Blocked'],
-    ['IndexedDB', S.idb?'Available':'Not available'],
-    ['SharedArrayBuffer', S.sharedBuf?'Available (secure context)':'Unavailable'],
-    ['Browser plugins', S.plugins+' detected'],
-    ['Speech voices', S.voices?S.voices+' voices installed':'Not exposed'],
-    ['History length', S.histLen+' entries this session'],
-    ['Bluetooth API', S.bluetooth?'Available':'Not available'],
-    ['WebXR/VR', S.webxr?'Available':'Not available'],
-    ['WebAssembly', S.wasm?'Supported':'Not supported'],
-    ['Canvas fingerprint', S.canvas&&S.canvas!=='blocked'?'Captured (token: '+S.canvas.slice(0,8)+'…)':'Blocked'],
-    ['Audio fingerprint', S.audio&&S.audio!=='blocked'?'Captured (sig: '+S.audio.slice(0,10)+'…)':'Blocked'],
-    ['Installed fonts', S.fonts&&S.fonts.length?S.fonts.join(', '):'None detected'],
-  ];
-  const tbl=document.getElementById('signalTable');
-  rows.forEach(([k,v])=>{
-    const tr=document.createElement('tr');
-    tr.innerHTML=`<td>${k}</td><td>${v}</td>`;
-    tbl.appendChild(tr);
+function pause(ms){
+  if(skipping || RM) return Promise.resolve();
+  return new Promise(res=>{
+    const done = ()=>{ clearTimeout(t); skipWaiters.delete(done); res(); };
+    const t = setTimeout(done, ms);
+    skipWaiters.add(done);
+  });
+}
+function until(test, maxMs){
+  return new Promise(res=>{
+    const began = performance.now();
+    (function check(){ if(test() || performance.now()-began > maxMs) res(); else setTimeout(check,100); })();
+  });
+}
+function cascade(lines){
+  const box = document.createElement('div');
+  box.className = 'cascade';
+  out.append(box);
+  const mk = t=>{ const p=document.createElement('p'); p.textContent=t; return p; };
+  let i = 0;
+  const flush = ()=>{ const f=document.createDocumentFragment(); while(i<lines.length) f.append(mk(lines[i++])); box.append(f); box.lastChild.append(cursor); keepInView(); };
+  if(skipping || RM){ flush(); return Promise.resolve(); }
+  return new Promise(res=>{
+    (function step(){
+      if(skipping){ flush(); return res(); }
+      for(let k=0; k<CASCADE_LINES_PER_FRAME && i<lines.length; k++) box.append(mk(lines[i++]));
+      box.lastChild.append(cursor);
+      keepInView();
+      if(i >= lines.length) return res();
+      requestAnimationFrame(step);
+    })();
   });
 }
 
-// ── FINGERPRINT BARS ──
-function renderFingerprintBars() {
-  // Based on what was measured this visit: stable = identifying; varies between reads = randomized; blocked.
-  const canvasScore = !S.canvas||S.canvas==='blocked' ? 5 : (S.canvasStable ? 94 : 25);
-  const audioScore = S.audio&&S.audio!=='blocked' ? 96 : 15;
-  const fontScore = S.fonts ? Math.min(50 + S.fonts.length * 2, 88) : 40;
-  const traits=[
-    ['Screen dimensions',82], ['Timezone match',73], ['CPU core count',61],
-    ['Canvas fingerprint', canvasScore], ['WebGL renderer',89],
-    ['Audio fingerprint', audioScore], ['Font profile', fontScore],
-    ['Combined signal',99]
-  ];
-  const fp=document.getElementById('fpSection');
-  fp.innerHTML=traits.map(([l,pct])=>
-    `<div class="fp-row"><div class="fp-label">${l}</div><div class="fp-track"><div class="fp-fill" id="fp_${l.replace(/\W/g,'_')}" style="width:0%"></div></div><div class="fp-pct">${pct}%</div></div>`
-  ).join('');
-  setTimeout(()=>traits.forEach(([l,pct])=>{
-    const el=document.getElementById('fp_'+l.replace(/\W/g,'_'));
-    if(el) el.style.width=pct+'%';
-  }),300);
+// ── Framing ──
+// 'frame': important passages (intro, inference, ending) sit in the upper part of the screen.
+// 'follow': an ordinary terminal; new lines push the screen up from the bottom.
+function keepInView(){
+  if(mode === 'free') return;
+  const r = cursor.getBoundingClientRect(), vh = window.innerHeight;
+  const limit = mode === 'frame' ? vh*FRAME_CURSOR : vh - r.height*(FOLLOW_MARGIN+1);
+  if(r.bottom > limit) window.scrollTo(0, window.scrollY + r.bottom - limit);
+}
+function startSection(sec){
+  const top = sec.getBoundingClientRect().top, want = window.innerHeight*(mode==='frame' ? FRAME_TOP : 0.5);
+  return top > want ? glideTo(window.scrollY + top - want) : Promise.resolve();
+}
+// Smooth scroll to a new section (devlog 084): eased, GLIDE_MS long; instant under reduced motion or after a skip.
+function glideTo(y){
+  const from = window.scrollY, dist = y - from;
+  if(RM || skipping || Math.abs(dist) < 2){ window.scrollTo(0, y); return Promise.resolve(); }
+  return new Promise(res=>{
+    const start = performance.now();
+    const ease = t=> t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+    (function step(now){
+      const t = Math.min(1, (now-start)/GLIDE_MS);
+      window.scrollTo(0, from + dist*(skipping ? 1 : ease(t)));
+      if(t >= 1 || skipping) return res();
+      requestAnimationFrame(step);
+    })(start);
+  });
 }
 
-// ── COOKIES ──
-function renderCookies() {
-  const cks=[
-    {n:'Browser ID',t:'Deleted when you close your browser',v:uid,i:'On a commercial site, a cookie like this usually lasts a year or more and links every visit you make to a single continuous record. This page deletes it when your browser closes.'},
-    {n:'Session ID',t:'Deleted when you close your browser',v:sid,i:'Maps the sequence of this specific visit: which sections you read, how long you spent on each.'},
-    {n:'Page-load counter',t:'Deleted when you close your browser',v:vis+' load(s) this session',i:'On a commercial site, a counter like this tracks how many times you return, and return visits command higher prices in advertising auctions. This one resets when your browser closes.'},
-    {n:'Referrer',t:'Deleted when you close your browser',v:document.referrer||'direct',i:'Records where you came from. Sold back to advertisers as attribution data.'},
-  ];
-  document.getElementById('cookieSection').innerHTML=cks.map(c=>
-    `<div class="cookie-card"><div class="cookie-name">${c.n}</div><div class="cookie-type">${c.t}</div><div class="cookie-id">Your ID: ${c.v}</div><div class="cookie-impact">${c.i}</div></div>`
-  ).join('');
+// ── Input: a click or tap finishes the passage, or continues at a break ──
+function selecting(){ const s = window.getSelection && window.getSelection(); return !!(s && !s.isCollapsed && s.toString().trim()); }
+function advance(){
+  if(animating){
+    if(!skipping){ skipping = true; P.skips++; [...skipWaiters].forEach(f=>f()); }
+  } else if(continueResolve) continueResolve();
+}
+document.addEventListener('click', ()=>{ if(!selecting()) advance(); });
+document.addEventListener('keydown', e=>{
+  if((e.key==='Enter' || e.key===' ') && (animating || continueResolve) && !e.target.closest('.continue')){ e.preventDefault(); advance(); }
+});
+// Scrolling is locked while text is typing, and free once a passage finishes.
+const SCROLL_KEYS = new Set(['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' ']);
+window.addEventListener('wheel', e=>{ if(animating) e.preventDefault(); }, {passive:false});
+window.addEventListener('touchmove', e=>{ if(animating) e.preventDefault(); }, {passive:false});
+window.addEventListener('keydown', e=>{ if(animating && SCROLL_KEYS.has(e.key)) e.preventDefault(); });
+// Scrolling back up to reread (only the visitor's own scrolling, after a passage has finished)
+let lastY = window.scrollY, goingUp = false;
+window.addEventListener('scroll', ()=>{
+  const y = window.scrollY;
+  if(!animating){
+    if(y < lastY-2 && !goingUp){ goingUp = true; P.scrollUps++; }
+    else if(y > lastY+2) goingUp = false;
+  }
+  lastY = y;
+}, {passive:true});
+
+async function waitContinue(after){
+  await pause(PAUSE.prompt);
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'continue';
+  b.textContent = window.matchMedia('(pointer: coarse)').matches ? 'Tap to continue...' : 'Click to continue...';   // by the main input: finger or mouse
+  b.append(cursor);   // the cursor blinks after the prompt while it waits (devlog 077)
+  out.append(b);
+  const r = b.getBoundingClientRect(), vh = window.innerHeight;
+  if(r.bottom > vh - r.height) window.scrollTo(0, window.scrollY + r.bottom - vh + r.height*2);
+  const began = performance.now();
+  return new Promise(res=>{
+    continueResolve = ()=>{ continueResolve = null; P.waits.push({ after, ms: performance.now()-began });
+      const p = document.createElement('p'); p.textContent = b.textContent; b.replaceWith(p);   // the prompt stays on screen as plain text
+      p.append(cursor);   // the cursor waits here through the after-click pause
+      pause(PAUSE.afterClick).then(res); };
+  });
 }
 
-// ── TRACKERS ──
-function renderTrackers() {
-  const gaFields=[
-    ['Your tracking ID',uid],['This session',sid],
-    ['Page visited',window.location.href.slice(0,38)+'…'],
-    ['Where you came from',document.referrer||'(none)'],
-    ['Your screen',S.sw+'×'+S.sh],['Your language',S.lang],
-    ['Canvas fingerprint',S.canvas!=='blocked'?'captured':'blocked'],
-    ['Scroll depth','tracked continuously'],['Time on page','tracked continuously'],
-  ];
-  document.getElementById('gaItems').innerHTML=gaFields.map(([k,v])=>
-    `<div class="tracker-item"><span class="tracker-key">${k}</span><span class="tracker-val">${v}</span></div>`
-  ).join('');
-
-  const fbFields=[
-    ['Your tracking ID','_fbp_'+Math.random().toString(36).slice(2,8)+'…'],
-    ['Event type','PageView'],['Page visited',window.location.href.slice(0,38)+'…'],
-    ['Where you came from',document.referrer||'(none)'],
-    ['Your browser',S.ua.substring(0,28)+'…'],
-    ['Your screen',S.vw+'×'+S.vh],
-    ['Timestamp',new Date().toISOString().slice(0,19)],
-  ];
-  document.getElementById('pixelItems').innerHTML=fbFields.map(([k,v])=>
-    `<div class="tracker-item"><span class="tracker-key">${k}</span><span class="tracker-val">${v}</span></div>`
-  ).join('');
+// Types paragraphs with two cursor blinks between them (inference onward; devlogs 085–086)
+async function paragraphs(list, gap){
+  for(const [i,t] of list.entries()){ if(i) await pause(gap ?? PAUSE.paraBlinkLater); await typeBody(t); }
+}
+// Body text: one paragraph, a slight pause between sentences (split with the engine's engSentences; devlog 090)
+async function typeBody(text){
+  const p = line(), parts = engSentences(text);
+  for(const [i,t] of parts.entries()){
+    if(i) await pause(PAUSE.sentence);
+    await typeMore(p, (i ? ' ' : '') + t, SPEED.body);
+  }
+}
+// Continues typing on an existing line
+function typeMore(p, more, cps){
+  const tn = p.firstChild, base = tn.data, full = base + more;
+  if(skipping || RM){ tn.data = full; keepInView(); return Promise.resolve(); }
+  return new Promise(res=>{
+    const start = performance.now();
+    cursor.classList.add('solid');
+    const done = ()=>{ tn.data = full; keepInView(); cursor.classList.remove('solid'); res(); };
+    (function step(now){
+      if(skipping) return done();
+      const n = Math.min(full.length, base.length + Math.floor((now-start)/1000*cps));
+      if(n !== tn.data.length){ tn.data = full.slice(0,n); keepInView(); }
+      if(n >= full.length) return done();
+      requestAnimationFrame(step);
+    })(start);
+  });
+}
+// A quote, sentence by sentence on one line, the cursor blinking once after each (devlog 088)
+async function quote(sentences, cls){
+  const p = line(cls);
+  for(const [i,t] of sentences.entries()){ await typeMore(p, (i ? ' ' : '') + t, SPEED.lead); await pause(PAUSE.quoteBlink); }
 }
 
-// ── CASES ──
-function renderCases(p) {
-  const allCases={
-    ice:{score:p.isUStz?15:2,label:'United States — Immigration Enforcement',stat:'$100M+',statLabel:'spent by ICE on commercial surveillance contracts',title:"ICE, Palantir, and the data you didn't consent to share",body:"Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on contracts with commercial data aggregators to construct searchable profiles of undocumented immigrants without obtaining warrants. The software draws connections across disparate records, identifying individuals from the cumulative pattern of an ordinary digital life: the IP addresses their phones have used, the locations their apps have reported, the purchase records their loyalty cards have generated."},
-    dobbs:{score:p.isSouthernUS?18:(p.isUStz?10:2),label:'United States — Reproductive Rights',stat:'$160',statLabel:"cost to purchase a person's clinic visit history",title:'Location data and abortion access after Dobbs',body:"In the weeks following the Supreme Court's Dobbs decision in June 2022, researchers demonstrated that location data showing visits to reproductive health clinics was available for purchase from commercial data brokers for as little as $160 per dataset. The data had been collected not by healthcare providers but by weather applications, retail loyalty programs, and navigation services — apps that users had granted location access for purposes entirely unrelated to their medical decisions."},
-    lavender:{score:(S.isLinux||(S.isMac&&S.highEnd))?14:(p.isEUtz?10:4),label:'Gaza, 2023–present',stat:'37,000',statLabel:'AI-generated targets — averaging 20 seconds of human review each',title:'Lavender: AI targeting built on mass surveillance data',body:"In April 2024, reporting by +972 Magazine described an Israeli military AI system called Lavender, trained on mass surveillance data, that had generated a list of as many as 37,000 Palestinians identified as potential bombing targets. The human review assigned to each name averaged twenty seconds. The categories of data that fed the system — who a person communicated with, where they traveled, what they posted — are not meaningfully different from the categories any commercial website is capable of collecting."},
-    cambridge:{score:(p.refHost.includes('facebook')||p.refHost.includes('twitter')||p.isEUtz)?14:6,label:'United States / United Kingdom — Electoral Manipulation',stat:'87M',statLabel:"profiles harvested without consent — $5B fine, no criminal charges",title:"Cambridge Analytica used Facebook's tools as designed",body:"In 2018, it emerged that Cambridge Analytica had harvested the profile data of approximately 87 million Facebook users without their knowledge and had used psychographic models derived from that data to deliver targeted political content to voters in the 2016 US presidential election and the Brexit referendum. Facebook was fined $5 billion by the FTC. No individual executives faced criminal prosecution. The targeting infrastructure was not dismantled."},
-    grindr:{score:7,label:'Global — LGBTQ+ Communities',stat:'60+',statLabel:'countries where homosexuality is criminalized — and this data is accessible',title:'Grindr, data brokers, and exposure in hostile jurisdictions',body:"In 2018, researchers found that Grindr was sharing users' precise GPS coordinates and HIV status with third-party advertising partners. In more than sixty countries, homosexuality remains a criminal offense, and the commercial data infrastructure that enables targeted advertising — location histories, behavioral profiles, device identifiers — has become a practical tool for finding people whose physical safety depends on not being found."},
-  };
-  const sorted=Object.values(allCases).sort((a,b)=>b.score-a.score).slice(0,3);
-  document.getElementById('casesSection').innerHTML=sorted.map(c=>
-    `<div class="case"><div class="case-label">${c.label}</div><div class="case-stat">${c.stat}</div><div class="case-stat-label">${c.statLabel}</div><h3>${c.title}</h3><p>${c.body}</p></div>`
-  ).join('');
+async function section(id, startMode, body){
+  const sec = document.getElementById(id);
+  sec.hidden = false;
+  out = sec.querySelector('.out');
+  mode = startMode; animating = true; skipping = false;
+  await startSection(sec);
+  await body();
+  animating = false; skipping = false; mode = 'free';
 }
 
-// ── EVENT TRACKING ──
-function initEvents() {
-  log('Page loaded — '+countSignals()+' device signals captured before first scroll.');
-  log('Tracking ID set for this browser session.');
-  log((S.canvas&&S.canvas!=='blocked' ? 'Canvas fingerprint captured, token '+S.canvas.slice(0,8)+'.' : 'Canvas fingerprint blocked.')
-    +' '+(S.audio&&S.audio!=='blocked' ? 'Audio fingerprint captured, signature '+S.audio.slice(0,10)+'.' : 'Audio fingerprint blocked.'));
-  if(S.webrtc&&S.webrtc.length) log('WebRTC IP leak: '+S.webrtc.join(', '));
-  if(S.adblock) log('Ad blocker detected — fingerprinting unaffected.');
+// ── Data cascade ──
+function flatten(prefix, v, rows, depth){
+  if(rows.length >= 3000) return;
+  if(typeof v === 'function') return;
+  if(v === null || v === undefined || typeof v !== 'object'){ rows.push([prefix, String(v)]); return; }
+  if(Array.isArray(v)){
+    if(!v.length){ rows.push([prefix,'[]']); return; }
+    v.forEach((x,i)=>flatten(`${prefix}[${i}]`, x, rows, depth+1)); return;
+  }
+  const ks = Object.keys(v);
+  if(!ks.length || depth > 6){ rows.push([prefix, ks.length ? '{…}' : '{}']); return; }
+  ks.forEach(k=>flatten(prefix+'.'+k, v[k], rows, depth+1));
+}
+function fmtRows(rows){ return rows.map(([k,v])=>`${k.padEnd(32)} ${v.length>240 ? v.slice(0,240)+'…' : v}`); }
+function qs(o){ return Object.entries(o).filter(([,v])=>v!==undefined && v!==null && v!=='').map(([k,v])=>`${k}=${encodeURIComponent(v)}`).join('&'); }
 
-  const scrollMilestones=new Set();
-  let maxS=0;
+function cascadeLines(){
+  const L = [];
+  const block = (title, rows)=>{ L.push('', `== ${title} ==`); L.push(...rows); };
+
+  let r = []; flatten('device', S, r, 0); block('DEVICE AND BROWSER', fmtRows(r));
+  r = []; flatten('device', Object.assign({}, X, {ready:undefined}), r, 0); block('EXTENDED DEVICE SIGNALS', fmtRows(r.filter(([k])=>k!=='device.ready')));
+  const net = Object.assign({}, N); delete net.raw;   // region and continent stay as the raw codes the lookup returns
+  r = []; flatten('network', net, r, 0); block('NETWORK (IP LOOKUP)', fmtRows(r));
+  block('COOKIES SET BY THIS PAGE', document.cookie.split('; ').filter(Boolean).map(c=>'cookie '+c));
+
+  // Simulated: what a site running Google Analytics would have sent (nothing is sent; PRODUCT.md)
+  block('GOOGLE ANALYTICS (SIMULATED: WHAT A SITE RUNNING IT WOULD SEND)', simGA.events.map(e=>{
+    const ep = {}; Object.entries(e.ep||{}).forEach(([k,v])=>ep['ep.'+k]=v);
+    return 'POST https://region1.google-analytics.com/g/collect?'+qs(Object.assign({ v:e.v, tid:e.tid, cid:e.cid, sid:e.sid, en:e.en, dl:e.dl, dr:e.dr, dt:e.dt, sr:e.sr, ul:e.ul, _et:e._et }, ep));
+  }));
+  // Simulated: what a site running the Meta Pixel would have sent
+  const ts = Date.now();
+  block('META PIXEL (SIMULATED: WHAT A SITE RUNNING IT WOULD SEND)', [
+    'GET https://www.facebook.com/tr/?'+qs({ id:'SIMULATED', ev:'PageView', dl:location.href, rl:document.referrer, if:'false', ts, sw:S.sw, sh:S.sh, v:'2.9', r:'stable', fbp:`fb.1.${ts}.${Math.floor(Math.random()*1e10)}` }),
+    'User-Agent: '+S.ua,
+    'Accept-Language: '+S.langs.join(','),
+  ]);
+  r = []; flatten('behavior', B, r, 0); block('WHAT YOU HAVE DONE SO FAR', fmtRows(r));
+  return L;
+}
+
+// ── Ending: behaviour on this page, from recorder B (and P) ──
+function times(n){ return n===1 ? 'once' : n===2 ? 'twice' : n+' times'; }
+function clip(t){ t = String(t).replace(/\s+/g,' ').trim(); return t.length>70 ? t.slice(0,70).trim()+'…' : t; }
+function behaviorParagraphs(){
+  const pars = [];
+  let a = `You have spent ${engDuration(Date.now()-B.startedAt)} on this page.`;   // arrival time and day removed (devlog 097)
+  if(B.tab.hiddenCount) a += ` You left this tab ${times(B.tab.hiddenCount)}, for ${engDuration(B.tab.awayMs)} in all.`;
+  pars.push(a);
+
+  const b = [];
+  b.push(P.skips ? `You skipped ahead ${times(P.skips)} rather than wait for the text to finish.` : 'You never skipped ahead. You let every line finish.');
+  const longest = P.waits.slice().sort((x,y)=>y.ms-x.ms)[0];
+  if(longest && longest.ms >= 5000) b.push(`You waited ${engDuration(longest.ms)} before continuing past ${longest.after}.`);
+  const most = Object.entries(B.sectionsMs).sort((x,y)=>y[1]-x[1])[0];
+  if(most && most[1] >= 10000) b.push(`You spent the most time on “${most[0]}”: ${engDuration(most[1])}.`);
+  if(P.scrollUps) b.push(`You scrolled back up to reread ${times(P.scrollUps)}.`);
+  pars.push(b.join(' '));
+
+  const c = [];
+  if(B.touches.count) c.push(`You touched the screen ${times(B.touches.count)}.`);
+  if(B.mouse.distancePx > 500){
+    c.push(`Your cursor travelled about ${Math.max(1, Math.round(B.mouse.distancePx/96/12))} feet across this page.`);
+    if(B.mouse.pauses) c.push(`It stopped ${times(B.mouse.pauses)}, and its longest stop lasted ${engDuration(B.mouse.longestPauseMs)}.`);
+  }
+  if(B.motion.samples >= 5) c.push(`Your phone reported how you were holding it ${B.motion.samples} times, about once a second.`);
+  if(B.resizes.length) c.push(`You resized the window ${times(B.resizes.length)}.`);
+  if(B.copies.length) c.push(`You copied “${clip(B.copies[B.copies.length-1].text)}”`);
+  else if(B.selections.length) c.push(`You highlighted “${clip(B.selections[B.selections.length-1].text)}”`);
+  if(c.length) pars.push(c.join(' '));
+
+  pars.push('Sites record this as engagement: what held your attention, where you hesitated, what you skipped. Session-replay tools record movements like these and can play your visit back like a video.');
+  pars.push('This page will not keep a record of this data. Other pages will. Forever.');   // devlog 096
+  return pars;
+}
+
+// ── Simulated GA events (carried over from the old page's initEvents, without the live log) ──
+function initSimEvents(){
+  const scrollMilestones = new Set();
   window.addEventListener('scroll',()=>{
-    const pct=Math.round((window.scrollY/(document.body.scrollHeight-window.innerHeight))*100);
-    if(pct>maxS+9){maxS=pct; log(`Scroll depth ${pct}% — engagement milestone recorded.`);}
-    [25,50,75,100].forEach(m=>{
-      if(pct>=m&&!scrollMilestones.has(m)){scrollMilestones.add(m); gtag('event','scroll_depth',{depth_percentage:m});}
-    });
+    const pct = Math.round((window.scrollY/(document.body.scrollHeight-window.innerHeight))*100);
+    [25,50,75,100].forEach(m=>{ if(pct>=m && !scrollMilestones.has(m)){ scrollMilestones.add(m); gtag('event','scroll_depth',{depth_percentage:m}); } });
   },{passive:true});
-
-  let clicks=0;
-  document.addEventListener('click',e=>{
-    clicks++;
-    log(`Click #${clicks} at (${e.clientX}, ${e.clientY}).`);
-    gtag('event','page_click',{click_number:clicks,x:e.clientX,y:e.clientY});
-  });
-
-  let lm=0;
-  document.addEventListener('mousemove',()=>{
-    const n=Date.now(); if(n-lm>7000){lm=n; log('Cursor movement sampled — dwell patterns updated.');}
-  },{passive:true});
-
-  document.addEventListener('copy',()=>log('Text copied — content selection recorded.'));
-  document.addEventListener('visibilitychange',()=>log('Tab visibility changed — attention gap recorded.'));
-
-  const sectionObserver=new IntersectionObserver(entries=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        const h=entry.target.querySelector('h1,h2');
-        const label=h?h.textContent.trim().slice(0,60):'section';
-        gtag('event','section_viewed',{section_name:label});
-        sectionObserver.unobserve(entry.target);
-      }
-    });
-  },{threshold:0.3});
-  document.querySelectorAll('.section,.hero').forEach(s=>sectionObserver.observe(s));
-
-  [[30000,'30s'],[60000,'60s'],[180000,'3min'],[300000,'5min']].forEach(([ms,label])=>{
-    setTimeout(()=>gtag('event','time_on_page',{milestone:label}),ms);
-  });
+  let clicks = 0;
+  document.addEventListener('click', e=>{ clicks++; gtag('event','page_click',{click_number:clicks, x:e.clientX, y:e.clientY}); });
+  const io = new IntersectionObserver(entries=>entries.forEach(en=>{
+    if(en.isIntersecting){
+      const h = en.target.querySelector('h1,h2');
+      gtag('event','section_viewed',{section_name: h ? h.textContent.trim().slice(0,60) : 'section'});
+      io.unobserve(en.target);
+    }
+  }),{threshold:0.3});
+  document.querySelectorAll('.section').forEach(s=>io.observe(s));
+  [[30000,'30s'],[60000,'60s'],[180000,'3min'],[300000,'5min']].forEach(([ms,label])=>setTimeout(()=>gtag('event','time_on_page',{milestone:label}), ms));
 }
 
-// ── INITIAL SYNC LOG ENTRIES ──
-log('Collecting signals — running '+(navigator.hardwareConcurrency||2)+' parallel collectors…');
+// The collectors call buildAndRender() once the first round of signals is in.
+let signalsReady;
+const signalsIn = new Promise(r=>{ signalsReady = r; });
+function buildAndRender(){ initSimEvents(); signalsReady(); }
+
+async function dataReady(){
+  await signalsIn;
+  await until(()=>X.ready && N.ready, 10000);
+  // Area files can't load when the page is opened from disk (file://), so don't wait for them there (devlog 084)
+  if(N.status==='ok' && N.country==='US' && location.protocol!=='file:') await until(()=>Z.gpc && Z.income && Z.language && Z.industry && Z.earnings, 3000);
+}
+
+// ── The sequence ──
+async function run(){
+  const dataIn = dataReady();   // start waiting for the data now, so the readout doesn't wait later (devlog 084)
+  await section('s-intro', 'frame', async()=>{
+    const blank = line();
+    await pause(PAUSE.blank);
+    blank.remove();
+    await type('Every website you visit collects your data to paint a vivid picture of who you are.', SPEED.intro);
+    await pause(PAUSE.line);
+    await type('This one explains how...', SPEED.intro);
+  });
+  await waitContinue('the introduction');
+
+  await section('s-data', 'frame', async()=>{
+    await type('This is all of the data your browser sends to every website you visit:', SPEED.lead);
+    await pause(PAUSE.beat);
+    await signalsIn;
+    mode = 'follow';
+    await cascade(cascadeLines());
+    await pause(PAUSE.beat);
+    await type('From this, much can be inferred.', SPEED.lead);   // moved here from the inference section (devlog 082)
+  });
+  await waitContinue('the data');
+
+  await section('s-infer', 'frame', async()=>{
+    await dataIn;
+    const profile = inferProfile(engineInput());
+    await paragraphs(profile.paragraphs.map(par=>par.text), PAUSE.paraBlink);
+    await pause(PAUSE.line);
+    await type('But it gets much, much worse.', SPEED.lead);
+  });
+  await waitContinue('your profile');
+
+  await section('s-google', 'frame', async()=>{
+    await type('The Google Advertising Engine', SPEED.lead);
+    await pause(PAUSE.line);
+    await quote(['“We know where you are.', 'We know where you’ve been.', 'We can more or less know what you’re thinking about.”'], 'tight');
+    await type('— Eric Schmidt, CEO of Google, 2010', SPEED.lead);
+    await pause(PAUSE.afterQuote);
+    await paragraphs([
+      'Google Analytics runs on more than half of all websites. Site owners get it free. In return, every page you load on those sites tells Google what you read, where you came from, what device you used and how long you stayed.',
+      'Google joins those visits to everything else it holds: your searches, your YouTube history, your Gmail, your Maps, your Android phone. You don’t need an account to be in it.',
+      'When a page shows ads, Google runs an auction for your attention before the page finishes loading. Your location, your device and your interests go out to hundreds of bidding companies in milliseconds. Every bidder receives the data, whether it wins or not. The average American’s data goes out this way 747 times a day.',
+      'In 2022, Google paid $391.5 million to settle with 40 states, which said it kept tracking people’s locations after they turned Location History off.',
+      'You saw what your browser sends. Google sees it on most of the websites you visit.',
+    ]);
+  });
+  await waitContinue('Google');
+
+  await section('s-meta', 'frame', async()=>{
+    await type('Facebook & Tracking Pixels', SPEED.lead);
+    await pause(PAUSE.line);
+    for(const t of [
+      'Yeah so if you ever need info about anyone at Harvard',
+      'Just ask.',
+      'I have over 4,000 emails, pictures, addresses, SNS',
+      'People just submitted it.',
+      'I don’t know why.',
+      'They “trust me”',
+      'Dumb fucks.',
+    ]){ await pause(PAUSE.chat); await type('user_1: '+t, SPEED.lead, 'tight'); }   // label typed with the line; no quotation marks (devlogs 092–093)
+    say('');
+    await pause(PAUSE.reveal);
+    await type('— Mark Zuckerberg, founder of Facebook, in an instant message to a friend, 2004', SPEED.lead);
+    await pause(PAUSE.afterQuote);
+    await paragraphs([
+      'A tracking pixel is a few lines of Meta’s code that a website adds to its pages, free. When the page loads, your browser reports to Meta: which page you were on, what you clicked, what you searched for, what you put in your cart and what you bought.',
+      'Meta matches those reports to you. If you are logged in to Facebook or Instagram in the same browser, it knows exactly who you are. If you have never had an account, it keeps a record of your device anyway.',
+      'Pixels have sent Meta what people searched for on hospital websites, including their symptoms and appointments, and what they entered on their tax returns.',
+      'In 2014, a personality quiz on Facebook collected data on about 87 million people, most of whom never took it: it reached them through their friends. Cambridge Analytica used that data to target voters in the 2016 US presidential election. In 2019, the FTC fined Facebook $5 billion.',
+      'Meta owns Facebook, Instagram, WhatsApp and Messenger.',
+      'In 2021, a whistleblower released Facebook’s own research on Instagram. One slide read: “We make body image issues worse for one in three teen girls.” In 2023, 41 states and Washington, D.C., sued Meta for building Instagram and Facebook to hook children.',
+      'LinkedIn and TikTok use tracking pixels too. They work the same way.',
+    ]);
+  });
+  await waitContinue('Facebook');
+
+  await section('s-danger', 'frame', async()=>{
+    await type('The danger is not hypothetical.', SPEED.lead);
+    await pause(PAUSE.line);
+    await quote(['“We kill people based on metadata.”'], 'tight');
+    await type('— Michael Hayden, former head of the NSA and the CIA', SPEED.lead);
+    await pause(PAUSE.afterQuote);
+    await typeBody('The following examples are happening today. Right now. Each case is documented. The targets are people more like you than they are different.');
+    for(const c of [
+      { label:'United States — Immigration Enforcement', fig:'$100M+', figLabel:'spent by ICE on commercial surveillance contracts',
+        body:'Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on contracts with commercial data aggregators to construct searchable profiles of undocumented immigrants without obtaining warrants. The software draws connections across disparate records, identifying individuals from the cumulative pattern of an ordinary digital life: the IP addresses their phones have used, the locations their apps have reported, the purchase records their loyalty cards have generated.' },
+      { label:'Gaza, 2023–present', fig:'37,000', figLabel:'AI-generated targets — averaging 20 seconds of human review each',
+        body:'In April 2024, reporting by +972 Magazine described an Israeli military AI system called Lavender, trained on mass surveillance data, that had generated a list of as many as 37,000 Palestinians identified as potential bombing targets. The human review assigned to each name averaged twenty seconds. The categories of data that fed the system — who a person communicated with, where they traveled, what they posted — are not meaningfully different from the categories any commercial website is capable of collecting.' },
+      { label:'United States — Reproductive Rights', fig:'$160', figLabel:'cost to purchase a person’s clinic visit history',
+        body:'In the weeks following the Supreme Court’s Dobbs decision in June 2022, researchers demonstrated that location data showing visits to reproductive health clinics was available for purchase from commercial data brokers for as little as $160 per dataset. The data had been collected not by healthcare providers but by weather applications, retail loyalty programs, and navigation services — apps that users had granted location access for purposes entirely unrelated to their medical decisions.' },
+    ]){
+      await pause(PAUSE.paraBlinkLater);   // after the previous paragraph
+      await type(c.label, SPEED.body);
+      await pause(PAUSE.beat);
+      const figLine = line();   // figure and caption on one line (devlog 095)
+      await typeMore(figLine, c.fig, SPEED.lead);
+      await pause(PAUSE.beat);
+      await typeMore(figLine, ' – ' + c.figLabel, SPEED.body);
+      await typeBody(c.body);
+    }
+  });
+  await waitContinue('the documented cases');
+
+  await section('s-end', 'frame', async()=>{
+    await type('One more thing.', SPEED.lead);
+    await pause(PAUSE.beat);
+    const watch = line();   // two sentences at lead speed, a sentence pause between (devlog 097)
+    await typeMore(watch, 'Sites don’t stop collecting data when you open them.', SPEED.lead);
+    await pause(PAUSE.sentence);
+    await typeMore(watch, ' They watch you during your visit.', SPEED.lead);
+    await pause(PAUSE.line);
+    await paragraphs(behaviorParagraphs());
+  });
+}
+run();
 </script>
 </body>
 </html>

@@ -1464,3 +1464,576 @@ A record of each instruction exchange. Newest entries at the bottom.
 
 **Verdict:** Fulfilled. ("we are complete on the inference engine.") `tests/hand-edits-round1.md` left as the user has it.
 
+
+---
+
+## 070 · Terminal front end, first pass
+**Date:** 2026-12-07
+
+**Context:** The user wrote `Data Transparency – Design & Copy Notes.md` (design direction plus copy sequence). Questions first (not logged): Claude flagged facts to check later (Meta/Instagram reversed, Dobbs $160 timing, ICE figure); the user set fact-checking as a final step and asked what Claude needed to know about the design. Two rounds of questions and answers settled it.
+
+**Instruction:** Scrap the front end and rebuild it from scratch from the design document.
+
+**Interpretations:**
+1. Archive the current page to `archive/`, write a new `index.html`; logic layer (collectors, `simGA`, `B`, `X`, `N`, engine, area data) unchanged and `B`'s section timing kept working. Full-screen MS-DOS-style terminal: black, white text and block cursor, no decoration, IBM VGA font (VileR, CC BY-SA 4.0, bundled locally, credited on the page). Sequence as in the document: slow intro, too-fast-to-read cascade (incl. simulated GA and pixel, region/continent as raw codes), inference readout at reading pace, Google, Facebook (Zuckerberg as a recovered chat log, attribution revealed last), the cases (figures set off by pauses, own line), ending from recorder `B` as templated narrative. Plays on its own; Continue box at breaks, activated by click or tap anywhere; a click finishes the passage instantly; scroll locked while typing; continuous log; intro, inference and ending framed in the upper screen; cascade and sections 2–3 unframed. Reduced motion shows each section whole. Bracketed sections drafted as real copy; document facts kept as written except Meta owns Instagram. `PRODUCT.md` item, `CLAUDE.md` Next up, devlog. No tests, no `README.md`, no edits to the design doc.
+   - *Confirmed* ("Yes"). The optional extra (drafted copy back into the design doc) was not taken.
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html` → `archive/index-v1.html` (git mv). New `index.html`: the logic layer copied verbatim (engine region byte-identical to the archive); new HTML/CSS and terminal code after the engine. Old glue removed (live log, signal table, fingerprint bars, cookie cards, tracker panels, case selection); the simulated GA events (scroll depth, clicks, section views, time on page) kept.
+- `fonts/WebPlus_IBM_VGA_8x16.woff` (the "Plus" variant, for curly quotes and dashes) and `fonts/LICENSE-IBM-VGA-font.txt`.
+- Pacing values at the top of the terminal code (`SPEED`, `PAUSE`). New in-memory record `P` (skips, waits at Continue, scrolling back) for the ending, under the single-session rule.
+- Drafted copy: Google (Schmidt 2010 quote chosen over Zuboff; Analytics, RTB and 747 times a day, $391.5M location settlement), pixels (how they work, hospital and tax sites), Cambridge Analytica, teen mental health (Haugen slide, 2023 state suits), Meta's ownership, LinkedIn/TikTok; ending ("One more thing.") from `B` and `P`.
+- `PRODUCT.md` → "Terminal rebuild"; `CLAUDE.md` → "Next up".
+- Checked: script parses (`node --check`). Not run in a browser; test suite not run.
+
+**Verdict:** Fulfilled. ("This is a great first pass. Let's do some tweaks.")
+
+---
+
+## 071 · Typeface closer to the Matrix screen
+**Date:** 2026-12-07
+
+**Instruction:** "The font is not quite right. Can we use something closer to this typeface (not the color or visual effects – just the typeface)?" Reference: the "Follow the white rabbit." screen (link; the first message arrived without it).
+
+**Interpretations:**
+1. The reference is a heavy monospaced slab-serif, close to bold Courier. Swap the IBM VGA font for Courier Prime Bold (SIL OFL 1.1, bundled locally); Courier New Bold rejected because Android lacks it. Remove the VGA font, its licence and the on-page credit (OFL needs none); drop the pixel-font smoothing setting; sizes unchanged for now. `PRODUCT.md` and devlog. Optional: the reference's underline cursor.
+   - *Confirmed* ("Yes, that's right"); keep the solid block cursor for now.
+
+**Confirmed intent:** Interpretation 1, block cursor kept.
+
+**Executed:**
+- `fonts/`: `CourierPrime-Bold.ttf` and `LICENSE-CourierPrime-OFL.txt` (from the Google Fonts repository) in; the IBM VGA font and its licence out.
+- `index.html`: font face and stack (Courier Prime → Courier New → Courier), bold weight, smoothing setting removed, credit line removed from the ending. Block cursor widened from .5em to .6em to match Courier's character width.
+- `PRODUCT.md` → "Terminal rebuild": font updated, font-credit note removed.
+- Checked: script parses. Not viewed in a browser.
+
+**Verdict:** Partly fulfilled. ("This is better but can we make the text slightly less bold?") See 072.
+
+---
+
+## 072 · Slightly lighter text
+**Date:** 2026-12-07
+
+**Instruction:** "This is better but can we make the text slightly less bold?"
+
+**Interpretations:**
+1. Courier Prime has only Regular and Bold. Options: (1) Regular plus a thin white outline for an in-between weight, adjustable; (2) plain Regular, likely too light; (3) another typeface with intermediate weights, losing Courier's shapes. Proposed option 1: swap the Bold file for Regular, one setting for the outline, `PRODUCT.md`, devlog.
+   - *Confirmed* ("Let's try your first suggestion first.").
+
+**Confirmed intent:** Option 1.
+
+**Executed:**
+- `fonts/`: `CourierPrime-Regular.ttf` in (Google Fonts repository), `CourierPrime-Bold.ttf` out.
+- `index.html`: weight 400 and `-webkit-text-stroke` set by `--weight` (`.025em`: 0.4px on phones, 0.6px on wide screens); head comment updated.
+- `PRODUCT.md` → "Terminal rebuild": font line updated.
+- Checked: script parses. Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("This is an improvement.")
+
+---
+
+## 073 · Text flush top left
+**Date:** 2026-12-07
+
+**Instruction:** "I'd like to see a version where there is no margin padding and the text appears flush justified top left."
+
+**Interpretations:**
+1. Remove the centring and the outer spacing so the first character sits in the top-left corner; flush left, ragged right; 80-character lines kept; inner spacing unchanged; `PRODUCT.md`, devlog. Asked: full-width lines or 80? Keep text inside the phone safe area?
+   - *Answers:* "Edges do not need to line up on the right. Keep text in the safe area for phones and wrap. Keep line length at 80 characters for now."
+
+**Confirmed intent:** Interpretation 1 with the safe area kept and 80-character lines.
+
+**Executed:**
+- `index.html`: `#term` no longer centred or padded, except for the phone safe-area insets; `viewport-fit=cover` added to the viewport tag so those insets apply.
+- `PRODUCT.md` → "Terminal rebuild": layout noted.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("I like this better.")
+
+---
+
+## 074 · Typeface: Cutive Mono
+**Date:** 2026-12-07
+
+**Instruction:** "Let's go back to the font. It's not quite right. I want it to look more 'computer-y.' That example of the font from Matrix is close to perfect. Maybe the letter height was slightly higher and the text was slightly thinner?"
+
+**Interpretations:**
+1. Switch to IBM Plex Mono Medium (taller lowercase, real weights), dropping the outline workaround. Alternative: Space Mono. Optional: a comparison sheet first.
+   - *Answer:* "Let's see the comparison."
+2. Sheet 1 (scratchpad, not the project): Courier Prime + outline (A), Plex Mono Light/Regular/Medium/SemiBold (B–E), Space Mono Regular/Bold (F, G).
+   - *Feedback:* A "pretty good"; B "too thin, too much serif/decoration"; C "too much decoration/serif"; D "too clean looking… looks designed and less like a standard system computer font"; E "too bold, also looks designy"; F better than B–E; G too bold.
+3. Sheet 2: Courier Prime thinner/taller variants (A1–A3), Space Mono (F), Anonymous Pro (H, H1), Cutive Mono with a .012em outline (I), Share Tech Mono (J), and the Mac's Courier New, Menlo and Monaco as reference only.
+   - *Answer:* "I like I best."
+4. Replace Courier Prime with Cutive Mono (OFL, bundled), outline .012em as shown, cursor one character wide of any font; `PRODUCT.md`, devlog with the comparison notes.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 4.
+
+**Executed:**
+- `fonts/`: `CutiveMono-Regular.ttf` and `LICENSE-CutiveMono-OFL.txt` in (Google Fonts repository); Courier Prime and its licence out.
+- `index.html`: font face and stack, `--weight` .012em, cursor width `1ch`, head comment.
+- `PRODUCT.md` → "Terminal rebuild": font line.
+- Not viewed in a browser.
+
+**Verdict:** Tried; replaced by A1 ("Hmm can we try a version with A1 instead?"). See 075.
+
+---
+
+## 075 · Back to Courier Prime (A1), with a font switch
+**Date:** 2026-12-07
+
+**Instruction:** "Hmm can we try a version with A1 instead?"
+
+**Interpretations:**
+1. Courier Prime Regular with the .012em outline (sheet 2, A1) back in place of Cutive Mono; sizes, layout and spacing unchanged; `PRODUCT.md`, devlog. Optional: keep both fonts with a one-setting switch.
+   - *Confirmed* ("Yes"); Claude took it to include the switch and said so.
+
+**Confirmed intent:** Interpretation 1 with the switch.
+
+**Executed:**
+- `fonts/`: Courier Prime Regular and its licence back; Cutive Mono and its licence kept.
+- `index.html`: both font faces declared; `--font` chooses between them (set to Courier Prime); `--weight` stays .012em.
+- `PRODUCT.md` → "Terminal rebuild": font line.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("This one is good for now.")
+
+---
+
+## 076 · Ellipses on the opening, plain continue prompt
+**Date:** 2026-12-07
+
+**Instruction:** "For the first two sentences, please add an ellipses. Instead of the 'continue' boxes, present an untreated text that says 'click to continue' for desktop users and 'tap to continue' for mobile users."
+
+**Interpretations:**
+1. Opening two sentences end in three typed periods ("...") instead of a period. The boxed Continue becomes plain text, "click to continue" or "tap to continue" by the device's main input (finger or mouse); behaviour unchanged; still keyboard-accessible. `PRODUCT.md`, devlog. Optional: cursor after the prompt.
+   - *Answers:* ellipses "yes, that's right"; prompt in sentence case; records fine. Optional cursor not taken up.
+
+**Confirmed intent:** Interpretation 1 with "Click to continue" / "Tap to continue".
+
+**Executed:**
+- `index.html`: the two intro lines end in "..."; `.continue` restyled as plain text (no border, padding or background); label chosen with `(pointer: coarse)`.
+- `PRODUCT.md` → "Terminal rebuild": prompt noted.
+- Not viewed in a browser.
+
+**Verdict:** Not yet: "Please remove the boxes around 'click to continue.' have it be text just like anything else."
+
+**Correction:**
+1. The box is the keyboard focus outline Claude had kept, shown because the page moved focus to the prompt. Remove the outline in every state and stop focusing the prompt; Enter and Space still work page-wide.
+   - *Confirmed* ("Yes"), adding: an ellipsis after "click to continue".
+- Executed: focus outline removed, automatic focus removed, prompt reads "Click to continue..." / "Tap to continue...". `PRODUCT.md` updated.
+
+**Verdict (after correction):** Fulfilled. ("Great.")
+
+---
+
+## 077 · Cursor waits after the prompt; prompt stays
+**Date:** 2026-12-07
+
+**Instruction:** "When the screen is waiting for a click, have the blinking cursor be blinking after the 'click to continue...' text."
+
+**Interpretations:**
+1. While waiting, the cursor sits after "Click to continue..." / "Tap to continue..."; on continue the prompt disappears and the cursor moves on with the next text; steady under reduced motion; devlog only.
+   - *Confirmed* ("Yes"), with a change: "don't let the prompt disappear after click. Just leave it."
+
+**Confirmed intent:** Interpretation 1, with the prompt left on screen after continuing.
+
+**Executed:**
+- `index.html` (`waitContinue`): the cursor is appended to the prompt; on continue the prompt is replaced by an identical plain line of text (no longer clickable or in the tab order), and the cursor moves on with the next typed line.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 078 · Full stop back on the first line
+**Date:** 2026-12-07
+
+**Instruction:** "Let's remove the ellipses from the first line '... of who you are.'"
+
+**Interpretations:**
+1. First line ends in a period again; "This one explains how..." keeps its ellipsis; 077's verdict recorded as not stated.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: intro line 1 ends "who you are."
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 079 · Pauses around the continue prompt
+**Date:** 2026-12-07
+
+**Instruction:** "Let's add a couple more milliseconds to the pause after 'this one explain how...' and 'click to continue...'"
+
+**Interpretations:**
+1. Both pauses were zero. Add one before the prompt appears (intro only) and one after every click before the next text; named `PAUSE` values. Suggested 1 s and 0.6 s ("a couple of milliseconds" would be imperceptible). Optional: the pre-prompt pause in every section.
+   - *Confirmed:* "go with your suggestion and we can adjust if needed. Yes, put the same pause in other sections."
+
+**Confirmed intent:** `PAUSE.prompt` 1000 ms before every prompt; `PAUSE.afterClick` 600 ms after every click.
+
+**Executed:**
+- `index.html`: the two values added to `PAUSE`; `waitContinue` waits `prompt` before showing the line and `afterClick` after the click (cursor stays at the end of the prompt meanwhile). Both are zero under reduced motion, like the other pauses.
+- Not viewed in a browser.
+
+**Verdict:** Adjusted: "Expand the pause by 50%" (080).
+
+---
+
+## 080 · Continue pauses up 50%
+**Date:** 2026-12-07
+
+**Instruction:** "Expand the pause by 50%"
+
+**Interpretations:**
+1. Both continue pauses up 50%: `PAUSE.prompt` 1000 → 1500 ms, `PAUSE.afterClick` 600 → 900 ms.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: the two values changed.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled for the pre-prompt pause ("That's good"); after-click pause adjusted in 081.
+
+---
+
+## 081 · After-click pause to 0.5 s
+**Date:** 2026-12-07
+
+**Instruction:** "That's good. But reduce the pause after the click to 0.5 seconds."
+
+**Interpretations:**
+1. `PAUSE.afterClick` 900 → 500 ms; `PAUSE.prompt` stays 1500 ms.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `afterClick` set to 500.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("Yes this is great.")
+
+---
+
+## 082 · "From this, much can be inferred." after the cascade
+**Date:** 2026-12-07
+
+**Instruction:** "I want the sentence 'from this, much can be inferred' to move after the data cascade and before the next 'click to continue.'"
+
+**Interpretations:**
+1. Data section: lead line → cascade → beat → "From this, much can be inferred." (lead speed, under the cascade) → prompt. The inference section starts straight into the readout, still framed, still ending "But it gets much, much worse."; devlog.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: the line and its beat moved from the start of `s-infer` to the end of `s-data`.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 083 · After-click pause to 0.25 s
+**Date:** 2026-12-07
+
+**Instruction:** "We need to reduce the pause after clicking for 'click to continue' to 0.25 seconds in all instances."
+
+**Interpretations:**
+1. `PAUSE.afterClick` 500 → 250 ms at every break; `PAUSE.prompt` stays 1500 ms.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `afterClick` set to 250.
+- Not viewed in a browser.
+
+**Verdict:** Superseded: a long pause remained after the cascade, caused by the data wait, not this setting (084).
+
+---
+
+## 084 · No wait before the readout; glide to new sections
+**Date:** 2026-12-07
+
+**Instruction:** "There is a sizable pause after 'click to continue' after the data cascade. It also feels abrupt when the screen jumps to the new section. Can we reduce the pause and have that jump transition differently so it's not a big jump?"
+
+**Interpretations:**
+1. Cause: the inference section only started waiting for the data (IP lookup, extended signals, ~9 MB of area files, up to 3 s; always 3 s from disk) when it began; and framed sections snapped the new text into place. Fix: start the wait at page load and skip the area-file wait under `file://`; replace the snap with an eased ~0.6 s glide at every section start (instant under reduced motion), typing after it settles; devlog, 083 superseded.
+   - *Confirmed* ("Sure let's try it.").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `dataReady()` started at the top of `run()`, awaited by the inference section; area-file wait skipped for `file://`; `glideTo()` (ease-in-out, `GLIDE_MS` 600) used by `startSection`, which `section()` now awaits. A click during the glide finishes it at once.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("The glide is perfect. and the wait time is also perfect. Nice work.")
+
+---
+
+## 085 · Faster inference readout, two blinks between paragraphs
+**Date:** 2026-12-07
+
+**Instruction:** "I want the write speed for the inference section to be faster. But I want a brief pause after each paragraph to let the cursor blink a couple times before moving on to the next paragraph."
+
+**Interpretations:**
+1. Inference gets its own speed, 45 characters a second (was 30, shared with the ending, which stays 30), and its own pause between paragraphs, 2.12 s = two cursor blinks (was 0.45 s, shared with other sections, which keep it). "But it gets much, much worse." keeps its 1.8 s lead-in. Reduced motion unchanged. Devlog.
+   - *Confirmed* ("Yes. Let's start there.").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `SPEED.infer` 45 and `PAUSE.inferPara` 2120 added; the readout loop uses them, pausing between paragraphs (after the last one, only the existing 1.8 s before "But it gets much, much worse."). The blink restarts when a paragraph finishes, so the pause shows two whole blinks.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("This is great.")
+
+---
+
+## 086 · Inference timing and framing for every later section
+**Date:** 2026-12-07
+
+**Instruction:** "Can you apply these rules to the following sections? This includes write speed, the pause after paragraphs, the behavior of scrolling, the glide, and all other animation rules from the inference engine section."
+
+**Interpretations:**
+1. Google, Facebook, the cases and the ending: typing at 45/s (one shared setting with the inference; was 60, ending 30); two blinks between prose paragraphs, including after each case before the next; framed scrolling like the inference (replaces the earlier "disregard for sections 2 and 3"); glide already everywhere. Kept: beats after headings and quotes, chat-log timing, the reveal, the figures' slower typing and beats, the ending's two lead lines. Reduced motion unchanged. `PRODUCT.md`, devlog.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `SPEED.read`, `infer` and `fast` merged into `SPEED.body` (45); `PAUSE.inferPara` renamed `paraBlink`, `PAUSE.para` removed; new `paragraphs()` helper types a list with two blinks between, used by the inference, Google, Facebook and the ending; each case opens after two blinks (was 1.8 s); Google, Facebook and the cases now `frame` mode.
+- `PRODUCT.md` → "Terminal rebuild": framing and timing noted.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 087 · Headings, quotes and the chat log at lead-in pace
+**Date:** 2026-12-07
+
+**Instruction:** "Can you apply the rules from 'but it gets much much worse' to section headings and the quotes?"
+
+**Interpretations:**
+1. Those rules: 1.8 s pause before, typed at 15/s. Headings at 15/s with no extra pause (they follow the click and glide); quotes get the pause and 15/s; attributions stay at 45/s; chat log, reveal and figures unaffected.
+   - *Correction:* attributions at the slower speed too; apply it to the Zuckerberg chat log as well.
+2. Chat log: 1.8 s pause, header typed at 15/s, each message typed at 15/s after its 1.1 s gap. Asked whether the "[??:??] user_1:" label appears instantly or types.
+   - *Answer:* remove "[??:??]", keep the user label, appearing instantly line by line, with the text at the slower rate.
+3. Label "user_1:" or "user1:"?
+   - *Answer:* "user_1 is better."
+
+**Confirmed intent:** Headings, quotes, attributions and the chat log (header and messages) at 15/s; 1.8 s before each quote and before the chat log; chat lines start with an instant "user_1: " and the message types after it; no timestamp.
+
+**Executed:**
+- `index.html`: `type()` takes an optional instant prefix; Google, Facebook and the cases use `SPEED.lead` and `PAUSE.line` for heading → quote/log; chat lines `user_1: ` + typed message.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 088 · A blink after each quoted sentence; shorter paragraph pauses after the inference
+**Date:** 2026-12-07
+
+**Instruction:** "In the quotes, please add a brief pause for the cursor to blink after each sentence for effect. In the sections after the inference engine, reduce the length of pause after each paragraph by 35%."
+
+**Interpretations:**
+1. Schmidt and Hayden quotes type sentence by sentence on one line, one blink (1.06 s) after each sentence, including the last before the attribution; chat log not included; own setting. Paragraph pause in Google, Facebook, the cases (incl. before each case) and the ending: 2.12 → 1.38 s; inference keeps 2.12 s; separate setting. 087 verdict "not stated".
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `PAUSE.quoteBlink` 1060 and `PAUSE.paraBlinkLater` 1378 added; `typeMore()` and `quote()` added; both quotes use `quote()`; `paragraphs()` takes the gap (inference passes `paraBlink`, the rest default to `paraBlinkLater`); the pause before each case uses `paraBlinkLater`.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 089 · Pause after attributions; Zuckerberg as a plain quote; colon
+**Date:** 2026-12-07
+
+**Instruction:** "Add an extended pause after the attribution of a quote and before starting the sentences for effect."
+
+**Interpretations:**
+1. After the Schmidt and Hayden attributions and the Zuckerberg reveal, before the following prose: three blinks (3.18 s), one setting.
+   - *Confirmed* ("Yes"), adding: remove "user_1" and the "[recovered chat log]" heading; each sentence line by line with quotation marks.
+2. Quotation marks around each line, or one quote across the lines? Inner "trust me" to single quotes; keep the 1.1 s gap between lines.
+   - *Answer:* opening mark on the first line, closing on the last. Adding: a colon at the end of "This is all of the data your browser sends to every website you visit".
+3. Final version of all three.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 3.
+
+**Executed:**
+- `index.html`: `PAUSE.afterQuote` 3180 after the three attributions (replacing 0.9 s, 0.9 s and 1.8 s); chat-log heading, its blank line and the `user_1: ` labels removed; “ on the first line, ” on the last, ‘trust me’; the cascade lead-in ends in a colon.
+- `PRODUCT.md` → "Terminal rebuild": Zuckerberg note.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 090 · Slight pause between sentences in body text
+**Date:** 2026-12-07
+
+**Instruction:** "Can add a very slight pause between sentences in body text from the inference paragraphs on down?"
+
+**Interpretations:**
+1. All body text from the inference on (inference, Google and Facebook paragraphs, the danger opening paragraph, case bodies, the ending): 0.3 s after each sentence except a paragraph's last; headings, quotes and attributions excluded; sentences split with the engine's `engSentences` (display only, engine unchanged); one setting.
+   - *Confirmed* ("Yes let's try it.").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `PAUSE.sentence` 300; `typeBody()` types a paragraph sentence by sentence on one line; used by `paragraphs()`, the danger opening paragraph and each case body.
+- Not viewed in a browser.
+
+**Verdict:** Adjusted: "Extend the pause slightly to 0.5 seconds." (091)
+
+---
+
+## 091 · Sentence pause to 0.5 s
+**Date:** 2026-12-07
+
+**Instruction:** "Extend the pause slightly to 0.5 seconds."
+
+**Interpretations:**
+1. `PAUSE.sentence` 300 → 500 ms wherever it applies.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `sentence` set to 500.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 092 · "user_1:" back on the Zuckerberg quote
+**Date:** 2026-12-07
+
+**Instruction:** "Let's add user_1 back to the zuckerberg quote but have it render at the same rate as the rest of the quote."
+
+**Interpretations:**
+1. Every line starts "user_1: ", typed at 15/s with the message (no longer instant); quotation marks stay after the label on the first line and at the end of the last; gaps and reveal unchanged.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: chat lines typed as `'user_1: ' + line`.
+- `PRODUCT.md` → "Terminal rebuild": Zuckerberg note.
+- Not viewed in a browser.
+
+**Verdict:** Superseded: quotation marks removed (093).
+
+---
+
+## 093 · No quotation marks on the Zuckerberg lines
+**Date:** 2026-12-07
+
+**Instruction:** "You can delete the quotation marks from the zuckerberg quote. it's clear because of the user_1 thing."
+
+**Interpretations:**
+1. Remove the opening and closing marks; "trust me" back to double quotes as in the design doc.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: marks removed from the first and last lines; They “trust me”.
+- `PRODUCT.md` → "Terminal rebuild": Zuckerberg note.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 094 · Danger section opening reworded
+**Date:** 2026-12-07
+
+**Instruction:** Adjust the last section's copy to "The following examples are happening today. Right now. Each case is documented. The targets are people more like you than they are different."
+
+**Interpretations:**
+1. Replace the opening paragraph with that wording exactly; design doc not edited.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: paragraph replaced.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("Great.")
+
+---
+
+## 095 · Case figure and caption on one line; subheadings removed
+**Date:** 2026-12-07
+
+**Instruction:** "For the examples section, render the data quote, but instead of rendering the explanation on the next line, render it after an en-dash on the same line. But keep the pacing. In each case, delete the subheading."
+
+**Interpretations:**
+1. Figure typed slowly, beat, then " – caption" on the same line at body speed; pacing unchanged; the three titles removed (label → figure line → body); figure line gets normal spacing. Flagged the Gaza caption's existing em dash next to the new en dash, for proofreading.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: figure and caption typed onto one line with `typeMore`; `title` removed from the three cases and from the loop.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("Yes this looks great.")
+
+---
+
+## 096 · New closing line
+**Date:** 2026-12-07
+
+**Instruction:** Change the last sentence ("This page kept all of it…") to "This page will not keep a record of this data. Other pages will. Forever."
+
+**Interpretations:**
+1. Replace the ending's final paragraph with that wording exactly; still last, body speed, sentence pauses.
+   - *Confirmed* ("yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html` (`behaviorParagraphs`): final paragraph replaced.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. (Confirmed later: "You can update 096's verdict to successful.")
+
+---
+
+## 097 · Ending lead line reworded; arrival time removed
+**Date:** 2026-12-07
+
+**Instruction:** Change "This page was watching you read it" to "Sites don't stop collecting data when you open them. They watch you during your visit." Delete the arrival time and day of the week.
+
+**Interpretations:**
+1. New two-sentence line at lead speed with the 0.5 s sentence pause between; first behaviour paragraph becomes "You have spent [time] on this page." (tab sentence kept). 096 verdict "not stated".
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: ending lead line replaced (typed with `typeMore`, `PAUSE.sentence` between); arrival time and day removed from `behaviorParagraphs`; unused `DAYS` removed.
+- Not viewed in a browser.
+
+**Verdict:** Fulfilled. ("Yes this looks great.")

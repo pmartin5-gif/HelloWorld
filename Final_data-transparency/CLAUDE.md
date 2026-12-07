@@ -36,6 +36,7 @@ Start here when resuming. First read `PRODUCT.md`, `inference-map.md` (incl. "Im
      - ✓ **Round 2** (devlog 066): 14 visitors in `tests/hand-edits-round2.md`; engine rebuilt (`inference-map.md` Part 3d); behaviour (T1-27, T1-28) moved out of the engine, recorder `B` kept for a later section. `tests/results.md` current.
      - ✓ **Final round** (devlogs 068–069): the user reviewed all 30 in `tests/hand-edits-final.md`; four edits built into the engine (`inference-map.md` Part 3e). `tests/results.md` current.
      - ✓ Repetition across visitors (devlog 067): resolved by rounds 1–2. No consequence sentence appears in more than 3 of 30 profiles, each limited to best-fit visitors.
+   - **Now: the terminal rebuild** (devlog 070, `PRODUCT.md` → "Terminal rebuild"): new front end from `Data Transparency – Design & Copy Notes.md`, first pass built; iterate on design, then proofread and fact-check.
    - **Then: the final pass on opening and closing sentences** (one closing "what this means" per paragraph). Can be folded into the narrative rounds.
    - **Stashed in `PRODUCT.md`:** "how few share your setup" (E3), the fingerprint bars' invented percentages.
 
