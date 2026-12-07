@@ -1419,3 +1419,48 @@ A record of each instruction exchange. Newest entries at the bottom.
 - `CLAUDE.md` → "Next up": item marked ✓ with that finding.
 
 **Verdict:** Delegated to Claude's judgment ("Mark it resolved if it feels resolved to you").
+
+---
+
+## 068 · Hand-edit file for the final round
+**Date:** 2026-12-07
+
+**Context:** Question first (not logged): where the project left off.
+
+**Instruction:** Generate another hand-edits document for the final round.
+
+**Interpretations:**
+1. One new file, `tests/hand-edits-final.md`, with all 30 visitors (v01–v30) in round 1–2 format (rules and conclusions, tagged reference, pre-filled "Your version", Notes); intro notes the round 1–2 changes are in. No engine changes, no test runs, no `CLAUDE.md` edit. Optional: mark the final round in "Next up"; an intro line about folding in the opening/closing-sentences pass.
+   - *Confirmed* ("Yes"); Claude took this to cover both optional items and said so.
+
+**Confirmed intent:** Interpretation 1 with both optional items.
+
+**Executed:**
+- `tests/hand-edits-final.md` created (same generation as earlier rounds, script in the scratchpad); reference text checked against `tests/results.md` (151 paragraphs, identical).
+- `CLAUDE.md` → "Next up": final round waiting on the user's edits.
+
+**Verdict:** Used for the review without changes to the file ("ok i'm done reviewing").
+
+---
+
+## 069 · Engine rebuilt from the final-round hand edits
+**Date:** 2026-12-07
+
+**Instruction:** The user finished reviewing all 30 visitors in `tests/hand-edits-final.md` ("a couple minor changes"; no notes).
+
+**Interpretations:**
+1. Four edits: v02 cuts "Sites read your graphics hardware without asking." from the income paragraph; v06 and v25 open the ad-blocker paragraph with "Using privacy tools sends its own kind of signal."; v16 adds "Have a safe trip." after the hotel Wi-Fi sentence. Proposed rules: drop the graphics line when T2-A fires (v17 with T2-J unchanged) or everywhere?; new T1-20 opener, with "use one" → "use an ad blocker"?; safe trip for public Wi-Fi + clock mismatch, skipping T2-I travelers, or all such networks? Afterwards: archive, `inference-map.md`, regenerate results, `CLAUDE.md` ✓, devlogs 068–069.
+   - *Answers:* T2-A only; "use an ad blocker"; "have a safe trip should go to anyone who is traveling – the biggest indication is probably joining from a hotel wifi"; afterwards confirmed.
+2. Safe trip on every hotel/airport network (the `public-wifi` type; libraries are separate): v16 and v21. Asked whether v21 keeps both lines with T2-I's welcome.
+   - Not answered; Claude went with "anyone who is traveling" (v21 keeps both) and said so.
+
+**Confirmed intent:** Interpretation 1 with those answers, and interpretation 2.
+
+**Executed:**
+- `index.html` engine: T1-03's "without asking" clause removed when T2-A fires (after the T2-A/T2-B contradiction check, so it returns if T2-A is suppressed); T1-20 opener and "use an ad blocker"; `public-wifi` sentence adds "Have a safe trip."
+- `tests/results.md` regenerated: exactly the five intended paragraph changes (v02, v06, v16, v21, v25); every rule fired, all targets hit.
+- `archive/removed-engine-copy.md`: final round section. `inference-map.md`: Part 3e.
+- `CLAUDE.md` → "Next up": final round ✓.
+
+**Verdict:** Fulfilled. ("we are complete on the inference engine.") `tests/hand-edits-round1.md` left as the user has it.
+

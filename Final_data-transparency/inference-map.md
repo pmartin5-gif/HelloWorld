@@ -576,6 +576,16 @@ From the user's hand edits of 14 more visitors (`tests/hand-edits-round2.md`). R
 | T2-J | Not for school networks (nor hospitals, Part 3c). |
 | T2-N | "You're on a military network, with a…" |
 
+## Part 3e: Final narrative round (devlog 069)
+
+From the user's review of all 30 visitors (`tests/hand-edits-final.md`): four edits, no notes. Removed copy is at the end of `archive/removed-engine-copy.md`.
+
+| Item | Now |
+|---|---|
+| T1-03 | No "Sites read your graphics hardware without asking" when T2-A fires (kept with T2-J). |
+| T1-20 | Opens "Using privacy tools sends its own kind of signal. About a third of Americans use an ad blocker, …" |
+| T1-32 public Wi-Fi | Hotel and airport networks add "Have a safe trip." (anyone traveling; international travelers also keep T2-I's welcome). |
+
 ## Part 4: Assembly notes
 
 1. **Selection:** compute all Tier 1 rules → compute Tier 2 → when a Tier 2 conclusion fires, its Tier 1 inputs move inside its paragraph as supporting facts instead of appearing separately.

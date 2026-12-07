@@ -1179,7 +1179,7 @@ function inferProfile(D){
       school:['Likely',`You’re connected through ${name}’s network, a school district, so you’re most likely a student or a member of school staff.`],
       hospital:['Likely',`You’re connected through a network administered by ${name.replace(/^The /,'the ')} – a hospital. You’re either visiting, a member of staff, or a patient – in which case we wish you a healthy recovery.§ A third of top US hospital websites have sent visitors’ appointment details to Facebook. Data brokers have advertised lists of people with depression, anxiety and PTSD, some with names and home addresses, and no limits on what buyers do with them.`],   // A-35 (The Markup 2022), E0-02 (Duke 2023)
       library:['Likely',`You’re connected through ${name}’s network, a public library.`],
-      'public-wifi':['Likely',`You’re on Wi-Fi run by ${name}, a company that provides networks for hotels, airports and other public places.`],
+      'public-wifi':['Likely',`You’re on Wi-Fi run by ${name}, a company that provides networks for hotels, airports and other public places. Have a safe trip.`],   // devlog 069: anyone traveling
       military:['Likely',`You’re connected through ${name}, a US military network.§ Researchers bought data on US servicemembers, including home addresses, net worth and religion, for as little as 12 cents a record. In 2026 the Pentagon’s Central Command told Congress it had received “multiple threat reports” of adversaries using commercial location data to target or surveil US troops.`],   // A-11, E2-12 (replaces R-03's military part)
       corrections:['Likely',`You’re connected through ${name}, a company that runs tablets and internet access in prisons and jails. You’re likely a corrections officer, or have secured access to a tablet as a prisoner. You can be sure this information is being collected and relayed to interested parties.`],   // devlog 066, the user's wording and decision (no source checked)
       isp:['Obs',`Your internet service is ${name}.`],
@@ -1231,7 +1231,7 @@ function inferProfile(D){
   else if(S.audio&&(canvasBlocked||canvasRandom)) fp.push('It did measure how your device processes a silent sound, which still varies between devices and browsers.');
   if(fp.length) add('T1-21','P','privacy','fingerprint', fpSignals.length?'Strong':'Obs', fp.join(' ')+'§'+fpMean, {blocking:fpSignals});
   if(S.adblock){ // GA-blocked check removed with GA (devlog 011)
-    const t=['An ad blocker is active in your browser.','§Data brokers can learn about you just because you use an ad blocker. About a third of Americans use one, and advertisers’ research describes ad-blocker users worldwide as mostly young, educated men.'];   // E1-26 (Xandr file: Acxiom), A-39 (GWI)
+    const t=['An ad blocker is active in your browser.','§Using privacy tools sends its own kind of signal. About a third of Americans use an ad blocker, and advertisers’ research describes ad-blocker users worldwide as mostly young, educated men.'];   // E1-26 (Xandr file: Acxiom), A-39 (GWI)
     add('T1-20','P','privacy','blockers','Obs',t.join(' '),{blocking:['ads']});
   }
   const utc=tz==='UTC'||tz==='Etc/UTC', letterbox=S.vw%200===0&&S.vh%100===0;
@@ -1326,6 +1326,8 @@ function inferProfile(D){
   if(concl.some(c=>c.id==='T2-A')&&concl.some(c=>c.id==='T2-B')){
     for(const id of ['T2-A','T2-B']){ concl.splice(concl.findIndex(c=>c.id===id),1); suppressed.push({id,reason:'contradicts '+(id==='T2-A'?'T2-B':'T2-A')+'; facts shown instead'}); }
   }
+  // Devlog 069: the income conclusion (T2-A) doesn't open with the graphics "without asking" line.
+  if(concl.some(c=>c.id==='T2-A')&&get('T1-03')) get('T1-03').text=get('T1-03').text.replace('§⟦ Sites read your graphics hardware without asking.|⟧','');
   // T2-G · at work at [employer]: unrecognized organization (I) + weekday working hours on a computer (T)
   const p32=get('T1-32'), t15=get('T1-15'), t16=get('T1-16');
   if(p32&&p32.providerType==='other'&&t15&&t15.atWork)

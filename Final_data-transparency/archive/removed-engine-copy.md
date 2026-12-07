@@ -106,3 +106,8 @@ Removed in devlog 064 (2026-12-06), after the user's round 1 hand edits (`tests/
 - **Tight budget (T2-B):** "…suggest you’re managing costs carefully." (now "struggling financially")
 - **Graphics card (T1-03):** "Sites read your graphics hardware without asking." for cards that aren't high-end.
 - **School networks (T2-J):** "Together, these suggest you work in education."
+
+## Final round removals (devlog 069)
+
+- **Graphics card with the income conclusion (T1-03 + T2-A):** "Sites read your graphics hardware without asking." (kept with T2-J)
+- **Ad blocker (T1-20):** "Data brokers can learn about you just because you use an ad blocker." (now "Using privacy tools sends its own kind of signal.") "About a third of Americans use one" is now "use an ad blocker".

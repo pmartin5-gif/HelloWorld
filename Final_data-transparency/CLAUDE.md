@@ -34,7 +34,7 @@ Start here when resuming. First read `PRODUCT.md`, `inference-map.md` (incl. "Im
    - **Next: the narrative pass, in rounds** (devlog 062). The user hand-edits whole profiles; Claude works out the patterns, the user confirms them, Claude rebuilds the engine.
      - ✓ **Round 1** (devlog 064): six visitors in `tests/hand-edits-round1.md` (v01, v18, v04, v21, v09, v25); engine rebuilt (`inference-map.md` Part 3c); removed copy in `archive/removed-engine-copy.md`.
      - ✓ **Round 2** (devlog 066): 14 visitors in `tests/hand-edits-round2.md`; engine rebuilt (`inference-map.md` Part 3d); behaviour (T1-27, T1-28) moved out of the engine, recorder `B` kept for a later section. `tests/results.md` current.
-     - **Final round:** the user reviews all 30.
+     - ✓ **Final round** (devlogs 068–069): the user reviewed all 30 in `tests/hand-edits-final.md`; four edits built into the engine (`inference-map.md` Part 3e). `tests/results.md` current.
      - ✓ Repetition across visitors (devlog 067): resolved by rounds 1–2. No consequence sentence appears in more than 3 of 30 profiles, each limited to best-fit visitors.
    - **Then: the final pass on opening and closing sentences** (one closing "what this means" per paragraph). Can be folded into the narrative rounds.
    - **Stashed in `PRODUCT.md`:** "how few share your setup" (E3), the fingerprint bars' invented percentages.
