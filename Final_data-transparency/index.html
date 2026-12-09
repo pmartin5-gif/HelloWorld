@@ -1065,13 +1065,13 @@ function inferProfile(D){
 
   // ── Privacy (P) ──
   const canvasBlocked=S.canvas==='blocked', canvasRandom=!canvasBlocked&&S.canvasStable===false;
-  const audioBlocked=S.audio==='blocked', audioRandom=!audioBlocked&&X.audioCheck&&X.audioCheck.stable===false&&X.audioCheck.read2&&X.audioCheck.read2!=='blocked';
+  // The audio comparison (two reads differing = randomized) was disabled in devlog 103: Chrome on Apple Silicon can differ between reads with no privacy tool.
+  const audioBlocked=S.audio==='blocked';
   const fp=[], fpSignals=[]; let fpMean='';
   if(canvasBlocked){ fp.push('Your browser refused to let this page read back a hidden drawing, which blocks canvas fingerprinting.'); fpSignals.push('canvas fingerprint'); }
   else if(canvasRandom){ fp.push('Asked to draw the same hidden image twice, your browser gave two different answers. It is disguising your device.'); fpSignals.push('canvas fingerprint'); }
-  else if(S.canvas){ fp.push(`⁂Web developers have discovered ways to circumvent privacy software like yours. This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it${!audioBlocked&&!audioRandom&&S.audio?', and does the same with a silent sound':''}. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.`); fpMean=' Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web.'; }
+  else if(S.canvas){ fp.push(`⁂Web developers have discovered ways to circumvent privacy software like yours. This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it${!audioBlocked&&S.audio?', and does the same with a silent sound':''}. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.`); fpMean=' Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web.'; }
   if(audioBlocked){ fp.push('Your browser also blocked the audio fingerprint.'); fpSignals.push('audio fingerprint'); }
-  else if(audioRandom){ fp.push('Its audio fingerprint also changed between two reads.'); fpSignals.push('audio fingerprint'); }
   else if(S.audio&&(canvasBlocked||canvasRandom)) fp.push('It did measure how your device processes a silent sound, which still varies between devices and browsers.');
   if(fp.length) add('T1-21','P','privacy','fingerprint', fpSignals.length?'Strong':'Obs', fp.join(' ')+'§'+fpMean, {blocking:fpSignals});
   if(S.adblock){ // GA-blocked check removed with GA (devlog 011)
@@ -1239,6 +1239,7 @@ function inferProfile(D){
   const slot=s=>s.section==='place'?(['languages','lang-region'].includes(s.topic)?'language':s.topic==='tz-mismatch'?'clock'
       :s.topic==='provider'?(['home','isp','satellite'].includes(s.providerType)?'location':'provider'):'location')
     :s.topic==='vpn'?'provider':s.section==='software'?'device':s.section;
+  const assemble=kept=>{   // wrapped in devlog 103 so the profile can be reassembled with the catch-all below
   const used=new Set(), groups=[];
   // A conclusion shares its facts' paragraph (devlog 052) and sits at the slot of its earliest fact; one without facts goes last (devlog 053).
   const conclGroups=concl.map(c=>{ const facts=c.absorbs.filter(id=>!used.has(id)).map(id=>kept.find(s=>s.id===id)).filter(Boolean); facts.forEach(s=>used.add(s.id));
@@ -1266,6 +1267,15 @@ function inferProfile(D){
     items.forEach(it=>sents(it.m).forEach(t=>M.push({id:it.id,t})));
     const parts=chunk(R).concat(chunk(M));   // devlog 064: what we see and what it means are always separate paragraphs
     parts.filter(c=>c.length).forEach(c=>paragraphs.push({section:g.subject,ids:[...new Set(c.map(x=>x.id))],text:c.map(x=>x.t).join(' ')})); });
+  return paragraphs; };
+  let paragraphs=assemble(kept);
+  // Catch-all (devlog 103): when the profile is sparse (3 paragraphs or fewer) and the canvas gave the same token twice,
+  // add the fingerprint statement without the privacy-software opener.
+  if(paragraphs.length<=3 && S.canvas && !canvasBlocked && !canvasRandom && !kept.some(s=>s.id==='T1-21')){
+    add('T1-21','P','privacy','fingerprint','Obs',`This page, and many pages like it, contains a hidden image and measures your device’s attempt to render it. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token ${S.canvas.slice(0,8)}.§ Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web.`,{blocking:[],catchAll:true});
+    kept=kept.concat([st[st.length-1]]);
+    paragraphs=assemble(kept);
+  }
   return { paragraphs, zoneName:zone, refHost,
     fired:[...new Set(st.map(s=>s.id))], conclusions:concl.map(c=>c.id), suppressed,
     statements:st.map(s=>({id:s.id,group:s.group,conf:s.conf,text:s.text.replace(ENG_ASK,'$1').replace(/§/g,'')})) };
@@ -1282,6 +1292,10 @@ function inferProfile(D){
 // when it reaches each section instead, so there is nothing to refresh.
 function refreshProfile(){}
 function engineInput(){ return { S, X, B, N, Z, cookies:{ vis } }; }
+
+// Every load starts at the top: the browser doesn't restore the previous scroll position on refresh (devlog 105)
+if('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
 
 // ── Pacing (tune here) ──
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;   // reduced motion: every section appears in full
@@ -1637,15 +1651,16 @@ async function run(){
   await section('s-infer', 'frame', async()=>{
     await dataIn;
     const profile = inferProfile(engineInput());
-    await paragraphs(profile.paragraphs.map(par=>par.text), PAUSE.paraBlink);
+    // Transition for every visitor, outside the engine (devlog 102)
+    const TRANSITION = 'Sites use data like this to build a composite picture of you and predict your habits, interests, and your behavior across the web. At no point are you asked for permission.';
+    await paragraphs([...profile.paragraphs.map(par=>par.text), TRANSITION], PAUSE.paraBlink);
     await pause(PAUSE.line);
     await type('But it gets much, much worse.', SPEED.lead);
   });
   await waitContinue('your profile');
 
   await section('s-google', 'frame', async()=>{
-    await type('The Google Advertising Engine', SPEED.lead);
-    await pause(PAUSE.line);
+    // opens on the quote; heading removed (devlog 101)
     await quote(['“We know where you are.', 'We know where you’ve been.', 'We can more or less know what you’re thinking about.”'], 'tight');
     await type('— Eric Schmidt, CEO of Google, 2010', SPEED.lead);
     await pause(PAUSE.afterQuote);
@@ -1660,8 +1675,7 @@ async function run(){
   await waitContinue('Google');
 
   await section('s-meta', 'frame', async()=>{
-    await type('Facebook & Tracking Pixels', SPEED.lead);
-    await pause(PAUSE.line);
+    // opens on the Zuckerberg lines; heading removed (devlog 101)
     for(const t of [
       'Yeah so if you ever need info about anyone at Harvard',
       'Just ask.',
@@ -1688,12 +1702,11 @@ async function run(){
   await waitContinue('Facebook');
 
   await section('s-danger', 'frame', async()=>{
-    await type('The danger is not hypothetical.', SPEED.lead);
-    await pause(PAUSE.line);
+    // opens on the quote; the heading now starts the paragraph below (devlog 101)
     await quote(['“We kill people based on metadata.”'], 'tight');
     await type('— Michael Hayden, former head of the NSA and the CIA', SPEED.lead);
     await pause(PAUSE.afterQuote);
-    await typeBody('The following examples are happening today. Right now. Each case is documented. The targets are people more like you than they are different.');
+    await typeBody('The danger is not hypothetical. The following examples are happening today. Right now. Each case is documented. The targets are people more like you than they are different.');
     for(const c of [
       { label:'United States — Immigration Enforcement', fig:'$100M+', figLabel:'spent by ICE on commercial surveillance contracts',
         body:'Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on contracts with commercial data aggregators to construct searchable profiles of undocumented immigrants without obtaining warrants. The software draws connections across disparate records, identifying individuals from the cumulative pattern of an ordinary digital life: the IP addresses their phones have used, the locations their apps have reported, the purchase records their loyalty cards have generated.' },

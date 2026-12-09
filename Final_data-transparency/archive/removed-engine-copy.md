@@ -111,3 +111,7 @@ Removed in devlog 064 (2026-12-06), after the user's round 1 hand edits (`tests/
 
 - **Graphics card with the income conclusion (T1-03 + T2-A):** "Sites read your graphics hardware without asking." (kept with T2-J)
 - **Ad blocker (T1-20):** "Data brokers can learn about you just because you use an ad blocker." (now "Using privacy tools sends its own kind of signal.") "About a third of Americans use one" is now "use an ad blocker".
+
+## Live testing fixes (devlog 103)
+
+- **Audio randomized (T1-21):** "Its audio fingerprint also changed between two reads." (the audio comparison is disabled)

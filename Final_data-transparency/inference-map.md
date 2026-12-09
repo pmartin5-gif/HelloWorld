@@ -586,6 +586,17 @@ From the user's review of all 30 visitors (`tests/hand-edits-final.md`): four ed
 | T1-20 | Opens "Using privacy tools sends its own kind of signal. About a third of Americans use an ad blocker, …" |
 | T1-32 public Wi-Fi | Hotel and airport networks add "Have a safe trip." (anyone traveling; international travelers also keep T2-I's welcome). |
 
+## Part 3f: Live testing fixes (devlog 103)
+
+From the user's tests on the live site (Chrome on a MacBook): the fingerprint paragraph appeared with "privacy software like yours" because the two audio reads differed, with no privacy tool in use.
+
+| Item | Now |
+|---|---|
+| Audio comparison | Disabled. Two differing audio reads no longer count as a privacy tool; "Its audio fingerprint also changed between two reads." removed. A blocked audio fingerprint still counts. |
+| T1-21 catch-all | When the assembled profile has 3 paragraphs or fewer and the canvas gave the same token twice (and T1-21 isn't already shown), add: "This page, and many pages like it, contains a hidden image and measures your device's attempt to render it. The unique combination of your graphics hardware, operating system and fonts produces a fingerprint ID, in this case token [token]." with the meaning "Combined with your other settings, that token can pinpoint you as an individual and track your behavior across the web." The profile is then reassembled. Privacy-tool users keep the "circumvent privacy software like yours" version. |
+
+Not re-tested: the user judged the rules robust and asked for no test run, so `tests/results.md` is as of devlog 069. Expected differences: v06 loses the audio sentence; v14, v22 and v30 (3 paragraphs) gain the catch-all if their canvas is stable.
+
 ## Part 4: Assembly notes
 
 1. **Selection:** compute all Tier 1 rules → compute Tier 2 → when a Tier 2 conclusion fires, its Tier 1 inputs move inside its paragraph as supporting facts instead of appearing separately.

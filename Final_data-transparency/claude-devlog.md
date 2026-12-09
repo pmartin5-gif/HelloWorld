@@ -2037,3 +2037,158 @@ A record of each instruction exchange. Newest entries at the bottom.
 - Not viewed in a browser.
 
 **Verdict:** Fulfilled. ("Yes this looks great.")
+
+---
+
+## 098 · Publish on GitHub Pages
+**Date:** 2026-12-07
+
+**Instruction:** "I want you to publish this site on github to a public url so i can share it with other people. can you do that?"
+
+**Interpretations:**
+1. Found the site already published: the public repo has Pages on, and `.github/workflows/pages.yml` deploys `index.html` and `data/` to /data-transparency/ on push to `main`; the user's "frontend iteration complete" commit was deploying. The workflow didn't copy `fonts/`. Proposed: add `fonts/` to the copy and trigger paths, commit only that file, push, watch the run, check the live URL; `PRODUCT.md` note; devlog. Flagged: the public site sends visitors' IPs to country.is (meant for development only; Pages can't host the planned server function).
+   - *Confirmed* ("Yes do 1-4").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `.github/workflows/pages.yml`: copies `Final_data-transparency/fonts/*`; `fonts/**` added to the trigger paths. Committed alone (5d16957) and pushed to `main`; Pages run 47898020236 succeeded.
+- Live check: page, both fonts and a data file return 200 from https://pmartin5-gif.github.io/HelloWorld/data-transparency/; the served page is the current version.
+- `PRODUCT.md` → "Hosting": live URL and the country.is note. (This file and the devlog are not committed.)
+
+**Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 099 · Case figure lines timed like quotes
+**Date:** 2026-12-07
+
+**Instruction:** "In the second to last section with the examples of lavender and ice, let's please treat the figure lines as if they are quote lines in terms of animation time and speed."
+
+**Interpretations:**
+1. All three cases: 1.8 s pause before the figure line (was 0.9 s); whole line at 15/s (caption was 45/s); one blink (1.06 s) after it before the body. Asked whether to keep the beat between figure and dash (suggested as a blink) or type straight through.
+   - *Answer:* "Keep the beat after the figure." Claude kept the existing 0.9 s beat and said so.
+
+**Confirmed intent:** Interpretation 1 with the 0.9 s beat kept.
+
+**Executed:**
+- `index.html`: case loop uses `PAUSE.line` before the figure line, `SPEED.lead` for the caption, `PAUSE.quoteBlink` after the line.
+- Not viewed in a browser.
+
+**Verdict:** Adjusted: the pause after the line lengthened in 100.
+
+---
+
+## 100 · Long pause after case figure lines; pushed live
+**Date:** 2026-12-07
+
+**Instruction:** "The most important thing is that there needs to be a pause after the figure explanation and before the next paragraph renders. It's absent now. Add a quote-length pause."
+
+**Interpretations:**
+1. The user was likely viewing the live site, which lacked 099. "Quote-length" read as the 3.18 s after-attribution pause (not the 1.06 s sentence blink); then commit `index.html` alone and push.
+   - *Confirmed* ("yes good call. The behavior is looking good. Please push to the live site.").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: `PAUSE.afterQuote` after each figure line (replacing `quoteBlink`).
+- Committed `index.html` alone (16208e3, includes 099) and pushed. The push didn't trigger the Pages workflow, so it was started manually (`workflow_dispatch`, run 47899971836). It stayed queued: GitHub Actions major outage (githubstatus.com), still queued the next day.
+
+**Verdict:** Fulfilled locally ("The behavior is looking good"); live publish pending, to be redone after the next edits.
+
+---
+
+## 101 · Section headings removed; danger section opens on the quote
+**Date:** 2026-12-08
+
+**Instruction:** "Just delete the headings for google and Facebook and other sections (Google advertising engine, Facebook & Tracking Pixels). The quote is more effective. For the section 'the danger is not hypothetical,' lead with the quote and have 'the danger is not hypothetical' be the first sentence of the next paragraph." (Push after these edits.)
+
+**Interpretations:**
+1. Google opens on the Schmidt quote, Facebook on the user_1 lines; the danger section opens on the Hayden quote, then "The danger is not hypothetical." starts the following body paragraph. No other visible headings ("One more thing." stays; the hidden names for recorder B stay). No 1.8 s pre-quote pause at a section's start (the click and glide come first).
+   - *Confirmed* ("Your suggestions are good. This is right.").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html`: the three headings and their 1.8 s pauses removed; "The danger is not hypothetical." prepended to the danger section's paragraph (typed as body text).
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 102 · Transition paragraph before "But it gets much, much worse."
+**Date:** 2026-12-08
+
+**Instruction:** When little fires, the jump to "But it gets much, much worse." is jarring. Add, outside the engine so everyone sees it, a transition before it: "Sites use data like this to build a composite picture of you and predict your habits, interests, and your behavior across the web. At no point are you asked for permission."
+
+**Interpretations:**
+1. Exact wording, after the last engine paragraph, as the readout's final paragraph: two blinks before it, body speed, sentence pause; then the existing 1.8 s and the lead line. Opens the section if the engine produces nothing. Engine and test results unchanged.
+   - *Confirmed* ("Yes").
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `index.html` (inference section, page code): the transition appended to the engine paragraphs passed to `paragraphs()`.
+- Not viewed in a browser.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 103 · Audio check disabled; fingerprint catch-all for sparse profiles
+**Date:** 2026-12-08
+
+**Context:** Questions first (not logged): the user saw a sparse profile from the local file and a "privacy software like yours" paragraph on the live site, both in Chrome on a MacBook. Causes found: the local file can't load `data/`; the privacy paragraph came from the two audio reads differing (canvas stable, no ad blocker; also in Incognito, so not an extension).
+
+**Instruction:** "Maybe we disable the audio check." And: add the fingerprint clause ("This page, and many pages like it, contains a hidden image… token 0dda13cd. Combined with your other settings, that token can pinpoint you…") "any time it is true and when the inferences are sparse."
+
+**Interpretations:**
+1. (1) Disable the audio comparison; remove its sentence; blocked audio still counts; only v06 affected. (2) Catch-all with the user's wording when the canvas gave the same token twice and the profile has 3 paragraphs or fewer (v14, v22, v30 and the user's run; 4 would add about a third); placed in the fingerprint paragraph's slot; privacy-tool users keep their version. (3) `inference-map.md`, archive, devlog; asked about a test run.
+   - *Question:* if privacy tools produce two different tokens, the token isn't circumventing them, correct? Claude confirmed the engine already says "disguising your device" with no token in that case; the "circumvent" version appears only with a stable canvas plus another privacy tool.
+   - *Confirmed* ("Ok perfect. Go ahead"); no test run ("these rules are robust").
+
+**Confirmed intent:** Interpretation 1, no test run.
+
+**Executed:**
+- `index.html` engine: audio comparison and its sentence removed; assembly wrapped in `assemble()`; after assembly, the catch-all T1-21 is added and the profile reassembled when it applies.
+- `inference-map.md` Part 3f; `archive/removed-engine-copy.md` (audio sentence).
+- Checked: script parses. Engine not run (no test run, as asked); `tests/results.md` is as of 069.
+
+**Verdict:** Not stated; the user moved on to the next change.
+
+---
+
+## 104 · "Likely connected at home" kept (no change)
+**Date:** 2026-12-08
+
+**Instruction:** For ISPs that offer both home and mobile, remove "which means you're likely connected at home" (e.g. Verizon mobile users may not be home).
+
+**Interpretations:**
+1. Explained that the engine already separates home and mobile by network (Verizon Wireless registers as "Cellco Partnership" and gets the cellular wording; plain "Verizon" is Fios/DSL); remaining errors are public Wi-Fi and office lines on home providers, and 5G home internet in reverse. Options: A, drop the clause for dual-brand providers; B, for all home providers; C, keep.
+   - *Answer:* "C. Keep it. My mistake!"
+
+**Confirmed intent:** No change.
+
+**Executed:** Nothing.
+
+**Verdict:** Not applicable.
+
+---
+
+## 105 · Scroll memory off
+**Date:** 2026-12-08
+
+**Instruction:** "There's an issue that on refresh the text does not show up. It looks like the viewport may be anchored below the text so it's not in frame."
+
+**Interpretations:**
+1. Likely cause: the browser restores the old scroll position (far down after a full run) while the new run starts on a near-empty page, and the framing only scrolls down. Proposed: (1) turn off scroll restoration and start at the top; (2) framing also scrolls up if the cursor is above the screen; devlog.
+   - *Answer:* "Let's turn off scroll memory." (item 1 only)
+
+**Confirmed intent:** Item 1.
+
+**Executed:**
+- `index.html`: `history.scrollRestoration = 'manual'` and `scrollTo(0, 0)` before the terminal starts.
+- Not viewed in a browser.
+
+**Verdict:** _pending_
