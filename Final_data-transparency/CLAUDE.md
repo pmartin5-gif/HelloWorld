@@ -19,7 +19,7 @@ Start here when resuming. First read `PRODUCT.md`, `inference-map.md` (incl. "Im
 
 1. **IP address collection and reflection.**
    - ✓ **Collected** (devlog 015): via country.is into recorder `N`, page memory only. Service choice, the later switch to a host server function, and the VPN-detection gap are in `PRODUCT.md` → "IP address". Footer's "processing is local" line removed.
-   - **Still to do:** reflect it back on the page. Region and continent arrive as codes ("NY", "NA").
+   - ✓ **Reflected** (devlog 070): raw codes in the data cascade; spelled out in the inference readout.
 2. ✓ **Feed it into the inference engine** (devlogs 017–018): IP rules T1-31 to T1-34, new Tier 2 conclusions T2-G to T2-I; others marked Planned in `inference-map.md`.
 3. ✓ **Deep research step** (devlogs 019–028): Passes A–D and a source check in `research-plan.md` §9; folded into `inference-map.md`; reliable, buildable items built into `index.html`.
 
@@ -27,7 +27,7 @@ Start here when resuming. First read `PRODUCT.md`, `inference-map.md` (incl. "Im
 1. ✓ **Bundle the ZIP datasets and the state GPC list** (devlog 030), then finish the engine (devlogs 031–037): area rules wired in, Planned items built, the user's review list and decision backlog cleared. Census ACS by ZIP and the GPC list in `data/` (see `data/README.md`).
 2. ✓ **User's review list** (devlogs 035, 037).
 3. ✓ **Testing complete** (devlogs 041–045): 30 new visitors (v01–v30) with area data (`Z`) from the runner; every rule fired, all targets hit. The user's review led to conclusions for US visitors only, premium iPhones only, wording changes, "without asking" said once, and shorter paragraphs.
-4. **Now: the front-end pass** (`PRODUCT.md` → "Front-end pass"), including reflecting IP data on the page (region and continent arrive as codes). Started with the engine copy, in three steps (`PRODUCT.md` → "Engine copy, in three steps"):
+4. ✓ **The front-end pass** (`PRODUCT.md` → "Front-end pass"), including reflecting IP data on the page (region and continent arrive as codes). Started with the engine copy, in three steps (`PRODUCT.md` → "Engine copy, in three steps"):
    - ✓ **Step 1, cut redundancy** (devlogs 050–051).
    - ✓ **Step 2, structure and order** (devlogs 052–054): reflections first, all meanings at the end; order time → location → provider → hardware → everything else; conclusions at their earliest fact.
    - ✓ **Step 3, impact** (devlogs 055–058): baseline in `tests/impact-tests.md`; tone target 7–8/10; research round 2 (`research-plan.md` §11) built into the engine (`inference-map.md` Part 3b). `tests/results.md` is current as of 058.
@@ -36,9 +36,18 @@ Start here when resuming. First read `PRODUCT.md`, `inference-map.md` (incl. "Im
      - ✓ **Round 2** (devlog 066): 14 visitors in `tests/hand-edits-round2.md`; engine rebuilt (`inference-map.md` Part 3d); behaviour (T1-27, T1-28) moved out of the engine, recorder `B` kept for a later section. `tests/results.md` current.
      - ✓ **Final round** (devlogs 068–069): the user reviewed all 30 in `tests/hand-edits-final.md`; four edits built into the engine (`inference-map.md` Part 3e). `tests/results.md` current.
      - ✓ Repetition across visitors (devlog 067): resolved by rounds 1–2. No consequence sentence appears in more than 3 of 30 profiles, each limited to best-fit visitors.
-   - **Now: the terminal rebuild** (devlog 070, `PRODUCT.md` → "Terminal rebuild"): new front end from `Data Transparency – Design & Copy Notes.md`, first pass built; iterate on design, then proofread and fact-check.
-   - **Then: the final pass on opening and closing sentences** (one closing "what this means" per paragraph). Can be folded into the narrative rounds.
-   - **Stashed in `PRODUCT.md`:** "how few share your setup" (E3), the fingerprint bars' invented percentages.
+   - ✓ **The terminal rebuild** (devlogs 070–106, `PRODUCT.md` → "Terminal rebuild"): new front end from `Data Transparency – Design & Copy Notes.md`; design and pacing iterated; engine fixes from live testing (103); live on GitHub Pages at https://pmartin5-gif.github.io/HelloWorld/data-transparency/ (098, 106).
+
+**Next, in order (set 2026-12-08):**
+1. **Deep research, then rewrite the five story sections:** Google, Facebook, ICE, Lavender, reproductive rights. Covers their open fact-checks (Dobbs $160 timing and seller, the ICE figure, the drafted Google and Meta claims, and "Meta makes that back in about nine days": $5B against about $201B 2025 revenue, devlog 109).
+2. **Behavioural-data inferences, in depth:** what recorder `B` (scrolling, pauses, tab switching, highlighting, touches) can support beyond the current ending.
+3. **Browser in the inference engine:** name it from the user-agent and Client Hints; Brave via `navigator.brave`; iPhone labels (CriOS, FxiOS, EdgiOS).
+   - **With it: incognito / private browsing detection.** The user wants it called out whenever the signal is clear ("it would be powerful"); silent otherwise, no false accusations (compare the audio false positive, devlog 103). Chromium: low storage quota (already in `extended.storage.quota`); Safari and Firefox need small storage probes (e.g. the open-source detectIncognito approach, run in-page). Browser vendors keep closing these gaps: re-check per browser version.
+4. **Decide the IP lookup on the public site:** every visitor's IP goes to country.is (meant for development; Pages can't run the planned server function). `PRODUCT.md` → "Hosting".
+5. **Page weight:** about 9 MB of area data for US visitors; trim or load in stages before wide sharing.
+6. **Recorder `B` gaps:** it counts the page's automatic scrolling as scrolling; section reading time needs half a section on screen, so long sections rarely count.
+7. **Then:** proofread and fact-check the whole page (incl. the Gaza line's en dash beside an em dash); the final pass on opening and closing sentences (one closing "what this means" per paragraph); re-run the 30 test visitors (`tests/results.md` is as of devlog 069, before the engine changes in 103).
+8. **Stashed in `PRODUCT.md`:** "how few share your setup" (E3). (The fingerprint bars it conflicted with were removed with the old page.)
 
 ## Project rules
 

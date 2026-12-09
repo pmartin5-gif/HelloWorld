@@ -2191,4 +2191,81 @@ A record of each instruction exchange. Newest entries at the bottom.
 - `index.html`: `history.scrollRestoration = 'manual'` and `scrollTo(0, 0)` before the terminal starts.
 - Not viewed in a browser.
 
-**Verdict:** _pending_
+**Verdict:** Fulfilled. ("Great.")
+
+---
+
+## 106 · Live site updated
+**Date:** 2026-12-08
+
+**Instruction:** "I've committed and pushed those changes. Can you update the live site as well?"
+
+**Interpretations:**
+1. Check that the user's push (483dc89) publishes, and clear the stuck run from the Actions outage. (Direct request; nothing to interpret.)
+
+**Executed:**
+- GitHub Actions back to operational; the push's Pages run 48219408846 succeeded. Live page checked: it has the scroll fix, the catch-all and the reworded danger paragraph.
+- The outage's run 47899971836 (dispatched for 16208e3) is stuck as "queued" and GitHub refuses both cancel and force-cancel. If it ever runs it would publish that older commit; the next push or a manual run would restore the current version.
+
+**Verdict:** Fulfilled. ("Great.")
+
+---
+
+## 107 · To-do list updated
+**Date:** 2026-12-08
+
+**Context:** Questions first (not logged): what's next on the to-do list; whether the page can tell which browser visitors use.
+
+**Instruction:** Add to the top of the to-do list: (1) deep research to rewrite the Google, Facebook, ICE, Lavender and reproductive rights sections; (2) dive deeper into behavioural data inferences; (3) add the browser to the inference engine.
+
+**Interpretations:**
+1. Three one- or two-line items at the top of `CLAUDE.md` → "Next up", nothing started. Optional: (a) bring the rest of "Next up" up to date; (b) add the other open items (page weight, country.is, `B` gaps).
+   - *Answer:* update "Next up" and add the (b) items below the three.
+
+**Confirmed intent:** Interpretation 1 with (a) and (b).
+
+**Executed:**
+- `CLAUDE.md` → "Next up": IP reflection, the front-end pass and the terminal rebuild marked done (with the live URL); new "Next, in order (set 2026-12-08)": the three items, then the country.is decision, page weight, `B` gaps, then proofreading, the opening/closing pass and a test re-run; the stash note updated.
+
+**Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 108 · Incognito detection added to the to-do list
+**Date:** 2026-12-08
+
+**Context:** Question first (not logged): can the page tell when someone is in incognito mode? Answer: often (Chromium storage quota, Safari and Firefox storage probes), not reliably, and vendors keep patching it.
+
+**Instruction:** "Yes do that. It would be powerful to call this out when we can." (Claude had offered to add it to the to-do list alongside the browser item.)
+
+**Interpretations:**
+1. Add incognito detection under item 3 of "Next up", with the user's intent (call it out when the signal is clear, silent otherwise). Nothing started.
+   - Taken as confirmed by the request itself.
+
+**Confirmed intent:** Interpretation 1.
+
+**Executed:**
+- `CLAUDE.md` → "Next up" item 3: incognito sub-item.
+
+**Verdict:** Not stated; the session ended with questions.
+
+---
+
+## 109 · Cambridge Analytica fine set against Meta's revenue
+**Date:** 2026-12-08
+
+**Instruction:** "When you mentioned the fines that Facebook faced for Cambridge Analytica, can you please mention what % it was of their total revenue that year?"
+
+**Interpretations:**
+1. $5B against 2019 revenue of about $70.7B: "In 2019, the FTC fined Facebook $5 billion, about 7% of its revenue that year." Fact-check list; local until pushed.
+   - *Question:* what would it be in 2025? About 2.5% of about $201B (to verify). Claude offered: "In 2019, the FTC fined Facebook $5 billion. Today, Meta makes that back in about nine days."
+   - *Answer:* "Oh yes I like your idea much better."
+
+**Confirmed intent:** The nine-days sentence.
+
+**Executed:**
+- `index.html` (Facebook section): sentence added after the fine.
+- `CLAUDE.md` → "Next up" item 1: the figure added to the fact-checks.
+- Not viewed in a browser. Later committed alone (a479789), pushed and published at the user's request; Pages run 48221913864 succeeded and the live page has the sentence.
+
+**Verdict:** Fulfilled. ("Ok this is good.")
