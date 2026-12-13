@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dream Phone</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1c1a; --muted: #6b6862; --line: #e3e0da;
+    --accent: #6a3fd1; --accent-ink: #ffffff; --ok: #1f7a4d; --bad: #b3261e; --run: #8a5a00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141312; --panel: #1d1c1a; --ink: #eeebe6; --muted: #a29e96; --line: #33312d;
+      --accent: #9b7bff; --accent-ink: #141312; --ok: #5cc493; --bad: #ff8a80; --run: #f0b44c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+          padding: 18px; margin-bottom: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+           color: var(--ink); padding: 10px 16px; cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+                   font-size: 18px; padding: 14px 28px; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  textarea { width: 100%; min-height: 70px; font: inherit; padding: 10px; border-radius: 10px;
+             border: 1px solid var(--line); background: var(--bg); color: var(--ink); resize: vertical; }
+  .label { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 6px 0;
+       border-bottom: 1px solid var(--line); }
+  li:last-child { border-bottom: 0; }
+  .detail { color: var(--muted); font-size: 14px; }
+  .secs { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .done { color: var(--ok); } .failed { color: var(--bad); } .running { color: var(--run); }
+  .outcome { font-weight: 600; }
+  pre { margin: 0; max-height: 260px; overflow: auto; font-size: 12px; background: var(--bg);
+        border-radius: 8px; padding: 10px; }
+  #msg { color: var(--bad); min-height: 1.4em; margin: 8px 0 0; }
+  .note { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dream Phone</h1>
+  <p class="sub">Open Studios control page</p>
+
+  <section class="card">
+    <div class="row">
+      <button class="primary" id="ring">Ring the phone</button>
+      <button id="end">End call</button>
+      <button id="reflash">Re-flash last dream</button>
+    </div>
+    <p class="note" id="readiness"></p>
+    <p id="msg"></p>
+  </section>
+
+  <section class="card">
+    <p class="label">Test with the laptop mic</p>
+    <p class="note">Records at phone quality and runs the real flow: speech check, transcription (audio then deleted), Claude, board.</p>
+    <div class="row"><button id="rec">Start recording</button><span class="note" id="recTime"></span></div>
+  </section>
+
+  <section class="card">
+    <p class="label">Test without the phone</p>
+    <textarea id="typed" placeholder="Type a dream, as if a visitor said it…"></textarea>
+    <div class="row" style="margin-top:10px"><button id="send">Send typed dream to the board</button></div>
+  </section>
+
+  <section class="card" id="sessionCard" hidden>
+    <p class="label">Current session <span id="sid"></span></p>
+    <p class="outcome" id="outcome"></p>
+    <ol id="steps"></ol>
+  </section>
+
+  <section class="card" id="transcriptCard" hidden>
+    <p class="label">Transcript</p>
+    <p id="transcript"></p>
+  </section>
+
+  <section class="card" id="codeCard" hidden>
+    <p class="label">Scene code</p>
+    <pre id="code"></pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const icon = { done: "✓", failed: "✕", running: "…" };
+
+async function post(path, body) {
+  $("msg").textContent = "";
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                  body: JSON.stringify(body || {}) });
+    const j = await r.json();
+    if (!r.ok) $("msg").textContent = j.error || "Something went wrong.";
+  } catch (e) { $("msg").textContent = "Can't reach the service. Is service.py running?"; }
+  refresh();
+}
+
+$("ring").onclick = () => post("/ring");
+$("end").onclick = () => post("/end-call");
+$("reflash").onclick = () => post("/reflash");
+$("send").onclick = () => post("/typed", { text: $("typed").value });
+
+async function refresh() {
+  let st;
+  try { st = await (await fetch("/state")).json(); }
+  catch (e) { $("readiness").textContent = "Service not reachable."; return; }
+  $("ring").disabled = st.busy || !st.phone_ready;
+  $("send").disabled = st.busy;
+  $("rec").disabled = (st.busy && !rec) || !st.transcribe_ready;
+  $("reflash").disabled = st.busy || !st.has_last_dream;
+  $("end").disabled = !st.busy;
+  const parts = [];
+  if (!st.phone_ready) parts.push("Phone not set up yet.");
+  if (!st.transcribe_ready) parts.push("Transcription not installed yet.");
+  $("readiness").textContent = st.busy ? "Session running…" : (parts.join(" ") || "Ready.");
+
+  const s = st.session;
+  $("sessionCard").hidden = !s;
+  if (!s) return;
+  $("sid").textContent = "· " + s.id + " · " + s.elapsed + " s";
+  $("outcome").textContent = s.outcome === "running" ? "" : s.outcome;
+  $("steps").replaceChildren(...s.steps.map(x => {
+    const li = document.createElement("li");
+    const i = document.createElement("span"); i.className = x.status in icon ? x.status : "done";
+    i.textContent = icon[x.status] || "•";
+    const n = document.createElement("span"); n.textContent = x.name;
+    if (x.detail) { const d = document.createElement("div"); d.className = "detail"; d.textContent = x.detail; n.append(d); }
+    const t = document.createElement("span"); t.className = "secs"; t.textContent = x.seconds == null ? "" : x.seconds + " s";
+    li.append(i, n, t); return li;
+  }));
+  $("transcriptCard").hidden = !s.transcript;
+  $("transcript").textContent = s.transcript;
+  $("codeCard").hidden = !s.code;
+  $("code").textContent = s.code;
+}
+// ---- laptop mic: capture PCM, downsample to 8 kHz 16-bit mono WAV (phone quality) ----
+let rec = null;
+$("rec").onclick = async () => {
+  if (rec) return stopRec();
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { $("msg").textContent = "Microphone permission was denied."; return; }
+  const ctx = new AudioContext();
+  const src = ctx.createMediaStreamSource(stream);
+  const node = ctx.createScriptProcessor(4096, 1, 1);
+  const chunks = [];
+  node.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(node); node.connect(ctx.destination);
+  const t0 = Date.now();
+  rec = { stream, ctx, node, chunks, timer: setInterval(() => $("recTime").textContent = Math.round((Date.now() - t0) / 1000) + " s", 250) };
+  $("rec").textContent = "Stop and send (like hanging up)";
+};
+function stopRec() {
+  const { stream, ctx, node, chunks, timer } = rec; rec = null;
+  clearInterval(timer); node.disconnect(); stream.getTracks().forEach(t => t.stop());
+  const inRate = ctx.sampleRate; ctx.close();
+  const total = chunks.reduce((n, c) => n + c.length, 0);
+  const all = new Float32Array(total); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  const ratio = inRate / 8000, outLen = Math.floor(total / ratio), pcm = new Int16Array(outLen);
+  for (let i = 0; i < outLen; i++) {           // average each block: simple low-pass + decimate
+    let a = 0, s = Math.floor(i * ratio), e = Math.min(total, Math.floor((i + 1) * ratio));
+    for (let j = s; j < e; j++) a += all[j];
+    pcm[i] = Math.max(-1, Math.min(1, a / Math.max(1, e - s))) * 32767;
+  }
+  const buf = new ArrayBuffer(44 + pcm.length * 2), v = new DataView(buf);
+  const str = (p, t) => [...t].forEach((ch, k) => v.setUint8(p + k, ch.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + pcm.length * 2, true); str(8, "WAVEfmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  str(36, "data"); v.setUint32(40, pcm.length * 2, true);
+  new Int16Array(buf, 44).set(pcm);
+  $("rec").textContent = "Start recording"; $("recTime").textContent = "";
+  $("msg").textContent = "";
+  fetch("/mic", { method: "POST", headers: { "Content-Type": "audio/wav" }, body: buf })
+    .then(r => r.json()).then(j => { if (j.error) $("msg").textContent = j.error; refresh(); })
+    .catch(() => $("msg").textContent = "Can't reach the service.");
+}
+
+refresh();
+setInterval(refresh, 1000);
+</script>
+</body>
+</html>

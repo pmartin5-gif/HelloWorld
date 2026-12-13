@@ -1,0 +1,12 @@
+{
+  "arduino_cli": "/Applications/Arduino IDE.app/Contents/Resources/app/lib/backend/resources/arduino-cli",
+  "serial_port": "/dev/cu.usbserial-0001",
+  "upload_speeds": [
+    921600,
+    115200
+  ],
+  "claude_cli": "/Users/pmartin5/.local/bin/claude",
+  "claude_model": "claude-sonnet-5-5",
+  "claude_timeout_s": 240,
+  "whisper_cli": "/opt/homebrew/bin/whisper-cli"
+}

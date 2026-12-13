@@ -1,0 +1,81 @@
+// Open Studios USB player for the 32x32 light board.
+// Derived from the original Play_Test.Working_Code sketch (same pins, refresh and
+// frame timing). No Wi-Fi, no OTA. flash.py replaces the two markers below.
+
+#define P_R1 13
+#define P_G1 27
+#define P_B1 26
+#define P_R2 13
+#define P_G2 27
+#define P_B2 26
+
+#define PxMATRIX_DOUBLE_BUFFER true
+
+#include <PxMatrix.h>
+#include <math.h>
+
+#define P_LAT 22
+#define P_A   19
+#define P_B   23
+#define P_C   18
+#define P_D   5
+#define P_OE  16
+
+PxMATRIX display(32, 32, P_LAT, P_OE, P_A, P_B, P_C, P_D);
+
+hw_timer_t *displayTimer = nullptr;
+portMUX_TYPE timerMux = portMUX_INITIALIZER_UNLOCKED;
+
+void IRAM_ATTR display_updater() {
+  portENTER_CRITICAL_ISR(&timerMux);
+  display.display(10);
+  portEXIT_CRITICAL_ISR(&timerMux);
+}
+
+unsigned long lastFrame = 0;
+const unsigned long FRAME_INTERVAL_MS = 33;
+const char *SCENE_ID = "/*{{SCENE_ID}}*/";
+
+// ------------------------- Scene -------------------------
+/*{{RESTSTATE}}*/
+
+// ------------------------- Setup -------------------------
+void setup() {
+  Serial.begin(115200);
+
+  pinMode(P_OE, OUTPUT);
+  digitalWrite(P_OE, LOW);
+
+  display.begin(16);
+  display.setBrightness(255);
+  display.clearDisplay();
+
+  displayTimer = timerBegin(0, 80, true);
+  timerAttachInterrupt(displayTimer, &display_updater, true);
+  timerAlarmWrite(displayTimer, 1000, true);
+  timerAlarmEnable(displayTimer);
+
+  lastFrame = millis();
+  Serial.print("LB_PLAYER_READY scene=");
+  Serial.println(SCENE_ID);
+}
+
+// ------------------------- Main loop -------------------------
+void loop() {
+  unsigned long now = millis();
+  if (now - lastFrame >= FRAME_INTERVAL_MS) {
+    lastFrame = now;
+    restState(now);
+    portENTER_CRITICAL(&timerMux);
+    display.showBuffer();
+    portEXIT_CRITICAL(&timerMux);
+  }
+  // Repeat the scene id every 2 s so a late serial reader can confirm it.
+  static unsigned long lastBeacon = 0;
+  if (now - lastBeacon >= 2000) {
+    lastBeacon = now;
+    Serial.print("LB_SCENE ");
+    Serial.println(SCENE_ID);
+  }
+  delay(1);
+}

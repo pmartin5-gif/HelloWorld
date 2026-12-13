@@ -1,0 +1,7 @@
+# Full ESP32 flash images contain the stored Wi-Fi password: never commit.
+esp32-backup/
+# Visitor transcripts and per-call logs stay local.
+sessions/
+__pycache__/
+.build/
+models/
