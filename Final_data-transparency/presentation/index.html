@@ -229,7 +229,7 @@ body{
   </div>
 </section>
 
-<section class="slide" data-sec="1" data-title="How it fits together" data-diagram="1">
+<section class="slide" data-sec="1" data-title="How it fits together" data-diagram="dg">
   <h1></h1>
   <div class="body diagram">
     <svg viewBox="0 0 1600 760" role="img" aria-label="Diagram: browser, network and area data feed 28 Tier 1 rules, then 12 Tier 2 conclusions, then assembly, then the profile. Behavior feeds the ending.">
@@ -277,19 +277,12 @@ body{
   </div>
 </section>
 
-<section class="slide" data-sec="2" data-title="Working with intent">
+<section class="slide" data-sec="2" data-title="Working with intent" data-diagram="wf">
   <h1></h1>
-  <div class="body">
-    <p>Every instruction goes through the same loop:</p>
-    <div class="rows">
-      <span>Reflect</span><span>Claude tells me what it thinks I want. Nothing changes yet.</span>
-      <span>Iterate</span><span>I correct it until it’s right.</span>
-      <span>Execute</span><span>It does exactly that, and nothing else.</span>
-      <span>Verify</span><span>It asks if that’s what I meant.</span>
-      <span>Log</span><span>The whole exchange goes in the devlog.</span>
-      <span>Learn</span><span>When I keep correcting the same thing, it becomes a general rule.</span>
-    </div>
-    <p class="tight">It’s all written down in CLAUDE.md, which Claude reads at the start of every session.</p>
+  <div class="body diagram">
+    <svg viewBox="0 0 1600 760" role="img" aria-label="Diagram: an instruction goes to Reflect, which loops with Iterate until it is right, then Execute, Verify, Log and Learn. Learn feeds CLAUDE.md, which Claude reads at the start of every session and which feeds the next Reflect.">
+      <g id="wf"></g>
+    </svg>
   </div>
 </section>
 
@@ -446,14 +439,39 @@ const DG = {
     ['B','EN', 'M350 655 L1260 655', 4, true],
   ],
 };
-const diagram = { built:false, timers:[], raf:0, pulses:[] };
-function buildDiagram(){
-  const g=document.getElementById('dg');
-  DG.wires.forEach(([a,b,d,stage,dash])=>{
+// Working with intent (devlog 117): the same drawing, for the instruction loop
+const WF = {
+  nodes:[
+    ['IN',  20,  40, 260, 150, ['Instruction','anything that','changes files'], 0],
+    ['R',  380,  40, 300, 150, ['Reflect','what Claude','thinks I want'], 1],
+    ['IT', 380, 320, 300, 150, ['Iterate','I correct it','until it’s right'], 2],
+    ['EX', 780,  40, 300, 150, ['Execute','exactly that,','nothing else'], 3],
+    ['V', 1180,  40, 300, 150, ['Verify','is that what','I meant?'], 4],
+    ['LG',1180, 320, 300, 150, ['Log','the whole','exchange goes','in the devlog'], 5],
+    ['LN',1180, 580, 300, 150, ['Learn','repeated','corrections →','general rules'], 6],
+    ['CM',  20, 580, 300, 150, ['CLAUDE.md','read at the','start of every','session'], 7],
+  ],
+  wires:[
+    ['IN','R', 'M280 115 L380 115', 1],
+    ['R','IT', 'M480 190 L480 320', 2],
+    ['IT','R', 'M580 320 L580 190', 2],
+    ['R','EX', 'M680 115 L780 115', 3],
+    ['EX','V', 'M1080 115 L1180 115', 4],
+    ['V','LG', 'M1330 190 L1330 320', 5],
+    ['LG','LN','M1330 470 L1330 580', 6],
+    ['LN','CM','M1180 655 L320 655', 7],
+    ['CM','R', 'M300 580 L300 200 C300 172 330 165 380 165', 7, true],
+  ],
+};
+const DIAGRAMS = { dg:DG, wf:WF }, dstate = {};
+const dst = k => dstate[k] || (dstate[k] = { built:false, timers:[], raf:0, pulses:[] });
+function buildDiagram(k){
+  const g=document.getElementById(k), spec=DIAGRAMS[k], diagram=dst(k);
+  spec.wires.forEach(([a,b,d,stage,dash])=>{
     const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); p.setAttribute('class','wire'+(dash?' dash':'')); p.dataset.stage=stage; p.dataset.dash=dash?1:0;
     g.append(p);
   });
-  DG.nodes.forEach(([id,x,y,w,h,lines,stage])=>{
+  spec.nodes.forEach(([id,x,y,w,h,lines,stage])=>{
     const n=document.createElementNS(NS,'g'); n.setAttribute('class','node'); n.dataset.stage=stage;
     const r=document.createElementNS(NS,'rect'); Object.entries({x,y,width:w,height:h,class:'box'}).forEach(([k,v])=>r.setAttribute(k,v)); n.append(r);
     lines.forEach((t,i)=>{ const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',x+22); tx.setAttribute('y',y+42+i*32); tx.setAttribute('font-size', 26); tx.textContent=t; n.append(tx); });
@@ -461,19 +479,21 @@ function buildDiagram(){
   });
   diagram.built=true;
 }
-function resetDiagram(){
+function resetDiagram(k){
+  const diagram=dst(k);
   diagram.timers.forEach(clearTimeout); diagram.timers=[]; cancelAnimationFrame(diagram.raf);
   diagram.pulses.forEach(c=>c.remove()); diagram.pulses=[];
-  document.querySelectorAll('#dg .node').forEach(n=>n.classList.remove('in'));
-  document.querySelectorAll('#dg .wire').forEach(p=>{ const L=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=`${L} ${L}`; p.style.strokeDashoffset=L; });
+  document.querySelectorAll(`#${k} .node`).forEach(n=>n.classList.remove('in'));
+  document.querySelectorAll(`#${k} .wire`).forEach(p=>{ const L=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=`${L} ${L}`; p.style.strokeDashoffset=L; });
 }
-function playDiagram(){
-  if(!diagram.built) buildDiagram();
-  resetDiagram();
-  const STAGE_MS=700, wires=[...document.querySelectorAll('#dg .wire')], nodes=[...document.querySelectorAll('#dg .node')];
+function playDiagram(k){
+  const diagram=dst(k), last=Math.max(...DIAGRAMS[k].nodes.map(n=>n[6]));
+  if(!diagram.built) buildDiagram(k);
+  resetDiagram(k);
+  const STAGE_MS=700, wires=[...document.querySelectorAll(`#${k} .wire`)], nodes=[...document.querySelectorAll(`#${k} .node`)];
   const drawWire=p=>{ const L=p.getTotalLength(); p.style.transition=RM?'none':'stroke-dashoffset .6s ease-out'; p.style.strokeDashoffset=0;
     if(p.dataset.dash==='1') diagram.timers.push(setTimeout(()=>{ p.style.transition='none'; p.style.strokeDasharray=''; p.style.strokeDashoffset=''; }, RM?0:650)); };
-  for(let s=0;s<=4;s++){
+  for(let s=0;s<=last;s++){
     const at = RM ? 0 : s*STAGE_MS;
     diagram.timers.push(setTimeout(()=>{
       wires.filter(p=>+p.dataset.stage===s).forEach(drawWire);
@@ -483,7 +503,7 @@ function playDiagram(){
   if(RM) return;
   // pulses: small dots running along each wire, forever, staggered
   diagram.timers.push(setTimeout(()=>{
-    const g=document.getElementById('dg');
+    const g=document.getElementById(k);
     wires.forEach((p,i)=>{ for(let k=0;k<2;k++){ const c=document.createElementNS(NS,'circle'); c.setAttribute('r',5); c.setAttribute('class','pulse'); g.append(c); diagram.pulses.push(c);
       c._path=p; c._len=p.getTotalLength(); c._dur=1400+c._len*3; c._off=(i*530 + k*c._dur/2); } });
     const t0=performance.now();
@@ -491,7 +511,7 @@ function playDiagram(){
       diagram.pulses.forEach(c=>{ const t=((now-t0+c._off)%c._dur)/c._dur, pt=c._path.getPointAtLength(t*c._len); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); c.setAttribute('opacity', t<.08?t/.08 : t>.92?(1-t)/.08 : 1); });
       diagram.raf=requestAnimationFrame(tick);
     })(t0);
-  }, 5*STAGE_MS));
+  }, (last+1)*STAGE_MS));
 }
 
 /* ───────── Walkthrough: test visitor v01 ─────────
@@ -954,13 +974,13 @@ let cur=-1, typing=null;   // typing: {finish} while a title is typing
 function show(i){
   i=Math.max(0,Math.min(slides.length-1,i));
   if(typing){ typing.cancel(); typing=null; }
-  if(cur>=0){ slides[cur].classList.remove('on'); if(slides[cur].dataset.diagram) resetDiagram(); if(slides[cur].dataset.walk) wkReset(); if(slides[cur].dataset.site) siteStop(); if(slides[cur].dataset.zoom) zoomReset(); }
+  if(cur>=0){ slides[cur].classList.remove('on'); if(slides[cur].dataset.diagram) resetDiagram(slides[cur].dataset.diagram); if(slides[cur].dataset.walk) wkReset(); if(slides[cur].dataset.site) siteStop(); if(slides[cur].dataset.zoom) zoomReset(); }
   cur=i; history.replaceState(null,'','#'+(i+1)); updateFoot(i);
   const s=slides[i], h=s.querySelector('h1'), body=s.querySelector('.body'), text=s.dataset.title;
   s.classList.add('on'); body.classList.remove('show');
   h.textContent=''; h.append(document.createTextNode(''), cursor);
   const tn=h.firstChild;
-  const reveal=()=>{ tn.data=text; cursor.classList.remove('solid'); body.classList.add('show'); if(s.dataset.diagram) playDiagram(); if(s.dataset.walk) playWalk(); if(s.dataset.site) playSite(); };
+  const reveal=()=>{ tn.data=text; cursor.classList.remove('solid'); body.classList.add('show'); if(s.dataset.diagram) playDiagram(s.dataset.diagram); if(s.dataset.walk) playWalk(); if(s.dataset.site) playSite(); };
   if(RM){ reveal(); return; }
   let stopped=false, bodyTimer=0;
   const start=performance.now(); cursor.classList.add('solid');
