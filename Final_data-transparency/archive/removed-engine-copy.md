@@ -115,3 +115,7 @@ Removed in devlog 064 (2026-12-06), after the user's round 1 hand edits (`tests/
 ## Live testing fixes (devlog 103)
 
 - **Audio randomized (T1-21):** "Its audio fingerprint also changed between two reads." (the audio comparison is disabled)
+
+## Campus networks (devlog 114)
+
+- **Living on campus (T2-H):** "Being on campus at this hour suggests you live there, which usually means you’re a student." (fired 12:00–4:59 AM; now "Being on campus at this hour suggests you’re more likely a student.", weekdays 10 PM–8 AM and weekends)

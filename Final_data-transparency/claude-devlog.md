@@ -2269,3 +2269,167 @@ A record of each instruction exchange. Newest entries at the bottom.
 - Not viewed in a browser. Later committed alone (a479789), pushed and published at the user's request; Pages run 48221913864 succeeded and the live page has the sentence.
 
 **Verdict:** Fulfilled. ("Ok this is good.")
+
+---
+
+## 110 · Final presentation deck
+**Date:** 2026-12-12
+
+**Context:** Question first (not logged): a review of the whole folder.
+
+**Instruction:** Make the final presentation as slides in a website format, in the site's style. Open on a QR code to the live link. Keep the site itself brief; spend most of it on how it works (with a diagram or Mermaid chart of collection and the inference engine) and on the workflow with Claude.
+
+**Interpretations:**
+1. A standalone local page, `presentation/index.html`: site style, one click or arrow key per slide, QR code first and last (drawn locally), a short site section, about five slides on how it works, five to six on the workflow; devlog after. Questions: Mermaid (it loads from an outside server) or a hand-drawn diagram; typing on every slide or only the title; local or published.
+   - *Answers:* asked the downside of Mermaid (it fails offline, sends a request to a CDN, and is hard to style), then "doesn't have to be in mermaid"; wants movement without many clicks; local only.
+2. Offered movement options: (a) step-by-step builds, (b) an animated diagram, (c) a live cascade of the presenter's browser, (d) a replayed devlog exchange.
+   - *Answer:* no (a), (c) or (d); keep (b)'s style but with no clicks.
+3. The diagram animates on its own when its slide opens; other slides appear all at once. Offered typing on the other slides too.
+   - *Answer:* "The body text on the slides should appear all at once but let's see your idea of the titles getting typed out like on the site."
+
+**Confirmed intent:** Interpretation 3, with every slide title typed.
+
+**Executed:**
+- `presentation/index.html` (new): 20 slides; fonts from `fonts/`; titles typed at the site's lead speed, then the body appears; QR code drawn by a small encoder in the page (installing a QR library was blocked); animated SVG diagram (boxes and arrows draw in, then dots run along the arrows); slide number kept in the address.
+- Checked in the browser: the QR code decodes to the live URL; no slide overflows at 1280×720; click and arrow keys work.
+
+**Verdict:** Not stated; the user went straight to the adjustments in 111.
+
+---
+
+## 111 · Presentation adjustments: QR, titles, voice, walkthrough
+**Date:** 2026-12-12
+
+**Instruction:** Keep the QR code at the end and remove it from the beginning; type titles faster; use a different case for titles; rewrite the slides in the user's voice, from the chat logs and especially the narrative edits to the engine; keep the diagram and add a slide that animates the process with one of the profiles.
+
+**Interpretations:**
+1. Remove the opening QR; titles at 30 characters a second; ALL CAPS or lowercase (ALL CAPS recommended); voice in two steps (Claude reads and lists the patterns, the user confirms, then the rewrite); a new slide after the diagram where a test visitor's readings flow through the engine into a typed profile. Questions: v01 or v03; play once or loop.
+   - *Answer:* v01; play once and hold. (Case and speed not answered; Claude went with ALL CAPS and 30 and said so.)
+2. Voice patterns presented, from devlogs 064, 066 and 069, `inference-map.md` Parts 3c–3e, and the user's own copy: plain "you" sentences, often split in two; fact and meaning joined by "which means"; blunt conclusions; a dry aside ("Nice rig."); cuts explanations and extra statistics; short escalating lines; "I" and "we" about the work; no "X: Y" titles or clever headings. Two sample rewrites.
+   - *Answer:* "Yes, rewrite."
+
+**Confirmed intent:** Interpretations 1 and 2.
+
+**Executed:**
+- `presentation/index.html`: opening QR removed; titles typed at 30 characters a second, shown in capitals; new slide "Watch it work" (v01's readings fill the source boxes, wires carry them through Tier 1, Tier 2 and assembly, the profile types out at the site's speed, then it holds; a click finishes it early).
+- Every slide's text and title rewritten; engine quotes left as they are. "Census data never stands alone" dropped (the location paragraph has shown area income since devlog 064). Flagged: "No source, no sentence" is stronger than the engine, which has a few lines the user approved without a checked source.
+- v01's profile is from `tests/results.md` (as of 069); the engine wasn't rerun.
+
+**Verdict:** Given with 112.
+
+---
+
+## 112 · Site demo slide: the whole page, sped up
+**Date:** 2026-12-12
+
+**Instruction:** "We do need a demo of the site… maybe it is an animation of someone making their way through the site that's zoomed out really far so I can talk about what it is and the sections at a glance without any scrolling." After the slide "The site".
+
+**Interpretations:**
+1. A miniature of the whole page rebuilt in the deck, with v01's data, a frame for the visible screen moving down it, section labels beside it; about 30–40 seconds, plays once. Embedding the live site was advised against (the presenter's IP on screen, click to continue, Wi-Fi, minutes long).
+   - *Correction:* no clicking to keep it going; start to finish in about 15 seconds.
+2. Started building as six miniature pages side by side, one per section.
+   - *Correction (mid-build):* "Have it be a real version of the site, so no labels."
+3. Asked which: (A) the live site in a frame, sped up, one screen at a time; or (B) the whole page as one thin strip.
+   - *Answer:* "B: whole page strip."
+
+**Confirmed intent:** Interpretation 3, option B.
+
+**Executed:**
+- `presentation/index.html`: new slide 4, "The whole thing, sped up": the page at the site's own size (24px, 80 characters wide), shrunk to the slide's height (about 70 px wide at 1280×720), filling top to bottom in 15 seconds with no clicks, then holding; a click fills it at once. The site's real copy and v01's profile; the cascade (about 150 lines from v01's readings) and the ending's numbers are made up but typical. Deck now 21 slides.
+- Checked in the browser: 15.1 seconds, no errors, no slide overflows at 1280×720.
+
+**Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 113 · Presentation wayfinding: section progress and slide numbers
+**Date:** 2026-12-14
+
+**Instruction:** "Can you please add some wayfinding? I'd like slide numbers and also some indication of the sections on each slide."
+
+**Interpretations:**
+1. A footer on every slide: the number bottom right (`07 / 21`); bottom left either (a) all three sections with the current one marked, or (b) only the current section. Title, premise and closing QR slides sit outside the sections.
+   - *Answer:* (a), plus a progress indicator.
+2. Progress through the whole deck: a text bar (`[#######......]`) or a thin line along the bottom edge. The user asked to see the line; both were drawn as mockups.
+   - *Correction:* progress through each section, not the whole deck.
+3. Per section, as a line under the current section's name or a text bar after it (mockups of both).
+   - *Answer:* the line, "but be sure that once a section is complete the completed line is retained."
+
+**Confirmed intent:** Interpretation 3 with the line; finished sections keep a full line.
+
+**Executed:**
+- `presentation/index.html`: slides tagged by section (The site 3–5, How it works 6–13, Building it with Claude 14–20); footer with the three names, ">" on the current one, a line under each name that grows one step per slide and stays full once the section is done (empty before the first section, all full on the closing QR); slide number bottom right.
+- Fixed while checking: lines start under the names, not the marker; footer text enlarged; the sped-up site strip stops above the footer; the walkthrough's profile box no longer runs off the right edge on 4:3 screens.
+- Checked in the browser at 1280×720 and 1024×768: nothing overlaps the footer or runs off screen; no errors.
+
+**Verdict:** Fulfilled. ("This looks good thank you.")
+
+---
+
+## 114 · Campus networks: art schools, student timing, possessives
+**Date:** 2026-12-14
+
+**Context:** Question first (not logged): whether engine changes can be made from this session.
+
+**Instruction:** On the School of Visual Arts network the page says the visitor is likely an employee; change it to "you are either a student or an employee." (First sent as "likely a student", corrected to "likely an employee".)
+
+**Interpretations:**
+1. Cause: SVA's network name matches no school pattern, so it's treated as an employer (T1-32 "registered to", T2-G "probably your employer"). Options: (a) SVA only, new T2-G sentence; (b) treat art and design schools as universities, which brings the campus wording. Asked about T2-G's employer sentences under (a).
+   - *Answer:* (b), plus time of day: 10 PM–8 AM "based on the time, you're more likely a student than an employee"; otherwise "you are either a student or an employee."
+2. New time sentence after the campus sentence, replacing T2-H and T2-J's campus wording. Asked: every university network or art schools only; fix "Arts's"?
+   - *Answer:* every school network; fix the possessive; keep T2-H and T2-J's wording instead, with T2-H weekdays 10 PM–8 AM and all weekend, reworded "Being on campus at this hour suggests you're more likely a student."
+3. Every university network (school districts unchanged, by the minors rule); T2-J for universities widened to weekdays 8 AM–10 PM on any device so exactly one fires; government and military T2-J timing unchanged; possessive fixed everywhere.
+   - *Confirmed* ("build it").
+
+**Confirmed intent:** Interpretation 3.
+
+**Executed:**
+- `index.html` engine: "School of Visual Arts", "School of Design", "Art Institute", "Institute of Art" in the university pattern; T2-H retimed and reworded; university T2-J retimed; `engPoss()` for T1-32 (mobile, university, school, library) and T2-O.
+- `inference-map.md` Part 3g; `archive/removed-engine-copy.md` (old T2-H wording).
+- Spot-checked in the browser with seven made-up visits (SVA at four times and on a phone, Columbia, RISD, a school district). Test suite not rerun; `tests/results.md` is as of 069. Not committed or pushed.
+
+**Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 115 · Slide 4 annotated: brackets and notes beside the site strip
+**Date:** 2026-12-14
+
+**Instruction:** On slide 4 (the site), annotate the strip: "some kind of chart that highlights or brackets each section with a brief explanation of what it is and how it works."
+
+**Interpretations:**
+1. Seven brackets beside the strip, each spanning its section's real height, with notes in an evenly spaced column joined by thin leader lines; draft notes in the user's voice. Questions: draw them as the strip fills or all at the end; keep or remove slide 3, which lists the sections too.
+   - *Answers:* combine Google and Facebook into one section; draw the brackets as the site fills, for movement; only this slide for now.
+
+**Confirmed intent:** Interpretation 1 with six brackets (Google and Facebook together), drawn as each section starts filling; slide 3 untouched.
+
+**Executed:**
+- `presentation/index.html` (slide 4): brackets and leader lines in SVG beside the strip, notes placed as close to their sections as possible without overlapping; each bracket, then its line, then its note appears as its section starts filling; a click shows everything; relaid on resize.
+- Notes: Intro, The cascade, The profile, Google and Facebook, The danger, The ending, as drafted.
+- Checked in the browser at 1280×720 and 1024×768: no overlaps with the footer or the screen edge; no errors.
+
+**Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 116 · Deck restructured to the user's outline; satellite zoom; rule-combination count
+**Date:** 2026-12-14
+
+**Instruction:** "A big structural rework of the entire presentation", from the user's outline ("75% of the way there"; open to adding or cutting slides with a rationale). Then a round of tweaks.
+
+**Interpretations:**
+1. 17 slides following the outline; slide 2 as three lines matching the footer sections; slide 3 "Because I'm scared." then, on the next click, a satellite zoom in the deck's style to a federal building (not the White House or Congress); slide 6 folds in the Tier 1 / Tier 2 example and an honest count of rule combinations; v29 for "Meet"; 12 old slides cut. Questions: which building, map style, how to count, order (I suggested collects-before-engine), footer sections.
+   - *Answers:* HHS, or anything like it; stylized but recognizable as D.C. and then one building; the most honest count, ZIP codes not counted one by one; keep the user's order; footer Intro / How It Works / Process, with What's next the last slide of Process. "Otherwise all good."
+2. After the build I flagged that slide 9's diagram said 37 rules / 15 conclusions (the engine has 28 / 12). *User:* "Please update slide 9 to be accurate." I proposed the numbers and, optionally, an Area data → Tier 1 line.
+3. Tweaks (the user's list): slide 2 process copy; slide 3 title "Why" and a less stylized, more D.C. streetscape; slide 4 comma; slide 5 notes for Intro, Data Cascade, The Profile; slide 6 "generated with AI", "3,437,274 different combinations", an "Example" subheading; slide 11 a no-AI ground rule, the "limb" wording, "Let 'er rip" removed; slide 16 Depth, Behavior and series wording. My draft for the ground rule ("No AI on the site. For data privacy, nothing about a visitor goes through an AI model.") — *confirmed*. Spelling — *American, consistent throughout*. Slide 9 — *"ensure accuracy"* (numbers plus the Area line).
+
+**Confirmed intent:** Interpretations 1–3 as answered.
+
+**Executed:**
+- `presentation/index.html`: 17 slides; footer Intro / How It Works / Process; slide 5 is the annotated site strip; v29 profile text from `tests/results.md`.
+- Satellite zoom (slide 3): hand-drawn line art, nothing fetched: an orthographic globe centered on the target, rough coastlines, the Chesapeake, the Potomac and the D.C. boundary, then downtown (the Mall, its museums, the Capitol, the memorials, the Tidal Basin, the Federal Triangle, the main avenues, blocks), framing the Humphrey Building (200 Independence Ave SW); altitude readout; the name and address type out on landing. A click skips to the end.
+- Combination count: 3,437,274 distinct sets of fired rules and conclusions, from about 6.5 million engine runs over every case the engine tells apart (ZIP codes grouped by income and Spanish-speaker class); two sampling checks (60,000 and 120,000 runs) confirmed the counting shortcut. Script left in the session scratchpad, not in the repo.
+- Slide 9: 28 rules, 12 conclusions, a new Area data → Tier 1 line, matching hidden description. American spelling throughout the deck ("Behavior", "traveled", comments).
+- Checked in the browser at 1280×720 and 1024×768: no overlaps with the footer, no errors. The live site's "travelled" left as is (mentioned to the user).
+
+**Verdict:** Fulfilled. ("Yes")

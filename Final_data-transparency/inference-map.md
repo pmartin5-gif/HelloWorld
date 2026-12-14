@@ -597,6 +597,19 @@ From the user's tests on the live site (Chrome on a MacBook): the fingerprint pa
 
 Not re-tested: the user judged the rules robust and asked for no test run, so `tests/results.md` is as of devlog 069. Expected differences: v06 loses the audio sentence; v14, v22 and v30 (3 paragraphs) gain the catch-all if their canvas is stable.
 
+## Part 3g: Campus networks (devlog 114)
+
+From the user, after seeing the School of Visual Arts network called an employer (it fell through to T2-G).
+
+| Item | Now |
+|---|---|
+| Art and design schools | Count as universities: "School of Visual Arts", "School of Design", "Art Institute" and "Institute of Art" added to the university pattern ("College" already matched). |
+| T2-H | Every university network, weekdays 10:00 PM–7:59 AM and all day Saturday and Sunday, any device: "Being on campus at this hour suggests you're more likely a student." Was 12:00–4:59 AM only, "…suggests you live there, which usually means you're a student." |
+| T2-J (university) | Wording unchanged ("Together, these suggest you work or study in higher education."). Now weekdays 8:00 AM–9:59 PM on any device, so exactly one of T2-H and T2-J fires on campus. Government and military keep the old timing (computer, weekdays 9–5). |
+| Possessives | Names ending in "s" take only an apostrophe: "School of Visual Arts' network" (`engPoss`; T1-32 mobile, university, school and library, and T2-O). |
+
+Spot-checked in the browser with made-up visits (SVA weekday afternoon, weekday night, Saturday, weekday evening on a phone; Columbia at 7 AM; RISD; a school district). Test suite not rerun; `tests/results.md` is as of devlog 069.
+
 ## Part 4: Assembly notes
 
 1. **Selection:** compute all Tier 1 rules → compute Tier 2 → when a Tier 2 conclusion fires, its Tier 1 inputs move inside its paragraph as supporting facts instead of appearing separately.
