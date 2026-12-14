@@ -2433,3 +2433,22 @@ A record of each instruction exchange. Newest entries at the bottom.
 - Checked in the browser at 1280×720 and 1024×768: no overlaps with the footer, no errors. The live site's "travelled" left as is (mentioned to the user).
 
 **Verdict:** Fulfilled. ("Yes")
+
+---
+
+## 117 · Slide 13 as a process diagram
+**Date:** 2026-12-14
+
+**Context:** before this, the user asked to commit and push the work so far and make sure the live link reflects the current site (not a codebase change; done on `main` without the unrelated LightBoard commit, published and checked byte for byte; branch `open-studios-build` pushed too).
+
+**Instruction:** "Can you turn slide 13 into a process diagram to make it more visually interesting?"
+
+**Interpretations:**
+1. An animated diagram in slide 9's style: Instruction → Reflect ⇄ Iterate → Execute → Verify → Log → Learn → CLAUDE.md → back to Reflect; box text from the old rows. Optional: a "Question → just answered" branch.
+   - *Answer:* instructions only; model it on "How it fits together", whose style is nice.
+
+**Confirmed intent:** Interpretation 1, instructions only, in slide 9's style.
+
+**Executed:** `presentation/index.html`: slide 13 is an SVG diagram drawn in stages with running dots, like slide 9; the diagram code is shared by both slides (slide 9 unchanged in behavior). Checked in the browser at 1280×720, no errors.
+
+**Verdict:** Fulfilled. ("Yes this looks great.")
