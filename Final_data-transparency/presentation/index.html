@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Transparency · Final presentation</title>
+<!--
+  Final presentation deck, in the style of the site (../index.html).
+  Local only: serve the project folder (python3 -m http.server 3456) and open /presentation/.
+  Click, Space or → for the next slide; ← to go back. Each title types out; the body appears whole.
+  No outside service is contacted: fonts come from ../fonts/, and the QR code is drawn by the script below.
+-->
+<style>
+@font-face{
+  font-family:'Courier Prime';
+  font-weight:400;
+  src:url('../fonts/CourierPrime-Regular.ttf') format('truetype');
+  font-display:block;
+}
+:root{
+  --font:'Courier Prime';
+  --weight:.012em;            /* the site's thin outline */
+}
+html,body{margin:0;height:100%;background:#000;color:#fff;overflow:hidden}
+body{
+  font-family:var(--font),'Courier New',Courier,monospace;
+  font-weight:400;
+  -webkit-text-stroke:var(--weight) currentColor;
+  font-size:min(1.9vw, 3.4vh);
+  line-height:1.25;
+  cursor:default;
+  user-select:none;
+}
+::selection{background:#fff;color:#000}
+
+.slide{position:absolute;inset:0;padding:4vh 4vw;box-sizing:border-box;display:none}
+.slide.on{display:block}
+.slide h1{font:inherit;margin:0 0 1.25em;white-space:pre-wrap;text-transform:uppercase}
+.body{max-width:80ch;visibility:hidden}
+.body.show{visibility:visible}
+.body p{margin:0 0 1.25em}
+.body p.tight{margin-bottom:0}
+.gap{height:1.25em}
+
+/* two-column rows: a short label, then its text */
+.rows{display:grid;grid-template-columns:max-content 1fr;column-gap:3ch;row-gap:.5em;margin:0 0 1.25em}
+.rows > :nth-child(odd){white-space:nowrap}
+
+/* quoted profile text, set in like a terminal reply */
+.quote{border-left:1px solid #fff;padding-left:2ch;margin:0 0 1.25em}
+.quote p{margin:0 0 .75em}
+
+.cursor{display:inline-block;width:1ch;height:1em;margin-left:1px;background:#fff;vertical-align:-.15em;animation:blink 1.06s steps(1) infinite}
+.cursor.solid{animation:none}
+@keyframes blink{50%{opacity:0}}
+
+/* QR slide */
+.qr-wrap{display:flex;gap:4ch;align-items:flex-end}
+.qr{width:min(42vh, 34vw);height:auto;display:block;background:#fff}
+
+/* diagram */
+.diagram{width:100%;max-width:none}
+.diagram svg{width:100%;height:auto;max-height:70vh;display:block;overflow:visible}
+.diagram text{fill:#fff;font-family:var(--font),'Courier New',monospace;stroke:#fff;stroke-width:.25px}
+.diagram .box{fill:none;stroke:#fff;stroke-width:1.5}
+.diagram .wire{fill:none;stroke:#fff;stroke-width:1.5}
+.diagram .wire.dash{stroke-dasharray:6 7}
+.diagram .pulse{fill:#fff}
+.diagram .node{opacity:0;transition:opacity .5s}
+.diagram .node.in{opacity:1}
+
+/* the whole site as one strip: the page at the site's own size (24px, 80ch), scaled down to fit the slide */
+.body.site-body{max-width:none}
+.site-strip{position:relative;overflow:hidden;flex:none}
+.site-row{display:flex;align-items:flex-start}
+.site-annot{position:relative;flex:1;align-self:stretch}
+#siteWires{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#siteWires path{fill:none;stroke:#fff;stroke-width:1.5}
+.site-note{position:absolute;left:64px;max-width:60ch;font-size:.72em;visibility:hidden}
+.site-note.in{visibility:visible}
+.site-note p{margin:0}
+.site-page{position:absolute;top:0;left:0;width:80ch;font-size:24px;line-height:1.25;transform-origin:0 0}
+.site-page p{margin:0 0 1.25em;white-space:pre-wrap;overflow-wrap:anywhere}
+.site-page p.tight{margin-bottom:0}
+.site-page .casc p{margin:0;white-space:pre;overflow:hidden}
+.site-page .casc{margin-bottom:1.25em}
+.site-page .sec{margin-bottom:2.5em}
+
+/* wayfinding footer: sections with progress lines, slide number */
+#foot{position:absolute;left:4vw;right:4vw;bottom:3vh;display:flex;justify-content:space-between;align-items:flex-end;font-size:.7em;text-transform:uppercase;white-space:pre;pointer-events:none}
+#foot .sec{display:inline-block;margin-right:3ch}
+#foot .nm{position:relative;display:inline-block}
+#foot .bar{position:absolute;left:0;bottom:-.45em;height:2px;width:0;background:#fff;transition:width .45s ease-out}
+@media (prefers-reduced-motion:reduce){ #foot .bar{transition:none} }
+
+/* walkthrough */
+.body.walk{max-width:none}
+.walk-grid{display:grid;grid-template-columns:minmax(0,62fr) minmax(0,38fr);align-items:start}
+.walk-profile{border:1px solid #fff;padding:1em 1.2em;font-size:.72em;min-height:22em;margin-top:calc(1.2% + 2px)}
+.walk-profile p{margin:0 0 1em;white-space:pre-wrap}
+.walk-label{opacity:1}
+#wk text{white-space:pre}
+#wk .wline{opacity:0}
+#wk .wline.in{opacity:1}
+#wk .node{opacity:0;transition:opacity .5s}
+#wk .node.in{opacity:1}
+
+/* satellite zoom (devlog 116): white line art on black, from orbit down to one building */
+.body.zoom-body{max-width:none}
+.zoom-view{position:relative;width:100%;visibility:hidden;border:1px solid #fff;box-sizing:border-box;overflow:hidden}
+.zoom-view.on{visibility:visible}
+#zoomSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#zoomSvg *{vector-effect:non-scaling-stroke}
+#zoomSvg .ln{fill:none;stroke:#fff;stroke-width:1.2}
+#zoomSvg .faint{stroke-opacity:.45}
+#zoomSvg .bold{stroke-width:2.4}
+#zoomSvg text{fill:#fff;stroke:none;font-family:var(--font),'Courier New',monospace;letter-spacing:.08em}
+.zhud{position:absolute;inset:0;pointer-events:none}
+.zret{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%)}
+.zret i{position:absolute;width:16px;height:16px;border:0 solid #fff}
+.zret i:nth-child(1){left:0;top:0;border-left-width:2px;border-top-width:2px}
+.zret i:nth-child(2){right:0;top:0;border-right-width:2px;border-top-width:2px}
+.zret i:nth-child(3){left:0;bottom:0;border-left-width:2px;border-bottom-width:2px}
+.zret i:nth-child(4){right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}
+.zread{position:absolute;left:1.2ch;bottom:.8em;font-size:.62em;white-space:pre;line-height:1.35}
+.ztag{position:absolute;left:calc(50% + 120px);top:50%;transform:translateY(-50%);font-size:.62em;white-space:pre;line-height:1.35}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){ .cursor{animation:none} .diagram .node{transition:none} }
+</style>
+</head>
+<body>
+
+<!-- ───────── Opening ───────── -->
+<section class="slide" data-title="Data Transparency Project">
+  <h1></h1>
+  <div class="body">
+    <p class="tight">Peter Martin</p>
+  </div>
+</section>
+
+<!-- ───────── Intro ───────── -->
+<section class="slide" data-sec="0" data-title="The project">
+  <h1></h1>
+  <div class="body">
+    <p>A website that reads everything your browser gives away, and tells you what it means.</p>
+    <div class="rows">
+      <span>The site</span><span>Reflects your data back to you as it’s collected.</span>
+      <span>The engine</span><span>A set of rules that turns that data into statements about you.</span>
+      <span>The process</span><span>A workflow with Claude to verify my intent, document as we go, and pull rules for how I like to work.</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="0" data-title="Why" data-zoom="1">
+  <h1></h1>
+  <div class="body zoom-body">
+    <p>Because I’m scared.</p>
+    <div class="zoom-view" id="zoomView" aria-hidden="true">
+      <svg id="zoomSvg"></svg>
+      <div class="zhud">
+        <div class="zret" id="zRet"><i></i><i></i><i></i><i></i></div>
+        <div class="zread" id="zRead"></div>
+        <div class="ztag" id="zTag"></div>
+      </div>
+    </div>
+    <p class="vh">A satellite view zooming from orbit down to the Department of Health and Human Services headquarters in Washington, D.C.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="0" data-title="What it is">
+  <h1></h1>
+  <div class="body">
+    <p>A simple website that reflects back to you the data every website you visit collects from you.</p>
+    <p>We all know data privacy is important. But it doesn’t feel real. It feels like it’s happening to somebody else.</p>
+    <p class="tight">I wanted to make it real by showing people it’s happening to them.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="0" data-title="What it is, cont’d" data-site="1">
+  <h1></h1>
+  <div class="body site-body">
+    <div class="site-row">
+      <div class="site-strip" aria-hidden="true"><div class="site-page" id="sitePage"></div></div>
+      <div class="site-annot" id="siteAnnot"><svg id="siteWires"></svg></div>
+    </div>
+    <p class="vh">The whole site as one long page, filling from top to bottom in about fifteen seconds.</p>
+  </div>
+</section>
+
+<!-- ───────── How it works ───────── -->
+<section class="slide" data-sec="1" data-title="The inference engine">
+  <h1></h1>
+  <div class="body">
+    <p>Not to be confused with AI inference. Nothing on the page is generated with AI.</p>
+    <p>It’s a set of rules. A rule fires when a certain piece of data shows up. A conclusion fires when a few of them line up.</p>
+    <div class="rows">
+      <span>28</span><span>rules</span>
+      <span>12</span><span>conclusions</span>
+      <span>3,437,274</span><span>different combinations</span>
+    </div>
+    <p class="tight">Example</p>
+    <p class="tight">Low-cost phone + data saver on → “Taken together, your phone and its settings suggest you’re struggling financially.”</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="1" data-title="Meet v29">
+  <h1></h1>
+  <div class="body">
+    <p>A test visitor. Windows 11 set to Portuguese (Brazil), a company network in Seattle, Wednesday at 2 PM. Here’s part of what they’d read:</p>
+    <div class="quote">
+      <p>Your IP address is registered to Puget Seafood Processing. You’re most likely at work, and Puget Seafood Processing is probably your employer.</p>
+      <p>Your browser is set to Portuguese first, then English. Your keyboard is set to a Portuguese layout. You most likely speak Portuguese at home.</p>
+      <p class="tight">Puget Seafood Processing’s network, your city and a browser set to Portuguese together narrow you to very few people. Matching this against a staff directory could be enough to name you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="1" data-title="What it collects">
+  <h1></h1>
+  <div class="body">
+    <div class="rows">
+      <span>Browser + device</span><span>Screen, graphics card, memory, fonts, language, time zone, keyboard, battery.</span>
+      <span>Network</span><span>Your IP address, which gives up your city, ZIP code and internet provider.</span>
+      <span>Census</span><span>Income, rent, home ownership, language and industry for your ZIP code.</span>
+      <span>Behavior</span><span>Scrolling, pausing, switching tabs, copying text.</span>
+      <span>Google Analytics</span><span>What it would have sent. We record it. We don’t send it.</span>
+    </div>
+    <p class="tight">None of it is kept. Close the tab and it’s gone.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="1" data-title="How it fits together" data-diagram="1">
+  <h1></h1>
+  <div class="body diagram">
+    <svg viewBox="0 0 1600 760" role="img" aria-label="Diagram: browser, network and area data feed 28 Tier 1 rules, then 12 Tier 2 conclusions, then assembly, then the profile. Behavior feeds the ending.">
+      <g id="dg"></g>
+    </svg>
+  </div>
+</section>
+
+<section class="slide" data-sec="1" data-title="Watch it work" data-walk="1">
+  <h1></h1>
+  <div class="body walk">
+    <div class="walk-grid">
+      <div class="diagram">
+        <svg viewBox="0 0 1100 560" role="img" aria-label="Test visitor v01 moving through the engine: readings from the browser, network and Census data fire Tier 1 rules and the Tier 2 income conclusion, then assembly orders them into the profile.">
+          <g id="wk"></g>
+        </svg>
+      </div>
+      <div class="walk-profile" aria-live="off"><p class="walk-label">Test visitor v01</p><div id="wkp"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── Process ───────── -->
+<section class="slide" data-sec="2" data-title="How I built it">
+  <h1></h1>
+  <div class="body">
+    <div class="rows">
+      <span>Collect</span><span>Started with what a browser gives away without asking.</span>
+      <span>Research</span><span>Used Claude for deep research: what can you infer from each piece of data, and from combinations of them?</span>
+      <span>Ground rules</span><span>Keep third parties out. No Google Analytics, no Facebook, Census data served with the site, and the least evil IP lookup I could find.</span>
+      <span></span><span>No AI on the site. For data privacy, nothing about a visitor goes through an AI model.</span>
+      <span></span><span>A scale for how far out on a limb we could go for inferences that could be tweaked.</span>
+      <span></span><span>Nothing about minors. Not going there.</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="2" data-title="Testing">
+  <h1></h1>
+  <div class="body">
+    <p>30 made-up visitors, each built to set off certain rules.</p>
+    <p>A script ran them through the engine and dropped the results into a doc. I used that to fix the general rules.</p>
+    <p>Last pass: I rewrote the profiles by hand until the language was where I wanted it. Then I handed my rewrites back to Claude, and it built a set of language rules from them.</p>
+    <p class="tight">That’s where “Nice rig.” came from.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="2" data-title="Working with intent">
+  <h1></h1>
+  <div class="body">
+    <p>Every instruction goes through the same loop:</p>
+    <div class="rows">
+      <span>Reflect</span><span>Claude tells me what it thinks I want. Nothing changes yet.</span>
+      <span>Iterate</span><span>I correct it until it’s right.</span>
+      <span>Execute</span><span>It does exactly that, and nothing else.</span>
+      <span>Verify</span><span>It asks if that’s what I meant.</span>
+      <span>Log</span><span>The whole exchange goes in the devlog.</span>
+      <span>Learn</span><span>When I keep correcting the same thing, it becomes a general rule.</span>
+    </div>
+    <p class="tight">It’s all written down in CLAUDE.md, which Claude reads at the start of every session.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="2" data-title="Devlog, entry 003">
+  <h1></h1>
+  <div class="body">
+    <div class="rows">
+      <span>Me</span><span>“I want to add the ability to collect and reflect data for everything in categories 2 and 3.”</span>
+      <span>Claude</span><span>Add the collectors, show the raw values on the page, and test it in a headless browser.</span>
+      <span>Me</span><span>Don’t show anything. Just collect it.</span>
+      <span>Claude</span><span>Collect only, nothing visible changes, then test.</span>
+      <span>Me</span><span>Skip the testing. QA comes later.</span>
+      <span>Done</span><span>Two recorders added. The page looks exactly the same.</span>
+      <span>Me</span><span>“Let’s mark this as yes.”</span>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-sec="2" data-title="It learns">
+  <h1></h1>
+  <div class="body">
+    <p>When I keep correcting the same thing, it becomes a rule.</p>
+    <div class="rows">
+      <span>003</span><span>Do the smallest version of what I asked. Offer extras separately.</span>
+      <span>005</span><span>Keep notes short.</span>
+      <span>012</span><span>If we put something off, write it down.</span>
+      <span>013</span><span>Don’t run tests unless I ask.</span>
+      <span>045</span><span>Don’t soften anything. State the fact and stop.</span>
+    </div>
+    <p class="tight">This deck went through the same loop before a single slide got built.</p>
+  </div>
+</section>
+
+<section class="slide" data-sec="2" data-title="What’s next">
+  <h1></h1>
+  <div class="body">
+    <div class="rows">
+      <span>Feedback</span><span>I need it. A lot more of it.</span>
+      <span>Depth</span><span>Unremarkable setups get unremarkable results. In real world testing, I’m not seeing a lot of the more exciting inferences fire. I know there’s a lot more to be said but it’s going to take more research and more work.</span>
+      <span>Behavior</span><span>I know too there’s a lot more to be said about the behavioral data the page pulls.</span>
+      <span>So what?</span><span>What do we do about this? The only answer I have is some kind of class revolution.</span>
+      <span>A series</span><span>Bruno suggested this could be a series. Next: a personal data footprint tracker. It collects from you like any other site, but only shows you, and tells you what it means. Sign in to the same site once a day and it can work out where you live, work, get coffee and what you do for fun.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────── QR ───────── -->
+<section class="slide" data-sec="end" data-title="Try it yourself.">
+  <h1></h1>
+  <div class="body">
+    <div class="qr-wrap">
+      <svg class="qr" id="qr2" role="img" aria-label="QR code linking to the live site"></svg>
+      <div>
+        <p>It runs on your phone.<br>And it reads your phone.</p>
+        <p class="tight">pmartin5-gif.github.io/<br>HelloWorld/data-transparency/</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="foot" aria-label="Where you are">
+  <span><span class="sec"><span class="mk">  </span><span class="nm">Intro<span class="bar"></span></span></span><span class="sec"><span class="mk">  </span><span class="nm">How It Works<span class="bar"></span></span></span><span class="sec"><span class="mk">  </span><span class="nm">Process<span class="bar"></span></span></span></span>
+  <span id="num"></span>
+</footer>
+
+<script>
+const URL_LIVE = 'https://pmartin5-gif.github.io/HelloWorld/data-transparency/';
+const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TITLE_CPS = 30;        // twice the site's lead speed (SPEED.lead, 15)
+const BODY_DELAY = 250;      // after the title finishes, before the body appears (the site's afterClick)
+
+/* ───────── QR code (byte mode, error correction M, versions 1–6) ─────────
+   A compact encoder after the public QR specification (ISO/IEC 18004), drawn locally so no QR service sees the link. */
+function qrMatrix(text){
+  const ECC = [0,10,16,26,18,24,16], BLOCKS = [0,1,1,1,2,2,4];
+  const bytes = [...new TextEncoder().encode(text)];
+  const rawModules = v=>{ let r=(16*v+128)*v+64; if(v>=2){ const n=Math.floor(v/7)+2; r-=(25*n-10)*n-55; } return r; };
+  const dataCw = v=> Math.floor(rawModules(v)/8) - ECC[v]*BLOCKS[v];
+  let ver = 1; while(ver<=6 && 4+8+bytes.length*8 > dataCw(ver)*8) ver++;
+  if(ver>6) throw new Error('text too long for this encoder');
+  // bit stream
+  const bits=[]; const put=(v,n)=>{ for(let i=n-1;i>=0;i--) bits.push((v>>>i)&1); };
+  put(4,4); put(bytes.length,8); bytes.forEach(b=>put(b,8));
+  const cap = dataCw(ver)*8;
+  put(0, Math.min(4, cap-bits.length)); while(bits.length%8) bits.push(0);
+  for(let p=0xEC; bits.length<cap; p^=0xEC^0x11) put(p,8);
+  const data=[]; for(let i=0;i<bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=b<<1|bits[i+j]; data.push(b); }
+  // Reed–Solomon over GF(256), polynomial 0x11D
+  const mul=(x,y)=>{ let z=0; for(let i=7;i>=0;i--){ z=(z<<1)^((z>>>7)*0x11D); z^=((y>>>i)&1)*x; } return z; };
+  const deg=ECC[ver], div=new Array(deg).fill(0); div[deg-1]=1;
+  for(let i=0,root=1;i<deg;i++){ for(let j=0;j<deg;j++){ div[j]=mul(div[j],root); if(j+1<deg) div[j]^=div[j+1]; } root=mul(root,2); }
+  const rs=dat=>{ const r=new Array(deg).fill(0); dat.forEach(b=>{ const f=b^r.shift(); r.push(0); div.forEach((c,i)=>r[i]^=mul(c,f)); }); return r; };
+  // blocks and interleaving
+  const nb=BLOCKS[ver], raw=Math.floor(rawModules(ver)/8), nShort=nb-raw%nb, shortLen=Math.floor(raw/nb);
+  const blocks=[]; for(let i=0,k=0;i<nb;i++){ const len=shortLen-deg+(i<nShort?0:1); const d=data.slice(k,k+len); k+=len; const e=rs(d); if(i<nShort) d.push(0); blocks.push(d.concat(e)); }
+  const cw=[]; for(let i=0;i<blocks[0].length;i++) blocks.forEach((b,j)=>{ if(i!==shortLen-deg || j>=nShort) cw.push(b[i]); });
+  // matrix
+  const size=ver*4+17, M=[...Array(size)].map(()=>Array(size).fill(false)), F=[...Array(size)].map(()=>Array(size).fill(false));
+  const fn=(x,y,d)=>{ M[y][x]=d; F[y][x]=true; };
+  for(let i=0;i<size;i++){ fn(6,i,i%2===0); fn(i,6,i%2===0); }
+  [[3,3],[size-4,3],[3,size-4]].forEach(([x,y])=>{ for(let dy=-4;dy<=4;dy++) for(let dx=-4;dx<=4;dx++){ const d=Math.max(Math.abs(dx),Math.abs(dy)), xx=x+dx, yy=y+dy; if(xx>=0&&xx<size&&yy>=0&&yy<size) fn(xx,yy,d!==2&&d!==4); } });
+  if(ver>1){ const pos=[6,size-7]; pos.forEach(a=>pos.forEach(b=>{ if((a===6&&b===6)||(a===6&&b===size-7)||(a===size-7&&b===6)) return; for(let dy=-2;dy<=2;dy++) for(let dx=-2;dx<=2;dx++) fn(a+dx,b+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1); })); }
+  const format=mask=>{ const d=(0<<3)|mask; let r=d; for(let i=0;i<10;i++) r=(r<<1)^((r>>>9)*0x537); const b=((d<<10)|r)^0x5412, g=i=>((b>>>i)&1)===1;
+    for(let i=0;i<=5;i++) fn(8,i,g(i)); fn(8,7,g(6)); fn(8,8,g(7)); fn(7,8,g(8)); for(let i=9;i<15;i++) fn(14-i,8,g(i));
+    for(let i=0;i<8;i++) fn(size-1-i,8,g(i)); for(let i=8;i<15;i++) fn(8,size-15+i,g(i)); fn(8,size-8,true); };
+  format(0);
+  let i=0; for(let right=size-1;right>=1;right-=2){ if(right===6) right=5; for(let v=0;v<size;v++) for(let j=0;j<2;j++){ const x=right-j, up=((right+1)&2)===0, y=up?size-1-v:v; if(!F[y][x] && i<cw.length*8){ M[y][x]=((cw[i>>>3]>>>(7-(i&7)))&1)===1; i++; } } }
+  const MASKS=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const applyMask=m=>{ for(let y=0;y<size;y++) for(let x=0;x<size;x++) if(!F[y][x]&&MASKS[m](x,y)) M[y][x]=!M[y][x]; };
+  const penalty=()=>{ let p=0, dark=0;
+    for(let a=0;a<2;a++) for(let y=0;y<size;y++){ let run=1; for(let x=1;x<=size;x++){ const c=x<size&&(a?M[x][y]:M[y][x])===(a?M[x-1][y]:M[y][x-1]); if(c) run++; else { if(run>=5) p+=run-2; run=1; } } }
+    for(let y=0;y<size-1;y++) for(let x=0;x<size-1;x++){ const c=M[y][x]; if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1]) p+=3; }
+    M.forEach(r=>r.forEach(c=>{ if(c) dark++; })); p+=Math.floor(Math.abs(dark*20-size*size*10)/(size*size))*10; return p; };
+  let best=0, bestP=Infinity; for(let m=0;m<8;m++){ applyMask(m); format(m); const p=penalty(); if(p<bestP){ bestP=p; best=m; } applyMask(m); }
+  applyMask(best); format(best);
+  return M;
+}
+function drawQR(svg, matrix){
+  const n=matrix.length, q=4, s=n+q*2;   // four-module quiet zone, black on white for every scanner
+  svg.setAttribute('viewBox', `0 0 ${s} ${s}`);
+  svg.setAttribute('shape-rendering','crispEdges');
+  let d=''; matrix.forEach((row,y)=>row.forEach((on,x)=>{ if(on) d+=`M${x+q} ${y+q}h1v1h-1z`; }));
+  svg.innerHTML = `<rect width="${s}" height="${s}" fill="#fff"/><path d="${d}" fill="#000"/>`;
+}
+const QR = qrMatrix(URL_LIVE);
+drawQR(document.getElementById('qr2'), QR);
+
+/* ───────── Diagram ───────── */
+const NS='http://www.w3.org/2000/svg';
+const DG = {
+  nodes:[
+    // id, x, y, w, h, lines (first line is the heading), stage (order of appearance)
+    ['X',  20,  40, 330, 130, ['Browser + device','screen, GPU, fonts,','language, time zone'], 0],
+    ['N',  20, 210, 330, 130, ['Network','IP address → city,','ZIP code, provider'], 0],
+    ['Z',  20, 380, 330, 130, ['Area data','Census figures','by ZIP code'], 0],
+    ['B',  20, 590, 330, 130, ['Behavior','scrolling, pauses,','tab switches'], 0],
+    ['T1', 470, 120, 260, 160, ['Tier 1','28 rules','one fact →','one statement'], 1],
+    ['T2', 470, 360, 260, 160, ['Tier 2','12 conclusions','signals agree →','a bolder claim'], 2],
+    ['AS', 850, 240, 290, 160, ['Assembly','order, cap,','de-duplicate,','add the stakes'], 3],
+    ['PR',1260, 240, 320, 160, ['Profile','typed back to','the visitor'], 4],
+    ['EN',1260, 590, 320, 130, ['Ending','what you did','on this page'], 4],
+  ],
+  wires:[
+    // from, to, path, stage, dashed
+    ['X','T1','M350 105 C410 105 410 170 470 170', 1],
+    ['N','T1','M350 275 C410 275 410 230 470 230', 1],
+    ['N','Z', 'M185 340 L185 380', 1],
+    ['Z','T2','M350 445 C410 445 410 440 470 440', 2],
+    ['Z','T1','M350 415 C420 415 420 260 470 260', 1],   // area income also gives a Tier 1 sentence (devlog 116)
+    ['T1','T2','M600 280 L600 360', 2],
+    ['T1','AS','M730 200 C790 200 790 290 850 290', 3],
+    ['T2','AS','M730 440 C790 440 790 350 850 350', 3],
+    ['AS','PR','M1140 320 L1260 320', 4],
+    ['B','EN', 'M350 655 L1260 655', 4, true],
+  ],
+};
+const diagram = { built:false, timers:[], raf:0, pulses:[] };
+function buildDiagram(){
+  const g=document.getElementById('dg');
+  DG.wires.forEach(([a,b,d,stage,dash])=>{
+    const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); p.setAttribute('class','wire'+(dash?' dash':'')); p.dataset.stage=stage; p.dataset.dash=dash?1:0;
+    g.append(p);
+  });
+  DG.nodes.forEach(([id,x,y,w,h,lines,stage])=>{
+    const n=document.createElementNS(NS,'g'); n.setAttribute('class','node'); n.dataset.stage=stage;
+    const r=document.createElementNS(NS,'rect'); Object.entries({x,y,width:w,height:h,class:'box'}).forEach(([k,v])=>r.setAttribute(k,v)); n.append(r);
+    lines.forEach((t,i)=>{ const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',x+22); tx.setAttribute('y',y+42+i*32); tx.setAttribute('font-size', 26); tx.textContent=t; n.append(tx); });
+    g.append(n);
+  });
+  diagram.built=true;
+}
+function resetDiagram(){
+  diagram.timers.forEach(clearTimeout); diagram.timers=[]; cancelAnimationFrame(diagram.raf);
+  diagram.pulses.forEach(c=>c.remove()); diagram.pulses=[];
+  document.querySelectorAll('#dg .node').forEach(n=>n.classList.remove('in'));
+  document.querySelectorAll('#dg .wire').forEach(p=>{ const L=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=`${L} ${L}`; p.style.strokeDashoffset=L; });
+}
+function playDiagram(){
+  if(!diagram.built) buildDiagram();
+  resetDiagram();
+  const STAGE_MS=700, wires=[...document.querySelectorAll('#dg .wire')], nodes=[...document.querySelectorAll('#dg .node')];
+  const drawWire=p=>{ const L=p.getTotalLength(); p.style.transition=RM?'none':'stroke-dashoffset .6s ease-out'; p.style.strokeDashoffset=0;
+    if(p.dataset.dash==='1') diagram.timers.push(setTimeout(()=>{ p.style.transition='none'; p.style.strokeDasharray=''; p.style.strokeDashoffset=''; }, RM?0:650)); };
+  for(let s=0;s<=4;s++){
+    const at = RM ? 0 : s*STAGE_MS;
+    diagram.timers.push(setTimeout(()=>{
+      wires.filter(p=>+p.dataset.stage===s).forEach(drawWire);
+      diagram.timers.push(setTimeout(()=>nodes.filter(n=>+n.dataset.stage===s).forEach((n,i)=>diagram.timers.push(setTimeout(()=>n.classList.add('in'), RM?0:i*150))), RM||s===0?0:450));
+    }, at));
+  }
+  if(RM) return;
+  // pulses: small dots running along each wire, forever, staggered
+  diagram.timers.push(setTimeout(()=>{
+    const g=document.getElementById('dg');
+    wires.forEach((p,i)=>{ for(let k=0;k<2;k++){ const c=document.createElementNS(NS,'circle'); c.setAttribute('r',5); c.setAttribute('class','pulse'); g.append(c); diagram.pulses.push(c);
+      c._path=p; c._len=p.getTotalLength(); c._dur=1400+c._len*3; c._off=(i*530 + k*c._dur/2); } });
+    const t0=performance.now();
+    (function tick(now){
+      diagram.pulses.forEach(c=>{ const t=((now-t0+c._off)%c._dur)/c._dur, pt=c._path.getPointAtLength(t*c._len); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); c.setAttribute('opacity', t<.08?t/.08 : t>.92?(1-t)/.08 : 1); });
+      diagram.raf=requestAnimationFrame(tick);
+    })(t0);
+  }, 5*STAGE_MS));
+}
+
+/* ───────── Walkthrough: test visitor v01 ─────────
+   Readings from tests/personas.json; profile text from tests/results.md (run of devlog 069).
+   203.0.113.14 is the persona's made-up address (a range reserved for documentation). */
+const WK = {
+  nodes:[
+    // id, x, y, w, heading, lines
+    ['X',   10,  20, 320, 'Browser + device', ['Apple M4 Max','Acumin Pro','Adobe Caslon Pro','Wed, 8:15 PM']],
+    ['N',   10, 228, 320, 'Network',          ['203.0.113.14','Palo Alto, CA 94301','Comcast Cable']],
+    ['Z',   10, 406, 320, 'Census, ZIP 94301',['median household','income $242,006']],
+    ['T1', 400,  20, 330, 'Tier 1',           ['> time','> place','> home provider','> M4 Max','> Adobe fonts']],
+    ['T2', 400, 300, 330, 'Tier 2',           ['> top 20% income','  M4 Max','  + Adobe fonts','  + ZIP income']],
+    ['AS', 790, 170, 260, 'Assembly',         ['time','place','provider','device','conclusion']],
+  ],
+  wires:{
+    XT1:'M330 109 C365 109 365 100 400 100',
+    NT1:'M330 290 C365 290 365 180 400 180',
+    NZ: 'M170 376 L170 406',
+    ZT2:'M330 465 C365 465 365 420 400 420',
+    T1T2:'M565 228 L565 300',
+    T1AS:'M730 124 C760 124 760 240 790 240',
+    T2AS:'M730 389 C760 389 760 320 790 320',
+    ASP:'M1050 274 L1100 274',
+  },
+  profile:[
+    'Your local time is 8:15 PM. It’s Wednesday.',
+    'Your IP address places you in or near Palo Alto, California (ZIP code 94301), to within about 6 miles. Your current internet service provider is Xfinity – which means you’re likely connected at home. The median household income in your area is $242,006 a year.',
+    'You’re visiting this page on a Mac running an Apple M4 Max chip. Nice rig. You have custom fonts installed from Adobe’s Creative Cloud, which means you work in or adjacent to design.',
+    'You’re likely in the top 20% of earners and have disposable income. Advertisers pay more to reach you.',
+  ],
+};
+const WK_CPS = 45, WK_SENTENCE = 500, WK_PARA = 1060;   // the site's body speed, sentence pause and one cursor blink
+const walk = { built:false, timers:[], running:false, typingRaf:0 };
+function buildWalk(){
+  const g=document.getElementById('wk');
+  Object.entries(WK.wires).forEach(([id,d])=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); p.setAttribute('class','wire'); p.id='wk-'+id; g.append(p); });
+  WK.nodes.forEach(([id,x,y,w,head,lines])=>{
+    const n=document.createElementNS(NS,'g'); n.setAttribute('class','node'); n.id='wk-'+id;
+    const h=42+lines.length*30+16;
+    const r=document.createElementNS(NS,'rect'); Object.entries({x,y,width:w,height:h,class:'box'}).forEach(([k,v])=>r.setAttribute(k,v)); n.append(r);
+    [head,...lines].forEach((t,i)=>{ const tx=document.createElementNS(NS,'text'); tx.setAttribute('x',x+20); tx.setAttribute('y',y+38+i*30); tx.setAttribute('font-size',22); tx.setAttribute('xml:space','preserve'); tx.textContent=t; if(i) tx.setAttribute('class','wline'); n.append(tx); });
+    g.append(n);
+  });
+  walk.built=true;
+}
+function wkStop(){ walk.timers.forEach(clearTimeout); walk.timers=[]; cancelAnimationFrame(walk.typingRaf); walk.running=false;
+  document.querySelectorAll('#wk .pulse').forEach(c=>c.remove()); }
+function wkReset(){
+  wkStop();
+  document.querySelectorAll('#wk .node').forEach(n=>n.classList.remove('in'));
+  document.querySelectorAll('#wk .wline').forEach(t=>t.classList.remove('in'));
+  document.querySelectorAll('#wk .wire').forEach(p=>{ const L=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=`${L} ${L}`; p.style.strokeDashoffset=L; });
+  document.getElementById('wkp').innerHTML='';
+}
+function wkWire(id){
+  const p=document.getElementById('wk-'+id); p.style.transition='stroke-dashoffset .6s ease-out'; p.style.strokeDashoffset=0;
+  const c=document.createElementNS(NS,'circle'); c.setAttribute('r',6); c.setAttribute('class','pulse'); document.getElementById('wk').append(c);
+  const L=p.getTotalLength(), t0=performance.now(), dur=700;
+  (function step(now){ const t=Math.min(1,(now-t0)/dur), pt=p.getPointAtLength(t*L); c.setAttribute('cx',pt.x); c.setAttribute('cy',pt.y); if(t<1) requestAnimationFrame(step); else c.remove(); })(t0);
+}
+function wkLines(id){ return [...document.querySelectorAll(`#wk-${id} .wline`)]; }
+function wkProfile(){
+  const box=document.getElementById('wkp'), paras=WK.profile.slice();
+  const next=()=>{
+    if(!paras.length){ walk.running=false; return; }
+    const text=paras.shift(), p=document.createElement('p'), tn=document.createTextNode('');
+    p.append(tn, cursor); box.append(p); cursor.classList.add('solid');
+    const sentenceEnds=new Set(); text.replace(/[.?!](?=\s)/g,(m,i)=>{ sentenceEnds.add(i+1); return m; });
+    let n=0, last=performance.now(), wait=0;
+    (function step(now){
+      if(wait>now){ walk.typingRaf=requestAnimationFrame(step); return; }
+      const add=Math.floor((now-last)/1000*WK_CPS);
+      if(add>0){ last=now; for(let k=0;k<add && n<text.length;k++){ n++; if(sentenceEnds.has(n)){ wait=now+WK_SENTENCE; last=wait; break; } } tn.data=text.slice(0,n); }
+      if(n>=text.length){ cursor.classList.remove('solid'); walk.timers.push(setTimeout(next, paras.length?WK_PARA:0)); return; }
+      walk.typingRaf=requestAnimationFrame(step);
+    })(last);
+  };
+  next();
+}
+function playWalk(){
+  if(!walk.built) buildWalk();
+  wkReset();
+  if(RM) return finishWalk();
+  walk.running=true;
+  const at=(ms,f)=>walk.timers.push(setTimeout(f,ms));
+  at(0, ()=>document.querySelectorAll('#wk .node').forEach(n=>n.classList.add('in')));
+  const reveal=(id,start,gap)=>wkLines(id).forEach((t,i)=>at(start+i*gap,()=>t.classList.add('in')));
+  reveal('X', 700, 250);
+  reveal('N', 1800, 250);
+  at(2700, ()=>wkWire('NZ'));                       reveal('Z', 3300, 300);
+  at(3900, ()=>{ wkWire('XT1'); wkWire('NT1'); });  reveal('T1', 4600, 500);
+  at(7200, ()=>{ wkWire('T1T2'); wkWire('ZT2'); }); reveal('T2', 7900, 400);
+  at(9700, ()=>{ wkWire('T1AS'); wkWire('T2AS'); });reveal('AS', 10400, 350);
+  at(12300, ()=>wkWire('ASP'));
+  at(13000, wkProfile);
+}
+function finishWalk(){
+  wkStop();
+  document.querySelectorAll('#wk .node').forEach(n=>{ n.style.transition='none'; n.classList.add('in'); requestAnimationFrame(()=>n.style.transition=''); });
+  document.querySelectorAll('#wk .wline').forEach(t=>t.classList.add('in'));
+  document.querySelectorAll('#wk .wire').forEach(p=>{ p.style.transition='none'; p.style.strokeDashoffset=0; });
+  const box=document.getElementById('wkp'); box.innerHTML='';
+  WK.profile.forEach(t=>{ const p=document.createElement('p'); p.textContent=t; box.append(p); });
+  box.lastChild.append(cursor); cursor.classList.remove('solid');
+}
+
+/* ───────── The whole site, sped up ─────────
+   A copy of the page as a visitor ends up with it, for test visitor v01: the site's own copy (../index.html),
+   v01's profile (tests/results.md), a cascade built from v01's readings, and a made-up but typical ending.
+   Fills top to bottom in SITE_MS, on its own, then holds. */
+const SITE_MS = 15000;
+function siteCascade(){
+  const L=[], row=(k,v)=>L.push(k.padEnd(32)+' '+v), block=t=>L.push('', `== ${t} ==`);
+  block('DEVICE AND BROWSER');
+  [['device.ua','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36'],
+   ['device.platform','MacIntel'],['device.isMac','true'],['device.isMobile','false'],['device.langs[0]','en-US'],['device.langs[1]','en'],
+   ['device.tz','America/Los_Angeles'],['device.sw','1728'],['device.sh','1117'],['device.vw','1512'],['device.vh','860'],['device.pxr','2'],
+   ['device.cores','16'],['device.mem','8'],['device.touch','0'],['device.colorDepth','30'],['device.ref','https://www.google.com/'],
+   ['device.dnt','null'],['device.cookies','true'],['device.histLen','2'],['device.battery.level','0.86'],['device.battery.charging','true'],
+   ['device.conn.effectiveType','4g'],['device.conn.downlink','10'],['device.conn.rtt','50'],['device.canvasHash','7c2e91d4']].forEach(r=>row(...r));
+  block('EXTENDED DEVICE SIGNALS');
+  [['device.uaData.brands[0]','Chromium 142'],['device.uaData.brands[1]','Google Chrome 142'],['device.uaData.platform','macOS'],
+   ['device.uaData.platformVersion','15.6.0'],['device.uaData.architecture','arm'],['device.uaData.model',''],
+   ['device.webgl.vendor','WebKit'],['device.webgl.renderer','WebKit WebGL'],['device.webgl.unmaskedVendor','Google Inc. (Apple)'],
+   ['device.webgl.unmaskedRenderer','ANGLE (Apple, ANGLE Metal Renderer: Apple M4 Max, Unspecified Version)'],
+   ['device.webgl.maxTextureSize','16384'],['device.webgl.maxViewportDims','16384,16384'],['device.webgl.extensions','43'],
+   ['device.webgpu.vendor','apple'],['device.webgpu.architecture','metal-3'],
+   ['device.locale.calendar','gregory'],['device.locale.numberingSystem','latn'],['device.locale.hourCycle','h12'],['device.locale.currency','USD'],
+   ['device.media.colorGamut','p3'],['device.media.dynamicRange','high'],['device.media.prefersColorScheme','light'],
+   ['device.media.prefersReducedMotion','no-preference'],['device.media.pointer','fine'],['device.media.hover','hover'],
+   ['device.screen.availWidth','1728'],['device.screen.availHeight','1079'],['device.screen.isExtended','false'],
+   ['device.storage.quota','298745635225'],['device.bluetooth','true'],['device.webdriver','false'],['device.gpc','true'],
+   ['device.cpuBenchmark.ms','41'],['device.audioHash.a','124.04347527516074'],['device.audioHash.b','124.04347527516074'],
+   ['device.trackerCheck.gaLoaded','false']].forEach(r=>row(...r));
+  ['Acumin Pro','Adobe Caslon Pro','American Typewriter','Andale Mono','Arial','Arial Black','Avenir','Avenir Next','Baskerville','Big Caslon',
+   'Bodoni 72','Bradley Hand','Chalkboard','Charter','Cochin','Comic Sans MS','Copperplate','Courier New','Didot','Futura','Geneva','Georgia',
+   'Gill Sans','Helvetica','Helvetica Neue','Herculanum','Hoefler Text','Impact','Lucida Grande','Marker Felt','Menlo','Monaco','Optima',
+   'Palatino','Papyrus','Rockwell','SF Pro','Skia','Snell Roundhand','Tahoma','Times','Times New Roman','Trebuchet MS','Verdana','Zapfino']
+   .forEach((f,i)=>row(`device.fontsExtended.found[${i}]`, f));
+  ['Samantha (en-US)','Alex (en-US)','Daniel (en-GB)','Karen (en-AU)','Moira (en-IE)','Rishi (en-IN)','Tessa (en-ZA)','Fred (en-US)',
+   'Google US English (en-US)','Google UK English Female (en-GB)','Google español (es-ES)','Google français (fr-FR)','Google Deutsch (de-DE)']
+   .forEach((v,i)=>row(`device.voices[${i}]`, v));
+  [['device.navTiming.dns','12'],['device.navTiming.tcp','18'],['device.navTiming.ttfb','74'],['device.navTiming.domLoaded','212']].forEach(r=>row(...r));
+  block('NETWORK (IP LOOKUP)');
+  [['network.status','ok'],['network.ip','203.0.113.14'],['network.country','US'],['network.region','CA'],['network.city','Palo Alto'],
+   ['network.postal','94301'],['network.latitude','37.4419'],['network.longitude','-122.143'],['network.accuracyKm','10'],
+   ['network.timeZone','America/Los_Angeles'],['network.continent','NA'],['network.asn','7922'],['network.org','Comcast Cable Communications, LLC']].forEach(r=>row(...r));
+  block('COOKIES SET BY THIS PAGE');
+  ['cookie dt_vis=1','cookie dt_first=1765411200','cookie dt_last=1765411200','cookie dt_sid=k3f9x2'].forEach(c=>L.push(c));
+  block('GOOGLE ANALYTICS (SIMULATED: WHAT A SITE RUNNING IT WOULD SEND)');
+  ['page_view','scroll_depth','section_viewed','page_click'].forEach(en=>L.push(`POST https://region1.google-analytics.com/g/collect?v=2&tid=G-7JHYWRBJ4Z&cid=1842095731.1765411200&sid=1765411200&en=${en}&dl=https%3A%2F%2Fpmartin5-gif.github.io%2FHelloWorld%2Fdata-transparency%2F&dr=https%3A%2F%2Fwww.google.com%2F&sr=1728x1117&ul=en-us`));
+  block('META PIXEL (SIMULATED: WHAT A SITE RUNNING IT WOULD SEND)');
+  L.push('GET https://www.facebook.com/tr/?id=SIMULATED&ev=PageView&dl=https%3A%2F%2Fpmartin5-gif.github.io%2FHelloWorld%2Fdata-transparency%2F&rl=https%3A%2F%2Fwww.google.com%2F&if=false&sw=1728&sh=1117&v=2.9&r=stable');
+  L.push('User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36','Accept-Language: en-US,en');
+  block('WHAT YOU HAVE DONE SO FAR');
+  [['behavior.visitTime.hour','20'],['behavior.visitTime.minute','15'],['behavior.visitTime.dayOfWeek','3'],['behavior.mouse.distancePx','1874'],
+   ['behavior.mouse.pauses','6'],['behavior.scroll.distancePx','0'],['behavior.tab.hiddenCount','0'],['behavior.copies','[]']].forEach(r=>row(...r));
+  return L;
+}
+const CONT='Click to continue...';
+const SITE = [
+  [ {t:'Every website you visit collects your data to paint a vivid picture of who you are.'}, {t:'This one explains how...'}, {t:CONT} ],
+  [ {t:'This is all of the data your browser sends to every website you visit:'}, {casc:true}, {t:'From this, much can be inferred.'}, {t:CONT} ],
+  [ ...WK.profile.map(t=>({t})),
+    {t:'Sites use data like this to build a composite picture of you and predict your habits, interests, and your behavior across the web. At no point are you asked for permission.'},
+    {t:'But it gets much, much worse.'}, {t:CONT} ],
+  [ {t:'“We know where you are. We know where you’ve been. We can more or less know what you’re thinking about.”', tight:true},
+    {t:'— Eric Schmidt, CEO of Google, 2010'},
+    {t:'Google Analytics runs on more than half of all websites. Site owners get it free. In return, every page you load on those sites tells Google what you read, where you came from, what device you used and how long you stayed.'},
+    {t:'Google joins those visits to everything else it holds: your searches, your YouTube history, your Gmail, your Maps, your Android phone. You don’t need an account to be in it.'},
+    {t:'When a page shows ads, Google runs an auction for your attention before the page finishes loading. Your location, your device and your interests go out to hundreds of bidding companies in milliseconds. Every bidder receives the data, whether it wins or not. The average American’s data goes out this way 747 times a day.'},
+    {t:'In 2022, Google paid $391.5 million to settle with 40 states, which said it kept tracking people’s locations after they turned Location History off.'},
+    {t:'You saw what your browser sends. Google sees it on most of the websites you visit.'}, {t:CONT} ],
+  [ ...['Yeah so if you ever need info about anyone at Harvard','Just ask.','I have over 4,000 emails, pictures, addresses, SNS','People just submitted it.','I don’t know why.','They “trust me”','Dumb fucks.'].map(t=>({t:'user_1: '+t, tight:true})),
+    {t:''},
+    {t:'— Mark Zuckerberg, founder of Facebook, in an instant message to a friend, 2004'},
+    {t:'A tracking pixel is a few lines of Meta’s code that a website adds to its pages, free. When the page loads, your browser reports to Meta: which page you were on, what you clicked, what you searched for, what you put in your cart and what you bought.'},
+    {t:'Meta matches those reports to you. If you are logged in to Facebook or Instagram in the same browser, it knows exactly who you are. If you have never had an account, it keeps a record of your device anyway.'},
+    {t:'Pixels have sent Meta what people searched for on hospital websites, including their symptoms and appointments, and what they entered on their tax returns.'},
+    {t:'In 2014, a personality quiz on Facebook collected data on about 87 million people, most of whom never took it: it reached them through their friends. Cambridge Analytica used that data to target voters in the 2016 US presidential election. In 2019, the FTC fined Facebook $5 billion. Today, Meta makes that back in about nine days.'},
+    {t:'Meta owns Facebook, Instagram, WhatsApp and Messenger.'},
+    {t:'In 2021, a whistleblower released Facebook’s own research on Instagram. One slide read: “We make body image issues worse for one in three teen girls.” In 2023, 41 states and Washington, D.C., sued Meta for building Instagram and Facebook to hook children.'},
+    {t:'LinkedIn and TikTok use tracking pixels too. They work the same way.'}, {t:CONT} ],
+  [ {t:'“We kill people based on metadata.”', tight:true}, {t:'— Michael Hayden, former head of the NSA and the CIA'},
+    {t:'The danger is not hypothetical. The following examples are happening today. Right now. Each case is documented. The targets are people more like you than they are different.'},
+    {t:'United States — Immigration Enforcement'}, {t:'$100M+ – spent by ICE on commercial surveillance contracts'},
+    {t:'Between 2012 and 2020, Immigration and Customs Enforcement spent more than $100 million on contracts with commercial data aggregators to construct searchable profiles of undocumented immigrants without obtaining warrants. The software draws connections across disparate records, identifying individuals from the cumulative pattern of an ordinary digital life: the IP addresses their phones have used, the locations their apps have reported, the purchase records their loyalty cards have generated.'},
+    {t:'Gaza, 2023–present'}, {t:'37,000 – AI-generated targets — averaging 20 seconds of human review each'},
+    {t:'In April 2024, reporting by +972 Magazine described an Israeli military AI system called Lavender, trained on mass surveillance data, that had generated a list of as many as 37,000 Palestinians identified as potential bombing targets. The human review assigned to each name averaged twenty seconds. The categories of data that fed the system — who a person communicated with, where they traveled, what they posted — are not meaningfully different from the categories any commercial website is capable of collecting.'},
+    {t:'United States — Reproductive Rights'}, {t:'$160 – cost to purchase a person’s clinic visit history'},
+    {t:'In the weeks following the Supreme Court’s Dobbs decision in June 2022, researchers demonstrated that location data showing visits to reproductive health clinics was available for purchase from commercial data brokers for as little as $160 per dataset. The data had been collected not by healthcare providers but by weather applications, retail loyalty programs, and navigation services — apps that users had granted location access for purposes entirely unrelated to their medical decisions.'},
+    {t:CONT} ],
+  [ {t:'One more thing.'}, {t:'Sites don’t stop collecting data when you open them. They watch you during your visit.'},
+    {t:'You have spent 7 minutes on this page.'},
+    {t:'You never skipped ahead. You let every line finish. You spent the most time on “What can be inferred”: 2 minutes.'},
+    {t:'Your cursor traveled about 9 feet across this page. It stopped 24 times, and its longest stop lasted 41 seconds.'},
+    {t:'Sites record this as engagement: what held your attention, where you hesitated, what you skipped. Session-replay tools record movements like these and can play your visit back like a video.'},
+    {t:'This page will not keep a record of this data. Other pages will. Forever.'} ],
+];
+const site = { built:false, units:[], total:0, raf:0, running:false };
+function buildSite(){
+  const page=document.getElementById('sitePage');
+  SITE.forEach((items,si)=>{
+    const sec=document.createElement('div'); sec.className='sec'; page.append(sec);
+    items.forEach(it=>{
+      if(it.casc){
+        const box=document.createElement('div'); box.className='casc'; sec.append(box);
+        siteCascade().forEach(t=>{ const p=document.createElement('p'); p.textContent=t; box.append(p); site.units.push({el:p, text:t, w:6, sec:si}); });   // cascade lines pour, like the site's
+      } else {
+        const p=document.createElement('p'); if(it.tight) p.className='tight'; p.textContent=it.t; sec.append(p);
+        site.units.push({el:p, text:it.t, w:it.t.length+20, sec:si});   // +20: a short beat per line
+      }
+    });
+  });
+  site.total=site.units.reduce((a,u)=>a+u.w,0);
+  const box=document.getElementById('siteAnnot');
+  ANNOT.forEach(([name,txt])=>{ const d=document.createElement('div'); d.className='site-note'; d.innerHTML=`<p>${name}</p><p>${txt}</p>`; box.append(d); });
+  site.built=true;
+}
+// Brackets and notes beside the strip (devlog 115): one per section, Google and Facebook together
+const ANNOT=[
+  ['INTRO','Sets the tone.'],
+  ['DATA CASCADE','A list of all the data your browser sent.'],
+  ['THE PROFILE','An “inference engine” to reflect back to an individual what can be inferred about them from their data.'],
+  ['GOOGLE AND FACEBOOK','How Analytics, ad auctions and tracking pixels spread that data and tie it back to you.'],
+  ['THE DANGER','Three documented cases: ICE, Lavender, Dobbs.'],
+  ['THE ENDING','What you did on the page while you were reading it.'],
+];
+const ANNOT_OF=[0,1,2,3,3,4,5];   // page section → bracket
+function layoutAnnot(){   // brackets span each section's real height; notes sit beside them without overlapping
+  const page=document.getElementById('sitePage'), secs=[...page.querySelectorAll(':scope > .sec')];
+  const sc=parseFloat(page.style.transform.replace('scale(',''))||1, svg=document.getElementById('siteWires');
+  const H=document.querySelector('.site-strip').offsetHeight, notes=[...document.querySelectorAll('.site-note')];
+  const spans=ANNOT.map((_,g)=>{ const mine=secs.filter((_,k)=>ANNOT_OF[k]===g); const a=mine[0].offsetTop*sc, b=(mine[mine.length-1].offsetTop+mine[mine.length-1].offsetHeight)*sc; return [a,Math.max(b,a+4)]; });
+  const hs=notes.map(n=>n.offsetHeight), gap=10, tops=[];
+  spans.forEach(([a,b],g)=>{ const ideal=(a+b)/2-hs[g]/2; tops[g]=Math.max(ideal, g?tops[g-1]+hs[g-1]+gap:0); });
+  for(let g=ANNOT.length-1, lim=H; g>=0; g--){ if(tops[g]+hs[g]>lim) tops[g]=lim-hs[g]; lim=tops[g]-gap; }
+  svg.innerHTML='';
+  site.annot=spans.map(([a,b],g)=>{
+    notes[g].style.top=tops[g]+'px';
+    const mid=(a+b)/2, nm=tops[g]+Math.min(hs[g]/2, 12);
+    const mk=d=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',d); svg.append(p); return p; };
+    return { note:notes[g], bracket:mk(`M4 ${a+1} H14 V${b-1} H4`), leader:mk(`M14 ${mid} H34 V${nm} H56`) };
+  });
+}
+function annotHide(){ (site.annot||[]).forEach(x=>{ x.note.classList.remove('in'); [x.bracket,x.leader].forEach(p=>{ const L=p.getTotalLength(); p.style.transition='none'; p.style.strokeDasharray=`${L} ${L}`; p.style.strokeDashoffset=L; }); }); }
+function annotShow(g, instant){
+  const x=site.annot&&site.annot[g]; if(!x) return;
+  const draw=(p,delay)=>{ p.style.transition=instant?'none':`stroke-dashoffset .4s ease-out ${delay}s`; p.style.strokeDashoffset=0; };
+  draw(x.bracket,0); draw(x.leader,instant?0:.35);
+  if(instant) x.note.classList.add('in'); else site.timers.push(setTimeout(()=>x.note.classList.add('in'), 700));
+}
+function fitSite(){   // scale the full page to the space under the title
+  const page=document.getElementById('sitePage'), strip=page.parentElement;
+  const top=strip.getBoundingClientRect().top, avail=document.getElementById('foot').getBoundingClientRect().top-window.innerHeight*0.03-top;   // stop above the footer
+  const s=avail/page.scrollHeight;
+  page.style.transform=`scale(${s})`;
+  strip.style.height=avail+'px'; strip.style.width=(page.offsetWidth*s)+'px';
+}
+function siteShowAll(full){ site.units.forEach(u=>{ u.el.textContent=full?u.text:''; u.el.style.visibility=full?'':'hidden'; }); }
+function siteStop(){ cancelAnimationFrame(site.raf); site.running=false; (site.timers||[]).forEach(clearTimeout); site.timers=[]; }
+function playSite(){
+  if(!site.built) buildSite();
+  siteStop(); siteShowAll(true); fitSite(); layoutAnnot(); siteShowAll(false); annotHide();   // measure the finished page, then empty it
+  if(RM) return finishSite();
+  site.running=true;
+  const t0=performance.now(); let i=0, done=0, shown=-1;
+  (function step(now){
+    const target=Math.min(site.total, (now-t0)/SITE_MS*site.total);
+    while(i<site.units.length && done+site.units[i].w<=target){ const u=site.units[i]; u.el.textContent=u.text; u.el.style.visibility=''; done+=u.w; i++; }
+    if(i<site.units.length){
+      const g=ANNOT_OF[site.units[i].sec]; while(shown<g) annotShow(++shown);   // each bracket draws as its section starts filling
+      const u=site.units[i], n=Math.floor((target-done)/u.w*u.text.length);
+      u.el.style.visibility=''; u.el.textContent=u.text.slice(0,n); u.el.append(cursor); cursor.classList.add('solid');
+      site.raf=requestAnimationFrame(step);
+    } else { site.units[site.units.length-1].el.append(cursor); cursor.classList.remove('solid'); site.running=false; }
+  })(t0);
+}
+function finishSite(){ siteStop(); siteShowAll(true); ANNOT.forEach((_,g)=>annotShow(g,true)); site.units[site.units.length-1].el.append(cursor); cursor.classList.remove('solid'); }
+window.addEventListener('resize', ()=>{ if(site.built && slides[cur] && slides[cur].dataset.site){ fitSite(); layoutAnnot(); ANNOT.forEach((_,g)=>annotShow(g,true)); } });
+
+/* ───────── Why: satellite zoom (devlog 116) ─────────
+   Stylized line art, drawn here: an orthographic globe centered on the target, rough coastlines, the Potomac and the
+   D.C. boundary, then the Mall and a street grid laid out by hand around the building. Not a real map; nothing is fetched.
+   Target: Hubert H. Humphrey Building, HHS headquarters, 200 Independence Ave SW (about 38.8865 N, 77.0144 W). */
+const ZM={lat:38.8865, lon:-77.0144, R:6371, W0:17000, W1:.5, MS:11000};
+function zProj(lat,lon){ const r=Math.PI/180, p=lat*r, l=(lon-ZM.lon)*r, p0=ZM.lat*r;
+  return {x:ZM.R*Math.cos(p)*Math.sin(l), y:-ZM.R*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l)),
+    v:Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l)>0}; }
+function zGeo(pts,close){ let d='',pen=false; pts.forEach(([a,b])=>{ const q=zProj(a,b); if(!q.v){pen=false;return;} d+=(pen?'L':'M')+q.x.toFixed(4)+' '+q.y.toFixed(4); pen=true; }); return d+(close&&pen?'Z':''); }
+function zLoc(pts,close){ return pts.map(([x,y],i)=>(i?'L':'M')+(x/1000)+' '+(-y/1000)).join('')+(close?'Z':''); }   // meters east/north of the target
+const zRect=(x0,y0,x1,y1)=>zLoc([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],true);
+const ZGEO={
+  america:[[60,-165],[65,-168],[71,-156],[70,-141],[69,-130],[68,-115],[68,-100],[67,-90],[63,-90],[58,-94],[55,-88],[52,-80],[56,-77],[62,-78],[63,-72],[60,-65],[55,-60],[52,-56],[47,-53],[46,-60],[44,-66],[42,-70],[41,-71.5],[40.5,-74],[39,-74.5],[37,-76],[35,-75.5],[33,-79],[31,-81],[27,-80],[25,-80.4],[26,-82],[29,-83],[30,-85],[30,-88],[29,-89.5],[29.5,-94],[27,-97.5],[22,-97.8],[19,-96],[18.5,-94],[18.5,-91],[21.5,-90],[21.5,-87],[16,-88],[15.5,-84],[11,-83.7],[9,-79.5],[8,-77.5],[7.5,-80],[9,-84],[13,-87.5],[15.5,-93],[16,-97],[19,-105],[23,-106],[23,-110],[28,-114],[32,-117],[34.5,-120.5],[38,-123],[42,-124.3],[46,-124],[48.4,-124.7],[50,-127],[54,-130],[58,-136],[60,-145],[60,-152],[57,-157],[55,-163],[60,-165]],
+  south:[[12,-72],[10,-62],[5,-52],[0,-50],[-5,-35],[-23,-42],[-34,-53],[-40,-62],[-52,-68],[-55,-68],[-50,-75],[-40,-73.5],[-30,-71.5],[-18,-70.5],[-5,-81],[0,-80],[7,-77.5],[12,-72]],
+  greenland:[[60,-44],[65,-40],[70,-22],[76,-18],[82,-30],[83,-40],[80,-67],[76,-72],[70,-54],[65,-52],[60,-44]],
+  coast:[[40.5,-74],[39.4,-74.4],[38.93,-74.9],[39.3,-75.5],[38.8,-75.1],[38.3,-75.1],[37.9,-75.4],[37.1,-75.95],[37.6,-75.8],[38.2,-76.0],[38.6,-76.3],[39.0,-76.2],[39.4,-76.0],[39.5,-76.1],[39.25,-76.5],[38.9,-76.45],[38.4,-76.4],[38.0,-76.3],[37.4,-76.3],[37.0,-76.3],[36.9,-76.0],[36.5,-75.9]],
+  potomac:[[38.0,-76.33],[38.15,-76.75],[38.27,-77.0],[38.4,-77.18],[38.52,-77.29],[38.6,-77.18],[38.71,-77.09],[38.8,-77.04],[38.84,-77.035],[38.87,-77.045],[38.905,-77.065],[38.934,-77.12],[38.95,-77.15],[39.0,-77.25]],
+  dc:[[38.9955,-77.0410],[38.8930,-76.9094],[38.7916,-77.0390],[38.8,-77.04],[38.84,-77.035],[38.87,-77.045],[38.905,-77.065],[38.934,-77.12],[38.9955,-77.0410]],
+};
+const zoom={ built:false, running:false, played:false, raf:0, timers:[], layers:[], labels:[] };
+function zEl(tag,attrs,parent){ const e=document.createElementNS(NS,tag); Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v)); parent.append(e); return e; }
+function buildZoom(){
+  const svg=document.getElementById('zoomSvg'), layer=(range)=>{ const g=zEl('g',{},svg); zoom.layers.push({g,range}); return g; };
+  const path=(g,d,cls)=>zEl('path',{d,class:'ln '+(cls||'')},g);
+  // ranges: [fade-in starts, fully in, fully out?, gone] as view widths in km (largest first); null = stays
+  const globe=layer([Infinity,Infinity,900,250]);
+  zEl('circle',{cx:0,cy:0,r:ZM.R,class:'ln'},globe);
+  for(let lat=-60;lat<=60;lat+=30){ const pts=[]; for(let lon=-180;lon<=180;lon+=3) pts.push([lat,lon]); path(globe,zGeo(pts),'faint'); }
+  for(let lon=-180;lon<180;lon+=30){ const pts=[]; for(let lat=-90;lat<=90;lat+=3) pts.push([lat,lon]); path(globe,zGeo(pts),'faint'); }
+  ['america','south','greenland'].forEach(k=>path(globe,zGeo(ZGEO[k],true)));
+  const region=layer([2500,900,null,null]);
+  path(region,zGeo(ZGEO.coast)); path(region,zGeo(ZGEO.potomac)); path(region,zGeo(ZGEO.dc,true),'bold');
+  const city=layer([40,14,null,null]);
+  // Downtown D.C. by hand (devlog 116), in meters east/north of the target. Approximate: the L'Enfant grid around the Mall,
+  // its diagonal avenues, and outlines of the buildings people know. Streets are white; blocks and buildings faint.
+  const X={c14:-1543,c12:-1205,c10:-980,c9:-870,c7:-650,c6:-540,c4:-270,c3:-110,c2:120,c1:300,sCap:460,nj:728,s2:950,s3:1150,s4:1350};
+  const Y={E:-450,D:-330,C:-110,ind:110,jeff:190,mad:520,con:610,d:780,e:900,f:1010,g:1120,h:1230};
+  const penn=x=>444-(x-139)*0.3276;   // Pennsylvania Ave NW, Capitol to the White House
+  const st=(pts,cls)=>path(city,zLoc(pts),cls||'');
+  // avenues
+  st([[-3150,Y.con],[1500,Y.con]]);                                   // Constitution
+  st([[-2400,Y.ind],[-2050,Y.ind],[-1900,100],[1500,100]]);           // Independence, bending at the Tidal Basin
+  st([[139,444],[-1656,1032],[-1900,1150]]);                         // Pennsylvania NW
+  st([[520,330],[1500,-150]]);                                       // Pennsylvania SE
+  st([[520,430],[1500,950]]);                                        // Maryland NE
+  st([[X.c3,100],[-1250,-540]]);                                      // Maryland SW
+  st([[X.sCap,250],[1000,-450]]);                                    // New Jersey SE
+  st([[-2400,600],[-1700,1230]]);                                    // Virginia NW
+  st([[-1700,-430],[-1150,-430],[-700,-470],[1300,-470]],'');       // the Southwest Freeway
+  st([[-1700,-410],[-1150,-410],[-700,-450],[1300,-450]],'');
+  // the Mall: Jefferson and Madison Drives, 3rd to 14th
+  st([[-1543,Y.jeff],[X.c3,Y.jeff]]); st([[-1543,Y.mad],[X.c3,Y.mad]]);
+  // numbered streets south of Independence and north of Constitution (north of Pennsylvania west of the Capitol)
+  [X.c14,X.c12,X.c10,X.c9,X.c7,X.c6,X.c4,X.c3,X.c2,X.c1].forEach(x=>{ st([[x,100],[x,-700]]); st([[x,Math.max(Y.con,penn(x))],[x,1400]]); });
+  [X.c14,X.c12,X.c9,X.c7,X.c4].forEach(x=>st([[x,Y.con],[x,Y.mad]]));   // the cross streets over the Mall
+  [X.nj,X.s2,X.s3,X.s4].forEach(x=>{ st([[x,-700],[x,180]]); st([[x,650],[x,1400]]); });
+  [Y.C,Y.D,-620].forEach(y=>st([[-1543,y],[1400,y]]));
+  [Y.d,Y.e,Y.f,Y.g,Y.h].forEach(y=>{ const x0=Math.max(-1543,139-(y-444)/0.3276); if(x0<139) st([[x0,y],[139,y]]); st([[650,y],[1400,y]]); });
+  // blocks, faint, wherever no avenue cuts through
+  const cuts=[[[X.c3,100],[-1250,-540]],[[X.sCap,250],[1000,-450]],[[520,330],[1500,-150]],[[520,430],[1500,950]]];
+  const crosses=(x0,y0,x1,y1)=>cuts.some(([[ax,ay],[bx,by]])=>{ for(let k=0;k<=20;k++){ const t=k/20, x=ax+(bx-ax)*t, y=ay+(by-ay)*t; if(x>x0&&x<x1&&y>y0&&y<y1) return true; } return false; });
+  const xs=[X.c14,X.c12,X.c10,X.c9,X.c7,X.c6,X.c4,X.c3,X.c2,X.c1,X.sCap,X.nj,X.s2,X.s3,X.s4], ys=[-620,Y.D,Y.C,100];
+  const skip=(x0,y0)=>(x0===X.c3&&y0===Y.C)||(x0===X.c4&&y0===Y.C);   // HHS and its neighbor get their own outlines below
+  for(let i=0;i<xs.length-1;i++) for(let j=0;j<ys.length-1;j++){ const x0=xs[i]+14,x1=xs[i+1]-14,y0=ys[j]+14,y1=ys[j+1]-14;
+    if(ys[j]===-620) continue;   // the freeway band
+    if(!skip(xs[i],ys[j])&&!crosses(x0,y0,x1,y1)&&!(xs[i]>=X.c1&&xs[i]<X.nj)) path(city,zRect(x0,y0,x1,y1),'faint'); }
+  for(let i=0;i<9;i++){ const ya=[Y.d,Y.e,Y.f,Y.g,Y.h]; for(let j=0;j<ya.length-1;j++){ const x0=xs[i]+14,x1=xs[i+1]-14,y0=ya[j]+14,y1=ya[j+1]-14;
+    if(y0>penn(x0)+10&&y0>penn(x1)+10) path(city,zRect(x0,y0,x1,y1),'faint'); } }
+  // Federal Triangle, between Constitution and Pennsylvania
+  path(city,zLoc([[-1520,630],[-650,630],[-650,penn(-650)-16],[-1520,penn(-1520)-16]],true),'faint');
+  path(city,zLoc([[-520,630],[-150,630],[-150,penn(-150)-16],[-520,penn(-520)-16]],true),'faint');
+  // the Capitol: center block, dome, Senate and House wings; its grounds; the Capitol Reflecting Pool
+  path(city,zLoc([[420,330],[510,330],[510,300],[490,300],[490,250],[440,250],[440,300],[420,300]],true));   // south (House) wing
+  path(city,zLoc([[420,436],[510,436],[510,466],[490,466],[490,516],[440,516],[440,466],[420,466]],true));   // north (Senate) wing
+  path(city,zRect(405,330,525,436)); zEl('circle',{cx:.465,cy:-.383,r:.03,class:'ln'},city);
+  zEl('ellipse',{cx:.47,cy:-.383,rx:.26,ry:.3,class:'ln faint'},city);
+  path(city,zRect(70,300,190,470));
+  // Library of Congress, Supreme Court, House office buildings
+  path(city,zRect(760,200,930,330),'faint'); path(city,zRect(760,430,880,520),'faint');
+  path(city,zRect(320,-170,440,40),'faint'); path(city,zRect(480,-170,700,40),'faint');
+  // museums on the Mall
+  path(city,zRect(-640,535,-290,595));                               // National Gallery, West Building
+  path(city,zLoc([[-260,540],[-125,540],[-260,620]],true));          // East Building
+  path(city,zRect(-1090,535,-900,600));                              // Natural History
+  path(city,zRect(-1460,535,-1260,600));                             // American History
+  path(city,zRect(-630,125,-290,215));                               // Air and Space
+  zEl('circle',{cx:-.77,cy:-.17,r:.04,class:'ln'},city); zEl('circle',{cx:-.77,cy:-.17,r:.018,class:'ln'},city);   // the Hirshhorn
+  path(city,zRect(-1080,135,-940,215));                              // the Castle
+  path(city,zLoc([[-250,125],[-140,125],[-120,170],[-150,215],[-250,215]],true));   // American Indian museum
+  path(city,zRect(20,125,180,230),'faint');                          // Botanic Garden
+  // Washington Monument, the Reflecting Pool, WWII and Lincoln Memorials, the White House and the Ellipse
+  zEl('circle',{cx:-1.808,cy:-.333,r:.12,class:'ln faint'},city); path(city,zRect(-1817,324,-1799,342));
+  zEl('ellipse',{cx:-2.15,cy:-.33,rx:.08,ry:.05,class:'ln'},city); path(city,zRect(-2900,300,-2300,335));
+  zEl('circle',{cx:-3.097,cy:-.311,r:.13,class:'ln faint'},city); path(city,zRect(-3127,291,-3067,331));
+  zEl('ellipse',{cx:-1.9,cy:-.9,rx:.23,ry:.18,class:'ln faint'},city); path(city,zRect(-1945,1225,-1880,1260));
+  // the Tidal Basin, the Jefferson Memorial and the Washington Channel
+  path(city,zLoc([[-1700,-60],[-1650,-260],[-1760,-520],[-1980,-650],[-2230,-560],[-2330,-330],[-2240,-110],[-2000,-20]],true));
+  zEl('circle',{cx:-1.912,cy:.566,r:.03,class:'ln'},city);
+  st([[-1650,-560],[-1100,-1150],[-450,-2300]]); st([[-1520,-470],[-980,-1060],[-320,-2250]]);
+  const bldg=layer([4,1.6,null,null]);
+  // the Humphrey Building, centered on the target, between 2nd and 3rd Streets SW; the Cohen Building to its west
+  path(bldg,zRect(-256,-96,-124,86),'faint');
+  path(bldg,zRect(-96,-96,106,86),'bold'); path(bldg,zRect(-60,-60,70,50));
+  const label=(t,x,y,range)=>{ const e=zEl('text',{x,y},svg); e.textContent=t; zoom.labels.push({e,range,x,y}); };
+  label('WASHINGTON, D.C.', zProj(38.999,-77.03).x+1.5, zProj(38.999,-77.03).y, [90,40,9,5]);
+  label('POTOMAC', zProj(38.72,-77.2).x, zProj(38.72,-77.2).y, [90,40,9,5]);
+  label('CHESAPEAKE BAY', zProj(38.6,-76.25).x, zProj(38.6,-76.25).y, [500,250,60,30]);
+  label('NATIONAL MALL', -1.35, -.335, [9,5,1.6,1]);
+  zoom.built=true;
+}
+function zOpacity(r,W){
+  const lg=Math.log, f=(a,b)=>Math.min(1,Math.max(0,(lg(a)-lg(W))/(lg(a)-lg(b))));
+  let o=r[0]===Infinity?1:f(r[0],r[1]);
+  if(r[2]!=null) o*=1-f(r[2],r[3]);
+  return o;
+}
+function zFrame(W){
+  const v=document.getElementById('zoomView'), svg=document.getElementById('zoomSvg'), px=v.clientWidth, H=W*v.clientHeight/px;
+  svg.setAttribute('viewBox',`${-W/2} ${-H/2} ${W} ${H}`);
+  zoom.layers.forEach(l=>l.g.setAttribute('opacity',zOpacity(l.range,W)));
+  const fs=W/px*15;
+  zoom.labels.forEach(l=>{ l.e.setAttribute('font-size',fs); l.e.setAttribute('opacity',zOpacity(l.range,W)); });
+  const alt=W*1.1;   // roughly a 50° field of view
+  document.getElementById('zRead').textContent=
+    `LAT  38.8865 N\nLON  77.0144 W\nALT  ${alt>=1?Math.round(alt).toLocaleString('en-US')+' KM':Math.round(alt*1000)+' M'}`;
+  // the reticle closes in on the building over the last stretch
+  const rw=Math.max(120,.2/W*px+36), rh=Math.max(120,.18/W*px+36), ret=document.getElementById('zRet');
+  ret.style.width=rw+'px'; ret.style.height=rh+'px';
+  document.getElementById('zTag').style.left=`calc(50% + ${rw/2+24}px)`;
+}
+function zoomFit(){
+  const v=document.getElementById('zoomView'), top=v.getBoundingClientRect().top;
+  v.style.height=(document.getElementById('foot').getBoundingClientRect().top-window.innerHeight*0.03-top)+'px';
+}
+function zoomReset(){ cancelAnimationFrame(zoom.raf); zoom.timers.forEach(clearTimeout); zoom.timers=[]; zoom.running=false; zoom.played=false;
+  document.getElementById('zoomView').classList.remove('on'); document.getElementById('zTag').textContent=''; }
+const Z_TAG='HUBERT H. HUMPHREY BUILDING\nU.S. DEPARTMENT OF HEALTH\nAND HUMAN SERVICES\n200 INDEPENDENCE AVE SW';
+function zTag(type){ const el=document.getElementById('zTag');
+  if(!type){ el.textContent=Z_TAG; return; }
+  const t0=performance.now(); (function step(now){ const n=Math.min(Z_TAG.length,Math.floor((now-t0)/1000*TITLE_CPS)); el.textContent=Z_TAG.slice(0,n); if(n<Z_TAG.length) zoom.raf=requestAnimationFrame(step); else zoom.running=false; })(t0); }
+function playZoom(){
+  if(!zoom.built) buildZoom();
+  zoomReset(); zoom.played=true; zoomFit();
+  document.getElementById('zoomView').classList.add('on');
+  if(RM) return finishZoom();
+  zoom.running=true;
+  const t0=performance.now(), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  (function step(now){
+    const t=Math.min(1,(now-t0)/ZM.MS);
+    zFrame(ZM.W0*Math.pow(ZM.W1/ZM.W0,ease(t)));
+    if(t<1) zoom.raf=requestAnimationFrame(step); else zoom.timers.push(setTimeout(()=>zTag(true),400));
+  })(t0);
+}
+function finishZoom(){ cancelAnimationFrame(zoom.raf); zoom.timers.forEach(clearTimeout); zoom.timers=[]; zoom.running=false;
+  zFrame(ZM.W1); zTag(false); }
+window.addEventListener('resize', ()=>{ if(zoom.played && slides[cur] && slides[cur].dataset.zoom){ zoomFit(); if(!zoom.running) zFrame(ZM.W1); } });
+
+/* ───────── Wayfinding ───────── */
+function updateFoot(i){
+  const secOf=k=>slides[k].dataset.sec, me=secOf(i), parts=[...document.querySelectorAll('#foot .sec')];
+  parts.forEach((el,si)=>{
+    const mk=el.querySelector('.mk'), members=slides.map((s,k)=>k).filter(k=>secOf(k)===String(si));
+    const first=members[0], last=members[members.length-1];
+    let pct=0;
+    if(me==='end' || (me!==undefined && me!=='end' && +me>si) || i>last) pct=100;            // finished sections keep a full line
+    else if(me===String(si)) pct=(members.indexOf(i)+1)/members.length*100;              // the current section fills as you go
+    mk.textContent=me===String(si)?'> ':'  ';
+    el.querySelector('.bar').style.width=pct+'%';
+  });
+  document.getElementById('num').textContent=String(i+1).padStart(2,'0')+' / '+slides.length;
+}
+
+/* ───────── Slides ───────── */
+const slides=[...document.querySelectorAll('.slide')];
+const cursor=document.createElement('span'); cursor.className='cursor'; cursor.setAttribute('aria-hidden','true');
+let cur=-1, typing=null;   // typing: {finish} while a title is typing
+
+function show(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  if(typing){ typing.cancel(); typing=null; }
+  if(cur>=0){ slides[cur].classList.remove('on'); if(slides[cur].dataset.diagram) resetDiagram(); if(slides[cur].dataset.walk) wkReset(); if(slides[cur].dataset.site) siteStop(); if(slides[cur].dataset.zoom) zoomReset(); }
+  cur=i; history.replaceState(null,'','#'+(i+1)); updateFoot(i);
+  const s=slides[i], h=s.querySelector('h1'), body=s.querySelector('.body'), text=s.dataset.title;
+  s.classList.add('on'); body.classList.remove('show');
+  h.textContent=''; h.append(document.createTextNode(''), cursor);
+  const tn=h.firstChild;
+  const reveal=()=>{ tn.data=text; cursor.classList.remove('solid'); body.classList.add('show'); if(s.dataset.diagram) playDiagram(); if(s.dataset.walk) playWalk(); if(s.dataset.site) playSite(); };
+  if(RM){ reveal(); return; }
+  let stopped=false, bodyTimer=0;
+  const start=performance.now(); cursor.classList.add('solid');
+  const finish=()=>{ if(stopped) return; stopped=true; tn.data=text; cursor.classList.remove('solid'); bodyTimer=setTimeout(()=>{ typing=null; reveal(); }, BODY_DELAY); };
+  typing={ finish:()=>{ if(!stopped) finish(); else { clearTimeout(bodyTimer); typing=null; reveal(); } }, cancel:()=>{ stopped=true; clearTimeout(bodyTimer); } };
+  (function step(now){
+    if(stopped) return;
+    const n=Math.min(text.length, Math.floor((now-start)/1000*TITLE_CPS));
+    if(n!==tn.data.length) tn.data=text.slice(0,n);
+    if(n>=text.length) return finish();
+    requestAnimationFrame(step);
+  })(start);
+}
+function next(){ if(typing) typing.finish(); else if(walk.running) finishWalk(); else if(site.running) finishSite(); else if(zoom.running) finishZoom(); else if(slides[cur].dataset.zoom && !zoom.played) playZoom(); else show(cur+1); }   // the zoom waits for a click   // a click while something plays finishes it, like the site
+function prev(){ show(cur-1); }
+
+document.addEventListener('click', next);
+document.addEventListener('keydown', e=>{
+  if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); next(); }
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if(e.key==='Home') show(0);
+  else if(e.key==='End') show(slides.length-1);
+});
+const fromHash=()=>(parseInt(location.hash.slice(1),10)||1)-1;
+window.addEventListener('hashchange', ()=>{ if(fromHash()!==cur) show(fromHash()); });   // typing #8 in the address bar jumps there
+document.fonts.ready.then(()=>show(fromHash()));
+</script>
+</body>
+</html>
